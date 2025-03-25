@@ -1,0 +1,230 @@
+"use client";
+import SectionWrapper from "@/components/shared/sectionWrapper";
+import {
+  Box,
+  Flex,
+  HStack,
+  IconButton,
+  Image,
+  Stack,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
+import React, { useState } from "react";
+import { GoChevronLeft, GoChevronRight } from "react-icons/go";
+
+const reviews = [
+  {
+    name: "Chuks Designer",
+    review:
+      "Jenny's Glow is a wonderful place to find beautiful and affordable glow sticks. The service is exceptional and the staff is friendly. I highly recommend this place to anyone looking for a great glow stick experience.",
+    location: "Lagos",
+  },
+  {
+    name: "Efosa Jeffery",
+    review:
+      "Hi Jenny’s glow, I just want to say a big “wow” to your product (Baby Lotion) which my princess has been using. Its sooooo good and makes her skin so smooth. You’re the best!",
+    location: "Benin",
+  },
+  {
+    name: "Shalom PM",
+    review:
+      "Jenny's Glow has been a loyal customer for years. The service is excellent, and the staff is always friendly. I highly recommend this place to anyone looking for a great glow stick experience.",
+    location: "London",
+  },
+  {
+    name: "Edward Dev",
+    review:
+      "Jenny's Glow has been a loyal customer for years. The service is excellent, and the staff is always friendly. I highly recommend this place to anyone looking for a great glow stick experience.",
+    location: "Enugu",
+  },
+];
+
+const CustomerReviews = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Navigate to the next Review
+  const nextReview = () => {
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % reviews.length);
+  };
+
+  // Navigate to the previous Review
+  const prevReview = () => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === 0 ? reviews.length - 1 : prevIndex - 1
+    );
+  };
+
+  // Navigate to a specific Review
+  const goToReview = (index: number) => {
+    setCurrentIndex(index);
+  };
+
+  return (
+    <SectionWrapper>
+      <Flex
+        width={"full"}
+        py={12}
+        gap={4}
+        align={{ base: "center", sm: "center", md: "flex-start" }}
+        justify={"center"}
+        direction={{ base: "column", sm: "center", md: "row" }}
+      >
+        <Stack spaceY={4}>
+          <Text
+            as="h2"
+            fontWeight={"400"}
+            fontSize={{ base: "20px", sm: "20px", md: "36px" }}
+            lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
+            color={"#1E1E1E"}
+            fontFamily={"var(--font-dm-serif-display)"}
+            textAlign={{ base: "center", sm: "center", md: "left" }}
+          >
+            Customer Reviews
+          </Text>
+          <Flex
+            borderRadius="3xl"
+            maxWidth="700px"
+            height={{ base: "350px", sm: "350px", md: "400px" }}
+            overflow="hidden"
+            position="relative"
+          >
+            {/* Image */}
+            <Image
+              src="/customer-review.webp"
+              alt="Hero Image"
+              width="100%"
+              height="100%"
+              objectFit="cover"
+            />
+
+            {/* Gradient Overlay */}
+            <Box
+              position="absolute"
+              top={0}
+              left={0}
+              width="100%"
+              height="100%"
+              background="linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 60%, rgb(0, 0, 0) 80%, rgb(0, 0, 0) 100%)"
+            />
+
+            {/* Text */}
+            <Text
+              position="absolute"
+              bottom={0}
+              fontSize={{ base: "14px", sm: "14px", md: "16px" }}
+              lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
+              letterSpacing="1px"
+              color="white"
+              padding="20px"
+              zIndex={1}
+            >
+              Our customers are at the heart of everything we do. Here’s what
+              they’re saying about their glow journey!
+            </Text>
+          </Flex>
+        </Stack>
+
+        <Stack spaceY={4}>
+          <Flex
+            bg={"white"}
+            borderRadius={"3xl"}
+            maxWidth={"450px"}
+            height={"380px"}
+            py={12}
+            px={6}
+            direction={"column"}
+            justify={"space-between"}
+          >
+            <VStack>
+              <Image
+                src="/stars.svg"
+                width={{ base: "110px", sm: "110px", md: "180px" }}
+                height={{ base: "20px", sm: "20px", md: "32px" }}
+              />
+              <Text
+                fontFamily={"var(--font-dm-serif-display)"}
+                fontSize={{ base: "18px", sm: "18px", md: "20px" }}
+                lineHeight={{ base: "20px", sm: "20px", md: "28px" }}
+                letterSpacing="2.5px"
+                color="#282828"
+              >
+                {reviews[currentIndex]?.name}
+              </Text>
+              <Text
+                fontSize={{ base: "12px", sm: "14px", md: "14px" }}
+                lineHeight="18px"
+                letterSpacing="1px"
+                color="#848484"
+              >
+                {reviews[currentIndex]?.location}
+              </Text>
+            </VStack>
+            <Stack>
+              <Text
+                fontWeight={400}
+                fontSize={{ base: "16px", sm: "16px", md: "18px" }}
+                lineHeight={{ base: "20px", sm: "20px", md: "24px" }}
+                letterSpacing="1.5px"
+                color="#575757"
+              >
+                {reviews[currentIndex]?.review}
+              </Text>
+            </Stack>
+          </Flex>
+
+          <Flex
+            width={"full"}
+            height={"45px"}
+            bg={"white"}
+            borderRadius={"3xl"}
+            justify={"center"}
+            align={"center"}
+            gap={10}
+            transition={"3s all ease-in"}
+          >
+            <HStack align={"center"} gap={1}>
+              {reviews.map((_, index) => (
+                <Box
+                  key={index}
+                  width={currentIndex === index ? "45px" : "10px"}
+                  height="10px"
+                  borderRadius={currentIndex === index ? "20px" : "50%"}
+                  bg={currentIndex === index ? "#969696" : "#D9D9D9"}
+                  margin="0 2px"
+                  cursor="pointer"
+                  onClick={() => goToReview(index)}
+                />
+              ))}
+            </HStack>
+
+            <HStack gap={3}>
+              <IconButton
+                size={"xs"}
+                border={"1px solid #979DAC"}
+                borderRadius={"full"}
+                bg={"white"}
+                aria-label="Previous"
+                onClick={prevReview}
+              >
+                <GoChevronLeft color="#0D0A0B" size={"24px"} />
+              </IconButton>
+              <IconButton
+                size={"xs"}
+                border={"1px solid #979DAC"}
+                borderRadius={"full"}
+                bg={"white"}
+                aria-label="Next"
+                onClick={nextReview}
+              >
+                <GoChevronRight color="#0D0A0B" size={"24px"} />
+              </IconButton>
+            </HStack>
+          </Flex>
+        </Stack>
+      </Flex>
+    </SectionWrapper>
+  );
+};
+
+export default CustomerReviews;

@@ -1,0 +1,79 @@
+/* Custom Scrollbar for WebKit browsers (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e8f2e5;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a6e3d;
+  border-radius: 10px;
+  border: 3px solid #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Custom Scrollbar for Firefox */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #3a6e3d #f1f1f1;
+}
+
+.add-to-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 20px;
+  background-color: #3a6e3d;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  width: max-content;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  margin-top: auto;
+}
+
+.btn-text {
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.plus-icon {
+  position: absolute;
+  right: 20px;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.add-to-cart-btn:hover {
+  padding-right: 50px;
+}
+
+.add-to-cart-btn:hover .plus-icon {
+  right: 20px;
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .add-to-cart-btn {
+    width: 100%;
+    padding: 6px 20px;
+  }
+
+  .btn-text {
+    font-size: 12px;
+  }
+
+  .add-to-cart-btn:hover {
+    padding-right: none;
+  }
+}
