@@ -153,7 +153,12 @@ const ShopSection = () => {
           </Menu.Root>
         </HStack>
 
-        <Flex width={"full"} align={"flex-start"} gap={4}>
+        <Flex
+          width={"full"}
+          align={"flex-start"}
+          gap={4}
+          justify={"space-between"}
+        >
           {/* Filter Card */}
           <Flex
             width={"300px"}

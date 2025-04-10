@@ -15,8 +15,8 @@ const FeaturedProducts = () => {
           <Text
             as={"h2"}
             fontWeight={"400"}
-            fontSize={{ base: "20px", sm: "20px", md: "36px" }}
-            lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
+            fontSize={{ base: "20px", sm: "30px", md: "36px" }}
+            lineHeight={{ base: "18px", sm: "24px", md: "28px" }}
             color={"#1E1E1E"}
             fontFamily={"var(--font-dm-serif-display)"}
           >
@@ -25,8 +25,8 @@ const FeaturedProducts = () => {
           <Text
             as={"p"}
             fontWeight={"400"}
-            fontSize={{ base: "12px", sm: "12px", md: "14px" }}
-            lineHeight={{ base: "16px", sm: "16px", md: "24px" }}
+            fontSize={{ base: "12px", sm: "14", md: "14px" }}
+            lineHeight={{ base: "16px", sm: "18px", md: "24px" }}
             textAlign={"center"}
             letterSpacing={"1px"}
             color={"#282828"}
@@ -46,7 +46,8 @@ const FeaturedProducts = () => {
           width={"full"}
           justifyItems={"center"}
           alignContent={"center"}
-          gap={2}
+          columnGap={2}
+          rowGap={4}
         >
           <ProductCard
             productId="1"

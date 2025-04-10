@@ -12,8 +12,12 @@ import {
   Link,
   Icon,
   IconButton,
+  Drawer,
+  Portal,
+  CloseButton,
+  Collapsible,
 } from "@chakra-ui/react";
-import React, { useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
 import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
@@ -25,11 +29,52 @@ import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
 
 const Header = () => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [isBannerOpen, setIsBannerOpen] = useState(true);
+  const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
 
   const filteredCurrencyList = currencyList.filter((item) => item !== currency);
+
+  useEffect(() => {
+    // Function to check screen width and close menu
+    const handleResize = () => {
+      if (window.innerWidth > 768) {
+        setOpenMobileMenu(false);
+      }
+    };
+
+    // Add event listener on mount
+    window.addEventListener("resize", handleResize);
+
+    // Cleanup on unmount
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const mobileMenuLinks = [
+    { value: "/", title: "Home" },
+    { value: "/shop", title: "Shop" },
+    {
+      title: "Orders",
+      submenu: true,
+      submenuItems: [
+        { value: "/track-order", title: "Track Order" },
+        { value: "/how-to-order", title: "How to Order" },
+      ],
+    },
+    { value: "/contact-us", title: "Contact Us" },
+    {
+      title: "About Us",
+      submenu: true,
+      submenuItems: [
+        { value: "/company", title: "Company" },
+        { value: "/ceo", title: "CEO" },
+      ],
+    },
+    { value: "/disclaimer", title: "Disclaimer" },
+  ];
 
   return (
     <Stack
@@ -40,7 +85,8 @@ const Header = () => {
       top={0}
       left={0}
       width="full"
-      zIndex={9999}
+      zIndex={999}
+      mb={"500px"}
     >
       {/* DISCOUNT NOTICE */}
       {isBannerOpen && (
@@ -97,7 +143,6 @@ const Header = () => {
           </IconButton>
         </Flex>
       )}
-
       {/* MAIN HEADER */}
       <HeaderWrapper>
         <Stack
@@ -106,6 +151,7 @@ const Header = () => {
           width={"full"}
           bg={"white"}
           spaceY={{ base: 1, sm: 1, md: 4 }}
+          borderBottom={"1.5px solid #E8F2E5"}
         >
           <HStack gap={4} align={"center"} justify={"space-between"}>
             <HStack gap={2} align={"center"} justify={"space-between"}>
@@ -115,6 +161,7 @@ const Header = () => {
                 size={"md"}
                 p={0}
                 display={{ base: "flex", sm: "flex", md: "none" }}
+                onClick={() => setOpenMobileMenu(true)}
               >
                 <RxHamburgerMenu />
               </IconButton>
@@ -137,13 +184,23 @@ const Header = () => {
                     size="sm"
                     gap={1}
                     px={0}
-                    fontSize={"12px"}
+                    fontSize={{
+                      base: "12px",
+                      sm: "12px",
+                      md: "12px",
+                      lg: "14px",
+                      "2xl": "16px",
+                    }}
                     textTransform={"uppercase"}
                     fontWeight={400}
                     color={"#575757"}
                   >
                     {currency}
-                    <Icon as={IoIosArrowDown} boxSize={4} color={"#575757"} />
+                    <Icon
+                      as={IoIosArrowDown}
+                      boxSize={{ base: 4, sm: 4, md: 6 }}
+                      color={"#666"}
+                    />
                   </Button>
                 </MenuTrigger>
                 <MenuContent borderRadius={"lg"} mt={-2} zIndex={9999}>
@@ -153,7 +210,13 @@ const Header = () => {
                       value={item}
                       onClick={() => setCurrency(item)}
                       cursor={"pointer"}
-                      fontSize={"12px"}
+                      fontSize={{
+                        base: "12px",
+                        sm: "12px",
+                        md: "12px",
+                        lg: "14px",
+                        "2xl": "16px",
+                      }}
                       textTransform={"uppercase"}
                       fontWeight={400}
                       color={"#575757"}
@@ -163,18 +226,24 @@ const Header = () => {
                   ))}
                 </MenuContent>
               </MenuRoot>
-              <Image
-                src="/cart.svg"
-                alt="cart"
-                width={"22px"}
-                height={"22px"}
-              />
-              <Image
-                src="/heart.svg"
-                alt="heart"
-                width={"22px"}
-                height={"22px"}
-              />
+
+              <CustomLink href="/cart">
+                <Image
+                  src="/cart.svg"
+                  alt="cart"
+                  width={"22px"}
+                  height={"22px"}
+                />
+              </CustomLink>
+
+              <CustomLink href="/wishlists">
+                <Image
+                  src="/heart.svg"
+                  alt="heart"
+                  width={"22px"}
+                  height={"22px"}
+                />
+              </CustomLink>
               <Image
                 src="/user.svg"
                 alt="user"
@@ -229,19 +298,147 @@ const Header = () => {
                 type="search"
                 placeholder="Search products"
                 width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
-                height={"30px"}
+                height={{ base: "40px", sm: "40px", md: "35px" }}
                 borderRadius={"20px"}
                 focusRingColor={"primary"}
                 borderColor={"#5757574D"}
                 _placeholder={{
                   color: "#9A9A9A",
-                  fontSize: "12px",
+                  fontSize: "14px",
                 }}
               />
             </InputGroup>
           </Flex>
         </Stack>
       </HeaderWrapper>
+      {/* MOBILE MENU */}
+      <Drawer.Root
+        open={openMobileMenu}
+        onOpenChange={(e) => setOpenMobileMenu(e.open)}
+        placement={"start"}
+        size={"xs"}
+      >
+        <Portal>
+          <Drawer.Backdrop />
+          <Drawer.Positioner>
+            <Drawer.Content zIndex={9999}>
+              <Drawer.CloseTrigger asChild width={"fit-content"}>
+                <CloseButton size="2xl" color={"#666"} />
+              </Drawer.CloseTrigger>
+              <Drawer.Body>
+                <Stack
+                  borderRadius={"3xl"}
+                  border={"0.5px solid #1E1E1E4D"}
+                  px={4}
+                  py={6}
+                >
+                  {mobileMenuLinks.map((mobileMenu, index) => {
+                    const isActiveItem =
+                      mobileMenu.value === pathname ||
+                      (mobileMenu.submenu &&
+                        mobileMenu.submenuItems.some(
+                          (subItem) => subItem.value === pathname
+                        ));
+
+                    return (
+                      <Box key={index}>
+                        {mobileMenu.submenu ? (
+                          <Collapsible.Root>
+                            <Collapsible.Trigger asChild>
+                              <Button
+                                variant="plain"
+                                width="100%"
+                                height={"30px"}
+                                px={2}
+                                justifyContent="space-between"
+                                fontSize={"18px"}
+                                textTransform={"uppercase"}
+                                fontWeight={500}
+                                color={"#575757"}
+                                borderLeft={
+                                  isActiveItem ? "2px solid #3A6E3D" : "none"
+                                }
+                              >
+                                {mobileMenu.title}
+                                <Icon
+                                  as={IoIosArrowDown}
+                                  boxSize={6}
+                                  color={"#575757"}
+                                />
+                              </Button>
+                            </Collapsible.Trigger>
+                            <Collapsible.Content>
+                              {mobileMenu.submenuItems.map((item, subIndex) => {
+                                const isActiveSubItem = item.value === pathname;
+                                return (
+                                  <Box key={subIndex}>
+                                    <Link
+                                      href={item.value}
+                                      style={{
+                                        textDecoration: "none",
+                                        // border: "none",
+                                      }}
+                                      focusRing={"none"}
+                                      pl="6"
+                                      height={"30px"}
+                                      _hover={{ bgColor: "gray.100" }}
+                                      variant="plain"
+                                      textAlign={"start"}
+                                      justifyContent={"flex-start"}
+                                      width="100%"
+                                      fontSize={"18px"}
+                                      fontWeight={500}
+                                      color={
+                                        isActiveSubItem ? "primary" : "#575757"
+                                      }
+                                      borderLeft={
+                                        isActiveSubItem
+                                          ? "2px solid #3A6E3D"
+                                          : "none"
+                                      }
+                                    >
+                                      {item.title}
+                                    </Link>
+                                  </Box>
+                                );
+                              })}
+                            </Collapsible.Content>
+                          </Collapsible.Root>
+                        ) : (
+                          <Link
+                            href={mobileMenu.value}
+                            style={{
+                              textDecoration: "none",
+                              // border: "none",
+                            }}
+                            focusRing={"none"}
+                            variant="plain"
+                            width="100%"
+                            height={"30px"}
+                            px={2}
+                            justifyContent={"flex-start"}
+                            fontSize={"18px"}
+                            textTransform={"uppercase"}
+                            fontWeight={500}
+                            borderRadius={"none"}
+                            color={"#575757"}
+                            borderLeft={
+                              isActiveItem ? "2px solid #3A6E3D" : "none"
+                            }
+                          >
+                            {mobileMenu.title}
+                          </Link>
+                        )}
+                      </Box>
+                    );
+                  })}
+                </Stack>
+              </Drawer.Body>
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
+      ;
     </Stack>
   );
 };
@@ -271,7 +468,13 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
           size="sm"
           gap={1}
           px={0}
-          fontSize={"12px"}
+          fontSize={{
+            base: "12px",
+            sm: "12px",
+            md: "12px",
+            lg: "14px",
+            "2xl": "16px",
+          }}
           textTransform={"uppercase"}
           border={"none"}
           focusRingColor={"transparent"}
@@ -330,7 +533,13 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
     >
       <Box position="relative" display="inline-block">
         <Text
-          fontSize={"12px"}
+          fontSize={{
+            base: "12px",
+            sm: "12px",
+            md: "12px",
+            lg: "14px",
+            "2xl": "16px",
+          }}
           textTransform={"uppercase"}
           fontWeight={isActive ? 500 : 400}
           color={isActive ? "primary" : "#575757"}
@@ -348,6 +557,27 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
           />
         )}
       </Box>
+    </Link>
+  );
+};
+
+const CustomLink = ({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) => {
+  return (
+    <Link
+      href={href}
+      style={{
+        textDecoration: "none",
+        border: "none",
+      }}
+      focusRing={"none"}
+    >
+      {children}
     </Link>
   );
 };

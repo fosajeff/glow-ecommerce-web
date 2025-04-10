@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
@@ -9,64 +9,94 @@ const images = ["/hero1.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
 
 const HeroSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-advance the image every 3 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
+  // Start or restart the auto-rotation timer
+  const startTimer = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    intervalRef.current = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 5000);
-
-    return () => clearInterval(interval); // Cleanup interval on unmount
-  }, []);
-
-  // Navigate to the next image
-  const nextImage = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
   };
 
-  // Navigate to the previous image
+  // Initialize timer on mount
+  useEffect(() => {
+    startTimer();
+    const timer = setTimeout(() => setIsInitialLoad(false), 100);
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Navigation functions
+  const nextImage = () => {
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
+    startTimer();
+  };
+
   const prevImage = () => {
     setCurrentIndex((prevIndex) =>
       prevIndex === 0 ? images.length - 1 : prevIndex - 1
     );
+    startTimer();
   };
 
-  // Navigate to a specific image
   const goToImage = (index: number) => {
     setCurrentIndex(index);
+    startTimer();
   };
 
   return (
     <Box
       position="relative"
       width="100%"
-      height={{ base: "250px", sm: "250px", md: "450px", lg: "600px" }}
+      height={{ base: "250px", sm: "400px", md: "450px", lg: "600px" }}
       overflow="hidden"
-      // mt={"160px"}
       mt={"120px"}
     >
-      {/* Image Slideshow */}
-      <AnimatePresence mode="sync">
-        <motion.div
-          key={currentIndex}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1 }}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            backgroundImage: `url(${images[currentIndex]})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
+      {/* Initial static image (shown before animation starts) */}
+      {isInitialLoad && (
+        <Box
+          position="absolute"
+          top={0}
+          left={0}
+          width="100%"
+          height="100%"
+          backgroundImage={`url(${images[0]})`}
+          backgroundSize="cover"
+          backgroundPosition="center"
         />
+      )}
+
+      {/* Animated slideshow */}
+      <AnimatePresence mode="sync">
+        {!isInitialLoad && (
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1 }}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              backgroundImage: `url(${images[currentIndex]})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
+        )}
       </AnimatePresence>
 
-      {/* Indicators */}
+      {/* Rest of your existing UI (indicators, buttons) */}
       <Flex
         width={"full"}
         height={{ base: "26px", sm: "26px", md: "45px" }}

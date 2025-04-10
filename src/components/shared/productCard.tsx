@@ -76,8 +76,8 @@ const ProductCard = ({
       <Stack py={4} px={3} height={"full"} bg={"white"}>
         <Stack spaceY={0}>
           <Text
-            fontSize={{ base: "12px", sm: "12px", md: "16px" }}
-            lineHeight={{ base: "18px", sm: "18px", md: "24px" }}
+            fontSize={{ base: "12px", sm: "16px", md: "16px" }}
+            lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
             textTransform={"uppercase"}
             letterSpacing={"0.5px"}
             color={"#575757"}
@@ -88,7 +88,7 @@ const ProductCard = ({
           <HStack align={"center"} justify={"space-between"}>
             <Text
               fontWeight="700"
-              fontSize={{ base: "14px", sm: "14px", md: "22px" }}
+              fontSize={{ base: "18px", sm: "20px", md: "22px" }}
               lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
               letterSpacing={"4%"}
             >
@@ -97,7 +97,7 @@ const ProductCard = ({
             <HStack gap={1}>
               <Text
                 fontWeight="600"
-                fontSize={{ base: "10px", sm: "10px", md: "14px" }}
+                fontSize={{ base: "12px", sm: "12px", md: "14px" }}
                 lineHeight={"normal"}
                 letterSpacing={"4%"}
                 color={"#57575780"}
@@ -106,7 +106,7 @@ const ProductCard = ({
               </Text>
 
               <Image
-                width={{ base: "12px", sm: "12px", md: "17px" }}
+                width={{ base: "12px", sm: "14px", md: "17px" }}
                 height={{ base: "12px", sm: "12px", md: "16px" }}
                 src="/star-fill.svg"
                 alt={"star"}
@@ -118,7 +118,7 @@ const ProductCard = ({
             <HStack align={"center"} justify={"space-between"}>
               <Text
                 fontWeight="500"
-                fontSize={{ base: "12px", sm: "12px", md: "14px" }}
+                fontSize={{ base: "12px", sm: "14px", md: "14px" }}
                 letterSpacing={"4%"}
                 color={"#57575780"}
                 textDecoration={"line-through"}
@@ -135,7 +135,7 @@ const ProductCard = ({
               >
                 <Text
                   fontWeight="400"
-                  fontSize={{ base: "10px", sm: "10px", md: "12px" }}
+                  fontSize={{ base: "10px", sm: "12px", md: "12px" }}
                   lineHeight={"20px"}
                   letterSpacing={"4%"}
                   color={"#EE3B3B"}

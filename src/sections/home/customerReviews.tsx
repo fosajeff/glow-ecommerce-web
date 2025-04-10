@@ -66,16 +66,19 @@ const CustomerReviews = () => {
         width={"full"}
         py={12}
         gap={4}
-        align={{ base: "center", sm: "center", md: "flex-start" }}
+        align={{ base: "center", sm: "center", md: "stretch" }}
         justify={"center"}
         direction={{ base: "column", sm: "center", md: "row" }}
       >
-        <Stack spaceY={4}>
+        <Stack
+          spaceY={4}
+          width={{ base: "full", sm: "full", md: "fit-content" }}
+        >
           <Text
             as="h2"
             fontWeight={"400"}
-            fontSize={{ base: "20px", sm: "20px", md: "36px" }}
-            lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
+            fontSize={{ base: "20px", sm: "30px", md: "36px" }}
+            lineHeight={{ base: "18px", sm: "24px", md: "28px" }}
             color={"#1E1E1E"}
             fontFamily={"var(--font-dm-serif-display)"}
             textAlign={{ base: "center", sm: "center", md: "left" }}
@@ -83,8 +86,9 @@ const CustomerReviews = () => {
             Customer Reviews
           </Text>
           <Flex
+            width={{ base: "full", sm: "full", md: "" }}
             borderRadius="3xl"
-            maxWidth="700px"
+            maxWidth={{ base: "full", sm: "full", md: "700px" }}
             height={{ base: "350px", sm: "350px", md: "400px" }}
             overflow="hidden"
             position="relative"
@@ -129,12 +133,14 @@ const CustomerReviews = () => {
           <Flex
             bg={"white"}
             borderRadius={"3xl"}
-            maxWidth={"450px"}
-            height={"380px"}
+            width={"full"}
+            maxWidth={{ base: "full", sm: "full", md: "450px" }}
+            height={{ base: "auto", sm: "auto", md: "380px" }}
             py={12}
             px={6}
             direction={"column"}
             justify={"space-between"}
+            gap={4}
           >
             <VStack>
               <Image
