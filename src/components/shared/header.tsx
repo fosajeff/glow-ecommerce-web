@@ -138,6 +138,8 @@ const Header = () => {
             right={0}
             bg={"secondary"}
             color={"#1E1E1E4D"}
+            border="none"
+            focusRing={"none"}
           >
             <IoClose />
           </IconButton>
@@ -244,12 +246,15 @@ const Header = () => {
                   height={"22px"}
                 />
               </CustomLink>
-              <Image
-                src="/user.svg"
-                alt="user"
-                width={"22px"}
-                height={"22px"}
-              />
+
+              <CustomLink href="/account">
+                <Image
+                  src="/user.svg"
+                  alt="user"
+                  width={"22px"}
+                  height={"22px"}
+                />
+              </CustomLink>
             </HStack>
           </HStack>
           <Box

@@ -1,6 +1,14 @@
 "use client";
 
-import { Stack, Flex, IconButton, HStack, Image, Text } from "@chakra-ui/react";
+import {
+  Stack,
+  Flex,
+  IconButton,
+  HStack,
+  Image,
+  Text,
+  Button,
+} from "@chakra-ui/react";
 import React, { useState } from "react";
 import { FiMinus } from "react-icons/fi";
 import { GoPlus } from "react-icons/go";
@@ -12,6 +20,7 @@ type Props = {
     price: number;
     image: string;
     description: string;
+    isWishlist?: boolean;
   };
 };
 
@@ -61,33 +70,46 @@ export const CartItem = ({ product }: Props) => {
             {" "}
             ₦14,000
           </Text>
-          <HStack gap={4}>
-            <IconButton
-              onClick={handleDecrement}
-              border={"0.5px solid #575757"}
-              variant={"outline"}
-              borderRadius={"full"}
-              size={"xs"}
-            >
-              <FiMinus />
-            </IconButton>
-            <Text
-              fontWeight={500}
-              color={"#0D0A0B"}
+
+          {product.isWishlist ? (
+            <Button
+              borderRadius={"20px"}
+              color={"white"}
+              bg={"primary"}
               fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
             >
-              {value}
-            </Text>
-            <IconButton
-              onClick={handleIncrement}
-              border={"0.5px solid #575757"}
-              variant={"outline"}
-              borderRadius={"full"}
-              size={"xs"}
-            >
-              <GoPlus />
-            </IconButton>
-          </HStack>
+              Add to cart
+            </Button>
+          ) : (
+            <HStack gap={4}>
+              <IconButton
+                onClick={handleDecrement}
+                border={"0.5px solid #575757"}
+                variant={"outline"}
+                borderRadius={"full"}
+                size={"xs"}
+              >
+                <FiMinus />
+              </IconButton>
+              <Text
+                fontWeight={500}
+                color={"#0D0A0B"}
+                fontSize={{ base: "14px", sm: "16px" }}
+              >
+                {value}
+              </Text>
+              <IconButton
+                onClick={handleIncrement}
+                border={"0.5px solid #575757"}
+                variant={"outline"}
+                borderRadius={"full"}
+                size={"xs"}
+              >
+                <GoPlus />
+              </IconButton>
+            </HStack>
+          )}
         </Flex>
       </Stack>
     </Flex>
