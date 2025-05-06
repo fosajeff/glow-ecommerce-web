@@ -34,7 +34,7 @@ const BestSellingProducts = () => {
             <Text
               as={"p"}
               fontWeight={"400"}
-              fontSize={{ base: "12px", sm: "14", md: "14px" }}
+              fontSize={{ base: "12px", sm: "14px", md: "14px" }}
               lineHeight={{ base: "16px", sm: "18px", md: "24px" }}
               textAlign={"center"}
               letterSpacing={"1px"}

@@ -28,6 +28,10 @@ export const CustomInput = ({
   const [show, setShow] = useState(false);
   const handleClick = () => setShow(!show);
 
+  // Determine border color based on invalid state
+  const borderColor = fieldRootProps?.invalid ? "red.500" : "#5757574D";
+  const focusBorderColor = fieldRootProps?.invalid ? "red.500" : "primary";
+
   return (
     <Field.Root {...fieldRootProps}>
       {label ? (
@@ -47,6 +51,7 @@ export const CustomInput = ({
               {show ? <LuEyeOff size={16} /> : <LuEye size={16} />}
             </div>
           }
+          width={"full"}
         >
           <Input
             {...inputProps}
@@ -54,8 +59,8 @@ export const CustomInput = ({
             type={show ? "text" : "password"}
             size={"lg"}
             borderRadius={"20px"}
-            focusRingColor={"primary"}
-            borderColor={"#5757574D"}
+            focusRingColor={focusBorderColor}
+            borderColor={borderColor}
             _placeholder={{
               fontWeight: 400,
               color: "#8A8888",
@@ -72,8 +77,8 @@ export const CustomInput = ({
         <Input
           size={"lg"}
           borderRadius={"20px"}
-          focusRingColor={"primary"}
-          borderColor={"#5757574D"}
+          focusRingColor={focusBorderColor}
+          borderColor={borderColor}
           _placeholder={{
             fontWeight: 400,
             color: "#8A8888",

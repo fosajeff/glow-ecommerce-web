@@ -1,4 +1,5 @@
 import { Button, Flex, Image, Separator, Stack, Text } from "@chakra-ui/react";
+import { useRouter } from "next/navigation";
 
 interface Props {
   order: {
@@ -9,21 +10,32 @@ interface Props {
 }
 
 const OrderCard = ({ order }: Props) => {
+  const router = useRouter();
+
+  const handleViewDetails = () => {
+    router.push(`/order-details?id=${order?.orderId}`);
+  };
+
   return (
-    <Stack border={"1px solid #1E1E1E4D"} borderRadius={"3xl"} gap={4} p={5}>
-      <Flex justify={"space-between"}>
+    <Stack
+      border={"1px solid #1E1E1E4D"}
+      borderRadius={"3xl"}
+      gap={4}
+      p={{ base: 3, sm: 5 }}
+    >
+      <Flex align={"flex-start"} justify={"space-between"}>
         <Stack gap={0} spaceY={0}>
           <Text
             color={"#575757"}
             fontWeight={700}
-            fontSize={{ base: "14px", sm: "16px" }}
+            fontSize={{ base: "12px", sm: "16px" }}
           >
             Order ID: <Text as={"span"}>{order.orderId}</Text>
           </Text>
           <Text
             color={"#575757"}
             fontWeight={400}
-            fontSize={{ base: "14px", sm: "14px" }}
+            fontSize={{ base: "12px", sm: "14px" }}
           >
             {order.date}
           </Text>
@@ -32,8 +44,11 @@ const OrderCard = ({ order }: Props) => {
           borderRadius={"20px"}
           color={"white"}
           bg={"primary"}
-          fontSize={{ base: "14px", sm: "14px" }}
+          fontSize={{ base: "12px", sm: "14px" }}
           fontWeight={500}
+          onClick={handleViewDetails}
+          height={"auto"}
+          py={{ base: 1, sm: 2 }}
         >
           View order
         </Button>
@@ -52,7 +67,7 @@ const OrderCard = ({ order }: Props) => {
         <Text
           color={"#575757"}
           fontWeight={500}
-          fontSize={{ base: "14px", sm: "16px" }}
+          fontSize={{ base: "12px", sm: "16px" }}
         >
           +5 more
         </Text>

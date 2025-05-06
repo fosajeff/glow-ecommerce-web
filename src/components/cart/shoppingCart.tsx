@@ -19,8 +19,18 @@ type Props = {
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
   return (
-    <Stack my={"40px"} width={"full"}>
-      <Flex width={"full"} gap={10} align={"flex-start"}>
+    <Stack
+      mt={{ base: "-20px", md: "40px" }}
+      mb={"40px"}
+      spaceY={0}
+      width={"full"}
+    >
+      <Flex
+        width={"full"}
+        gap={{ base: 6, sm: 8, md: 6, lg: 10 }}
+        direction={{ base: "column", md: "column", lg: "row" }}
+        align={"flex-start"}
+      >
         {/* Cart items */}
         <Stack width={"full"} spaceY={4}>
           <CartItem
@@ -49,7 +59,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
           borderRadius={"3xl"}
           gap={4}
           p={5}
-          minWidth={"444px"}
+          minWidth={{ base: "full", lg: "444px" }}
         >
           <Stack spaceY={1}>
             <Text

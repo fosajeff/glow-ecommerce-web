@@ -29,7 +29,13 @@ const SectionWrapper = ({
       )}
       <Flex
         bg={bg ? bg : "transparent"}
-        width={{ sm: "100%", md: "100%", lg: "85%", "2xl": "75%" }}
+        width={{
+          base: "100%",
+          sm: "100%",
+          md: "100%",
+          lg: "85%",
+          "2xl": "75%",
+        }}
         zIndex={2}
       >
         {children}

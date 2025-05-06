@@ -33,8 +33,8 @@ const AccountMenu = (props: Props) => {
       borderRadius={"3xl"}
       border={"0.5px solid #1E1E1E4D"}
       px={4}
-      py={12}
-      minWidth={"300px"}
+      py={{ base: 4, sm: 12 }}
+      minWidth={{ base: "full", sm: "full", md: "300px" }}
       spaceY={0}
       gap={0}
     >

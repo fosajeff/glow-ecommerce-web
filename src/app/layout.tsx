@@ -34,9 +34,7 @@ export default function RootLayout({
     <html suppressHydrationWarning>
       <body className={`${dm_serif_display.variable} ${raleway.variable}`}>
         <Provider>
-          <Header />
           {children}
-          <Footer />
           <Toaster />
         </Provider>
       </body>

@@ -18,7 +18,8 @@ const AddressesSection = (props: Props) => {
   return (
     <SectionWrapper bg="white">
       <Flex
-        gap={{ base: 14, sm: 14, lg: 14, "2xl": 44 }}
+        gap={{ base: 6, sm: 8, md: 6, lg: 14, "2xl": 44 }}
+        direction={{ base: "column", sm: "column", md: "row" }}
         width={"full"}
         py={8}
         align={"flex-start"}
@@ -29,23 +30,24 @@ const AddressesSection = (props: Props) => {
             border={"1px solid #1E1E1E4D"}
             borderRadius={"3xl"}
             gap={6}
-            px={5}
-            py={8}
+            px={{ base: 3, sm: 5 }}
+            py={{ base: 4, sm: 8 }}
           >
             <HStack justify={"space-between"}>
               <Text
                 color={"#1E1E1E"}
                 fontWeight={700}
-                fontSize={{ base: "18px", sm: "20px" }}
+                fontSize={{ base: "16px", sm: "20px" }}
               >
                 Default Address
               </Text>
               <Button
-                borderRadius={"xl"}
+                borderRadius={"3xl"}
                 px={6}
                 color={"#1E1E1E"}
                 fontWeight={600}
                 variant={"outline"}
+                fontSize={{ base: "12px", sm: "16px" }}
                 onClick={() => setIsDialogOpen(true)}
               >
                 Edit
@@ -86,23 +88,24 @@ const AddressesSection = (props: Props) => {
             border={"1px solid #1E1E1E4D"}
             borderRadius={"3xl"}
             gap={6}
-            px={5}
-            py={8}
+            px={{ base: 3, sm: 5 }}
+            py={{ base: 4, sm: 8 }}
           >
             <HStack justify={"space-between"}>
               <Text
                 color={"#1E1E1E"}
                 fontWeight={700}
-                fontSize={{ base: "18px", sm: "20px" }}
+                fontSize={{ base: "16px", sm: "20px" }}
               >
                 Address 1
               </Text>
               <Button
-                borderRadius={"xl"}
+                borderRadius={"3xl"}
                 px={6}
                 color={"#EE3B3B"}
                 fontWeight={600}
                 variant={"outline"}
+                fontSize={{ base: "12px", sm: "16px" }}
                 onClick={() => setIsDialogOpen(true)}
               >
                 Delete
@@ -149,7 +152,7 @@ const AddressesSection = (props: Props) => {
             variant="outline"
             onClick={() => setIsDialogOpen(false)}
             color={"primary"}
-            py={3}
+            py={{ base: 2, sm: 3 }}
           >
             Add another address
             <GoPlus />

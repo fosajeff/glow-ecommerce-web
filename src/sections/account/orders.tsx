@@ -17,18 +17,11 @@ import {
   Pagination,
   Stack,
   Tabs,
-  useTabs,
   VStack,
 } from "@chakra-ui/react";
 import React, { useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import {
-  LuChevronLeft,
-  LuChevronRight,
-  LuFolder,
-  LuSquareCheck,
-  LuUser,
-} from "react-icons/lu";
+import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
 type Props = {};
 
@@ -62,10 +55,11 @@ const OrdersSection = (props: Props) => {
   return (
     <SectionWrapper bg="white">
       <Flex
-        gap={{ base: 14, sm: 14, lg: 14, "2xl": 44 }}
+        gap={{ base: 6, sm: 8, md: 6, lg: 14, "2xl": 44 }}
         width={"full"}
         py={8}
         align={"flex-start"}
+        direction={{ base: "column", sm: "column", md: "row" }}
       >
         <AccountMenu />
         <Stack width={"full"} spaceY={4}>
@@ -76,7 +70,17 @@ const OrdersSection = (props: Props) => {
             onValueChange={(e) => handleTabChange(e.value)}
             width={"full"}
           >
-            <HStack width={"full"} justify={"space-between"}>
+            <Flex
+              width={"full"}
+              justify={"space-between"}
+              direction={{
+                base: "column",
+                sm: "column",
+                md: "column",
+                lg: "row",
+              }}
+              gap={{ base: 4, sm: 4, md: 2 }}
+            >
               <Tabs.List
                 gap={4}
                 justifyContent={"space-between"}
@@ -96,7 +100,12 @@ const OrdersSection = (props: Props) => {
               <InputGroup
                 endElement={<IoSearchOutline size={20} />}
                 zIndex={999}
-                width={{ base: "full", sm: "full", md: "fit-content" }}
+                width={{
+                  base: "full",
+                  sm: "full",
+                  md: "full",
+                  lg: "fit-content",
+                }}
               >
                 <Input
                   type="search"
@@ -104,7 +113,7 @@ const OrdersSection = (props: Props) => {
                   width={{
                     base: "full",
                     sm: "full",
-                    md: "250px",
+                    md: "full",
                     lg: "280px",
                   }}
                   height={{ base: "40px", sm: "40px", md: "35px" }}
@@ -117,10 +126,10 @@ const OrdersSection = (props: Props) => {
                   }}
                 />
               </InputGroup>
-            </HStack>
+            </Flex>
             <Tabs.Content value="ongoing">
               {/* Ongoing orders */}
-              <Stack spaceY={4} width={"full"}>
+              <Stack spaceY={4} width={"full"} mt={4}>
                 <OrderCard
                   order={{
                     orderId: "309478563792858477",

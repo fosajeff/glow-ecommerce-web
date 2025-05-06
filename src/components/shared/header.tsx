@@ -16,6 +16,10 @@ import {
   Portal,
   CloseButton,
   Collapsible,
+  HoverCard,
+  Avatar,
+  Separator,
+  Strong,
 } from "@chakra-ui/react";
 import React, { ReactNode, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
@@ -24,15 +28,14 @@ import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
 import { usePathname, useRouter } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
-import Container from "../home/headerWrapper";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
 
 const Header = () => {
-  const router = useRouter();
   const pathname = usePathname();
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
+  const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
 
@@ -74,6 +77,21 @@ const Header = () => {
       ],
     },
     { value: "/disclaimer", title: "Disclaimer" },
+  ];
+
+  const hoverCardLinks = [
+    {
+      label: "Account Details",
+      value: "/account",
+    },
+    {
+      label: "My Orders",
+      value: "/orders",
+    },
+    {
+      label: "Addresses",
+      value: "/addresses",
+    },
   ];
 
   return (
@@ -149,11 +167,15 @@ const Header = () => {
       <HeaderWrapper>
         <Stack
           pt={4}
-          pb={{ base: 3, sm: 3, md: 2 }}
+          pb={{ base: 2, sm: 3, md: 3.5 }}
           width={"full"}
           bg={"white"}
-          spaceY={{ base: 1, sm: 1, md: 4 }}
-          borderBottom={"1.5px solid #E8F2E5"}
+          spaceY={{ base: 1, sm: 1, md: 5 }}
+          borderBottom={{
+            base: "1.5px solid transparent",
+            sm: "1.5px solid transparent",
+            md: "1.5px solid #E8F2E5",
+          }}
         >
           <HStack gap={4} align={"center"} justify={"space-between"}>
             <HStack gap={2} align={"center"} justify={"space-between"}>
@@ -238,7 +260,7 @@ const Header = () => {
                 />
               </CustomLink>
 
-              <CustomLink href="/wishlists">
+              <CustomLink href="/wishlist">
                 <Image
                   src="/heart.svg"
                   alt="heart"
@@ -247,14 +269,80 @@ const Header = () => {
                 />
               </CustomLink>
 
-              <CustomLink href="/account">
-                <Image
-                  src="/user.svg"
-                  alt="user"
-                  width={"22px"}
-                  height={"22px"}
-                />
-              </CustomLink>
+              <HoverCard.Root
+                size="sm"
+                open={isHoverCardOpen}
+                onOpenChange={(e) => setIsHoverCardOpen(e.open)}
+              >
+                <HoverCard.Trigger asChild>
+                  <Image
+                    src="/user.svg"
+                    alt="user"
+                    width={"22px"}
+                    height={"22px"}
+                    onClick={() => setIsHoverCardOpen(true)}
+                  />
+                </HoverCard.Trigger>
+                <Portal>
+                  <HoverCard.Positioner>
+                    <HoverCard.Content minWidth="300px" boxShadow={"lg"}>
+                      <Stack spaceY={0} width={"full"}>
+                        <HStack align={"flex-start"} gap={3} width={"full"}>
+                          <Avatar.Root variant={"subtle"}>
+                            <Avatar.Fallback name="" />
+                            <Avatar.Image src="#" />
+                          </Avatar.Root>
+                          <Stack
+                            width={"full"}
+                            gap={0}
+                            spaceY={0}
+                            justify={"flex-start"}
+                            align={"flex-start"}
+                          >
+                            <Text
+                              color={"#575757"}
+                              fontSize={"14px"}
+                              fontWeight={400}
+                              whiteSpace="nowrap"
+                            >
+                              Welcome back, <Strong>Bimbobae23</Strong>
+                            </Text>
+
+                            <Button
+                              variant={"plain"}
+                              fontSize={"14px"}
+                              fontWeight={400}
+                              height={"fit-content"}
+                              color={"red"}
+                              p={0}
+                              m={0}
+                              textDecoration={"underline"}
+                            >
+                              Log out
+                            </Button>
+                          </Stack>
+                        </HStack>
+                        <Separator />
+                        {hoverCardLinks?.map((item) => (
+                          <Link
+                            key={item.value}
+                            href={item.value}
+                            style={{
+                              textDecoration: "none",
+                              border: "none",
+                            }}
+                            focusRing={"none"}
+                            fontWeight={400}
+                            color={"#575757"}
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </Stack>
+                    </HoverCard.Content>
+                  </HoverCard.Positioner>
+                </Portal>
+              </HoverCard.Root>
             </HStack>
           </HStack>
           <Box
@@ -276,8 +364,8 @@ const Header = () => {
               <NavLinkMenu
                 title="Orders"
                 links={[
-                  { path: "#", label: "Track order" },
-                  { path: "#", label: "How to order" },
+                  { path: "track-order", label: "Track order" },
+                  { path: "verify-booking", label: "Verify Booking" },
                 ]}
               />
               <NavLink title="Contact us" href="/contact-us" />
@@ -316,6 +404,7 @@ const Header = () => {
           </Flex>
         </Stack>
       </HeaderWrapper>
+
       {/* MOBILE MENU */}
       <Drawer.Root
         open={openMobileMenu}
@@ -327,10 +416,27 @@ const Header = () => {
           <Drawer.Backdrop />
           <Drawer.Positioner>
             <Drawer.Content zIndex={9999}>
-              <Drawer.CloseTrigger asChild width={"fit-content"}>
-                <CloseButton size="2xl" color={"#666"} />
-              </Drawer.CloseTrigger>
-              <Drawer.Body>
+              <HStack
+                p={4}
+                mt={6}
+                mb={3}
+                align={"center"}
+                justify={"space-between"}
+              >
+                <Image src="logo.svg" width={"163px"} height={"28px"} />
+                <Drawer.CloseTrigger asChild width={"fit-content"}>
+                  <CloseButton
+                    p={0}
+                    width={"fit-content"}
+                    height={"fit-content"}
+                    // size="2xl"
+                    color={"#666"}
+                    focusRing={"none"}
+                    border={"none"}
+                  />
+                </Drawer.CloseTrigger>
+              </HStack>
+              <Drawer.Body px={2}>
                 <Stack
                   borderRadius={"3xl"}
                   border={"0.5px solid #1E1E1E4D"}
@@ -356,7 +462,7 @@ const Header = () => {
                                 height={"30px"}
                                 px={2}
                                 justifyContent="space-between"
-                                fontSize={"18px"}
+                                fontSize={"16px"}
                                 textTransform={"uppercase"}
                                 fontWeight={500}
                                 color={"#575757"}
@@ -391,7 +497,7 @@ const Header = () => {
                                       textAlign={"start"}
                                       justifyContent={"flex-start"}
                                       width="100%"
-                                      fontSize={"18px"}
+                                      fontSize={"16px"}
                                       fontWeight={500}
                                       color={
                                         isActiveSubItem ? "primary" : "#575757"
@@ -422,7 +528,7 @@ const Header = () => {
                             height={"30px"}
                             px={2}
                             justifyContent={"flex-start"}
-                            fontSize={"18px"}
+                            fontSize={"16px"}
                             textTransform={"uppercase"}
                             fontWeight={500}
                             borderRadius={"none"}
@@ -443,7 +549,6 @@ const Header = () => {
           </Drawer.Positioner>
         </Portal>
       </Drawer.Root>
-      ;
     </Stack>
   );
 };
@@ -462,7 +567,8 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isActive = links.some((link) => link.path === pathname);
+  const isActive = links.some((link) => `/${link.path}` === pathname);
+
   return (
     <MenuRoot>
       <MenuTrigger asChild>

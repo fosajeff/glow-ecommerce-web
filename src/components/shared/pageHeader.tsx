@@ -5,29 +5,43 @@ import { BsArrowRight } from "react-icons/bs";
 interface Props {
   pages?: string[];
   title: string;
+  styles?: any;
 }
 
-const PageHeader = ({ title, pages }: Props) => {
+const PageHeader = ({ title, pages, styles }: Props) => {
   return (
     <VStack
       width={"full"}
+      bg={"secondary"}
       py={4}
-      height={"auto"}
-      mt={"160px"}
+      minHeight={{ base: "60px", sm: "75px" }}
+      mt={"170px"}
+      align={"center"}
       justify={"center"}
+      {...styles}
     >
       <HStack>
-        <Image src="/1.svg" alt="leaf" width={"30px"} height={"40px"} />
+        <Image
+          src="/1.svg"
+          alt="leaf"
+          width={{ base: "22px", sm: "30px" }}
+          height={{ base: "22px", sm: "40px" }}
+        />
         <Text
           as="h2"
-          fontSize={"28px"}
+          fontSize={{ base: "20px", sm: "24px", md: "28px" }}
           fontWeight={400}
           fontFamily={"var(--font-dm-serif-display)"}
           color={"#3E3E3E"}
         >
           {title}
         </Text>
-        <Image src="/2.svg" alt="leaf" width={"30px"} height={"40px"} />
+        <Image
+          src="/2.svg"
+          alt="leaf"
+          width={{ base: "22px", sm: "30px" }}
+          height={{ base: "22px", sm: "40px" }}
+        />
       </HStack>
 
       {pages && (
@@ -39,7 +53,7 @@ const PageHeader = ({ title, pages }: Props) => {
             <Text
               key={index}
               letterSpacing={"1.5px"}
-              fontSize={"12px"}
+              fontSize={{ base: "10px", sm: "12px" }}
               fontWeight={400}
               color={pages?.length == index + 1 ? "primary" : "#414141"}
               textDecoration={pages?.length == index + 1 ? "underline" : "none"}

@@ -21,7 +21,10 @@ const CartSection = () => {
         mt={"40px"}
         activationMode="manual"
       >
-        <Tabs.List justifyContent={"space-between"}>
+        <Tabs.List
+          display={{ base: "none", md: "flex" }}
+          justifyContent={"space-between"}
+        >
           <Tabs.Trigger
             width={"full"}
             fontSize={"18px"}
@@ -59,7 +62,7 @@ const CartSection = () => {
             Order Confirmation
           </Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="Shopping">
+        <Tabs.Content value="Shopping" m={0}>
           {/* Shopping cart */}
           <ShoppingCart handleTabChange={handleTabChange} />
         </Tabs.Content>

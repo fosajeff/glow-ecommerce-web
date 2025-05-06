@@ -28,10 +28,11 @@ const WishlistSection = (props: Props) => {
   return (
     <SectionWrapper bg="white">
       <Flex
-        gap={{ base: 14, sm: 14, lg: 14, "2xl": 44 }}
+        gap={{ base: 6, sm: 8, md: 6, lg: 14, "2xl": 44 }}
         width={"full"}
         py={8}
         align={"flex-start"}
+        direction={{ base: "column", sm: "column", md: "row" }}
       >
         <AccountMenu />
         <Stack width={"full"} spaceY={4}>
