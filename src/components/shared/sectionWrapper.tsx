@@ -16,7 +16,7 @@ const SectionWrapper = ({
       width={"full"}
       justify={"center"}
       position={"relative"}
-      px={{ base: 2, sm: 4, md: 4, lg: 0 }}
+      px={{ base: 3, sm: 4, md: 4, lg: 0 }}
     >
       {showIcons && (
         <Image

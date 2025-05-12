@@ -30,14 +30,18 @@ import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
+import { useAuth } from "@/features/auth/useAuth";
 
 const Header = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
+
+  const { isAuthenticated } = useAuth();
 
   const filteredCurrencyList = currencyList.filter((item) => item !== currency);
 
@@ -149,7 +153,7 @@ const Header = () => {
               ></Box>
             </HStack>
           </motion.div>
-          <IconButton
+          {/* <IconButton
             onClick={() => setIsBannerOpen(false)}
             position={"absolute"}
             top={0}
@@ -160,7 +164,7 @@ const Header = () => {
             focusRing={"none"}
           >
             <IoClose />
-          </IconButton>
+          </IconButton> */}
         </Flex>
       )}
       {/* MAIN HEADER */}
@@ -286,59 +290,74 @@ const Header = () => {
                 <Portal>
                   <HoverCard.Positioner>
                     <HoverCard.Content minWidth="300px" boxShadow={"lg"}>
-                      <Stack spaceY={0} width={"full"}>
-                        <HStack align={"flex-start"} gap={3} width={"full"}>
-                          <Avatar.Root variant={"subtle"}>
-                            <Avatar.Fallback name="" />
-                            <Avatar.Image src="#" />
-                          </Avatar.Root>
-                          <Stack
-                            width={"full"}
-                            gap={0}
-                            spaceY={0}
-                            justify={"flex-start"}
-                            align={"flex-start"}
-                          >
-                            <Text
-                              color={"#575757"}
-                              fontSize={"14px"}
-                              fontWeight={400}
-                              whiteSpace="nowrap"
+                      {isAuthenticated ? (
+                        <Stack spaceY={0} width={"full"}>
+                          <HStack align={"flex-start"} gap={3} width={"full"}>
+                            <Avatar.Root variant={"subtle"}>
+                              <Avatar.Fallback name="" />
+                              <Avatar.Image src="#" />
+                            </Avatar.Root>
+                            <Stack
+                              width={"full"}
+                              gap={0}
+                              spaceY={0}
+                              justify={"flex-start"}
+                              align={"flex-start"}
                             >
-                              Welcome back, <Strong>Bimbobae23</Strong>
-                            </Text>
+                              <Text
+                                color={"#575757"}
+                                fontSize={"14px"}
+                                fontWeight={400}
+                                whiteSpace="nowrap"
+                              >
+                                Welcome back, <Strong>Bimbobae23</Strong>
+                              </Text>
 
-                            <Button
-                              variant={"plain"}
-                              fontSize={"14px"}
+                              <Button
+                                variant={"plain"}
+                                fontSize={"14px"}
+                                fontWeight={400}
+                                height={"fit-content"}
+                                color={"red"}
+                                p={0}
+                                m={0}
+                                textDecoration={"underline"}
+                              >
+                                Log out
+                              </Button>
+                            </Stack>
+                          </HStack>
+                          <Separator />
+                          {hoverCardLinks?.map((item) => (
+                            <Link
+                              key={item.value}
+                              href={item.value}
+                              style={{
+                                textDecoration: "none",
+                                border: "none",
+                              }}
+                              focusRing={"none"}
                               fontWeight={400}
-                              height={"fit-content"}
-                              color={"red"}
-                              p={0}
-                              m={0}
-                              textDecoration={"underline"}
+                              color={"#575757"}
                             >
-                              Log out
-                            </Button>
-                          </Stack>
-                        </HStack>
-                        <Separator />
-                        {hoverCardLinks?.map((item) => (
-                          <Link
-                            key={item.value}
-                            href={item.value}
-                            style={{
-                              textDecoration: "none",
-                              border: "none",
-                            }}
-                            focusRing={"none"}
-                            fontWeight={400}
-                            color={"#575757"}
-                          >
-                            {item.label}
-                          </Link>
-                        ))}
-                      </Stack>
+                              {item.label}
+                            </Link>
+                          ))}
+                        </Stack>
+                      ) : (
+                        <Button
+                          onClick={() => router.push("/signin")}
+                          borderRadius={"20px"}
+                          color={"white"}
+                          bg={"primary"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                          fontWeight={600}
+                          py={2.5}
+                          border={"1px solid #1E1E1E4D"}
+                        >
+                          Sign in
+                        </Button>
+                      )}
                     </HoverCard.Content>
                   </HoverCard.Positioner>
                 </Portal>

@@ -1,0 +1,60 @@
+import API from "@/utils/axios";
+import {
+  ISignup,
+  GenericResponse,
+  ISignin,
+  IForgotPassword,
+  IResetPassword,
+  IVerifyAccount,
+  IResendVerificationLink,
+} from "@/utils/types";
+
+export const signupFn = async (payload: ISignup) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/register`,
+    payload
+  );
+  return response.data;
+};
+
+export const signinFn = async (payload: ISignin) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/login`,
+    payload
+  );
+  return response.data;
+};
+
+export const forgotPasswordFn = async (payload: IForgotPassword) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/forgot-password`,
+    payload
+  );
+  return response.data;
+};
+
+export const resetPasswordFn = async (payload: IResetPassword) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/reset-password`,
+    payload
+  );
+  return response.data;
+};
+
+export const verifyAccountFn = async (payload: IVerifyAccount) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/verify-email`,
+    payload
+  );
+  return response.data;
+};
+
+export const resendVerificationLinkFn = async (
+  payload: IResendVerificationLink
+) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/resend-verification-email`,
+    payload
+  );
+  return response.data;
+};

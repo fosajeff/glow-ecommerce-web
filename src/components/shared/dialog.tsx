@@ -14,6 +14,7 @@ interface DialogProps {
   type?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   scrollBehavior?: "inside" | "outside";
+  placement?: "top" | "bottom" | "center";
 }
 
 export const CustomDialog = ({
@@ -24,6 +25,7 @@ export const CustomDialog = ({
   title = "Dialog Title",
   children,
   scrollBehavior = "outside",
+  placement = "top",
   size = "md",
 }: DialogProps) => {
   return (
@@ -36,6 +38,7 @@ export const CustomDialog = ({
         scrollBehavior={scrollBehavior}
         open={isOpen}
         onOpenChange={(e) => onOpenChange(e.open)}
+        placement={placement}
       >
         <Portal>
           <Dialog.Backdrop />
@@ -118,6 +121,7 @@ export const MessageDialog = ({
   size = "md",
   type = "success",
   closeOnInteractOutside = true,
+  placement = "top",
 }: DialogProps) => {
   return (
     <Dialog.Root
@@ -127,6 +131,7 @@ export const MessageDialog = ({
       open={isOpen}
       onOpenChange={(e) => onOpenChange(e.open)}
       closeOnInteractOutside={closeOnInteractOutside}
+      placement={placement}
     >
       <Portal>
         <Dialog.Backdrop />
@@ -162,6 +167,13 @@ export const MessageDialog = ({
                 ) : type === "error" ? (
                   <Image
                     src="/failed.gif"
+                    alt="done"
+                    width="155px"
+                    height={"150px"}
+                  />
+                ) : type === "congrats" ? (
+                  <Image
+                    src="/congrats.gif"
                     alt="done"
                     width="155px"
                     height={"150px"}

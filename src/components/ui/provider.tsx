@@ -1,12 +1,14 @@
 "use client";
 
-import { ChakraProvider, defaultSystem } from "@chakra-ui/react";
+import { ChakraProvider } from "@chakra-ui/react";
+import { Provider } from "react-redux";
 import { ColorModeProvider, type ColorModeProviderProps } from "./color-mode";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import system from "@/styles/theme";
+import { store } from "@/store";
 
-export function Provider(props: ColorModeProviderProps) {
+export function AppProvider(props: ColorModeProviderProps) {
   // Create a client
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -14,11 +16,13 @@ export function Provider(props: ColorModeProviderProps) {
     },
   });
   return (
-    <ChakraProvider value={system}>
-      <QueryClientProvider client={queryClient}>
-        <ColorModeProvider defaultTheme="light" {...props} />
-        <ReactQueryDevtools initialIsOpen={false} />
-      </QueryClientProvider>
-    </ChakraProvider>
+    <Provider store={store}>
+      <ChakraProvider value={system}>
+        <QueryClientProvider client={queryClient}>
+          <ColorModeProvider defaultTheme="light" {...props} />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </QueryClientProvider>
+      </ChakraProvider>
+    </Provider>
   );
 }

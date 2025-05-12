@@ -1,21 +1,21 @@
-import { GenericResponse, ISignup } from "@/utils/types";
-import { getAccessToken } from "../utils/token";
+import { getAccessToken } from "./token";
 import axios from "axios";
 
 // Create an Axios instance
-const baseURL = process.env.NEXT_JENNYS_GLOW_BASE_URL;
+const baseURL = process.env.NEXT_PUBLIC_JENNYS_GLOW_BASE_URL;
 
-const api = axios.create({
+const API = axios.create({
+  baseURL,
   withCredentials: true,
 });
 
-api.defaults.headers.common = {
+API.defaults.headers.common = {
   "Content-Type": "application/json",
   Accept: "application/json",
 };
 
 // Request interceptor to attach access token
-api.interceptors.request.use((config) => {
+API.interceptors.request.use((config) => {
   const accessToken = getAccessToken();
   if (accessToken) {
     config.headers["Authorization"] = `Bearer ${accessToken}`;
@@ -24,7 +24,7 @@ api.interceptors.request.use((config) => {
 });
 
 // Response interceptor to handle 403 status code
-api.interceptors.response.use(
+API.interceptors.response.use(
   (response) => {
     // If the response is successful, just return it
     return response;
@@ -39,10 +39,4 @@ api.interceptors.response.use(
   }
 );
 
-export const signupFn = async (payload: ISignup) => {
-  const response = await api.post<GenericResponse<any>>(
-    `${baseURL}/auth/customers/register`,
-    payload
-  );
-  return response.data;
-};
+export default API;
