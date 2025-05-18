@@ -7,17 +7,47 @@ import {
   HStack,
   Image,
   Input,
+  Spinner,
   Stack,
   Text,
+  VStack,
 } from "@chakra-ui/react";
 import React from "react";
 import { CartItem } from "./cartItem";
+import { useCart } from "@/features/cart/useCart";
+import { IProduct } from "@/utils/types";
+import { CartItemSkeleton } from "../shared/loading";
+import { useAuth } from "@/features/auth/useAuth";
+import { useRouter } from "next/navigation";
+import { MdDelete } from "react-icons/md";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
+  const { clearCart, isClearing, cart, totalItems, isLoading } = useCart();
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  // Calculate total price
+  const totalPrice = cart?.reduce((sum: any, item: any) => {
+    return sum + item?.stock?.totalPrice * item?.quantity;
+  }, 0);
+
+  if (!isLoading && totalItems < 1)
+    return (
+      <Flex
+        mt={{ base: "-20px", md: "40px" }}
+        mb={"40px"}
+        spaceY={0}
+        width={"full"}
+      >
+        <VStack width={"full"}>
+          <Text>Cart empty!</Text>
+        </VStack>
+      </Flex>
+    );
   return (
     <Stack
       mt={{ base: "-20px", md: "40px" }}
@@ -32,26 +62,35 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
         align={"flex-start"}
       >
         {/* Cart items */}
-        <Stack width={"full"} spaceY={4}>
-          <CartItem
-            product={{
-              id: "1",
-              name: "Small Brightening Milk Glowing Soap",
-              price: 0,
-              image: "/product1.webp",
-              description: "",
-            }}
-          />
-          <CartItem
-            product={{
-              id: "2",
-              name: "Hot Choco Set",
-              price: 0,
-              image: "/product2.webp",
-              description: "",
-            }}
-          />
-        </Stack>
+        {isLoading ? (
+          <Stack gap={4} width={"full"}>
+            {Array.from(Array(2)).map((_, i) => (
+              <CartItemSkeleton key={i} />
+            ))}
+          </Stack>
+        ) : (
+          <Stack width={"full"} gap={5}>
+            <HStack justify={"start"} gap={2} spaceX={0} color={"red"}>
+              <Button
+                fontSize={"16px"}
+                color={"red"}
+                px={0}
+                py={0}
+                height={"fit-content"}
+                variant={"ghost"}
+                onClick={() => clearCart()}
+                _hover={{}}
+              >
+                Clear cart
+              </Button>
+
+              {isClearing ? <Spinner color={"primary"} /> : <MdDelete />}
+            </HStack>
+            {cart?.map((product: IProduct) => (
+              <CartItem key={product.id} product={product} />
+            ))}
+          </Stack>
+        )}
 
         {/* Summary */}
         <Stack
@@ -82,7 +121,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                 color={"#1E1E1E"}
                 fontSize={{ base: "16px", sm: "18px" }}
               >
-                ₦78,000.00
+                ₦{totalPrice?.toLocaleString()}
               </Text>
             </HStack>
             <Text
@@ -128,9 +167,15 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               bg={"primary"}
               fontSize={{ base: "14px", sm: "16px" }}
               fontWeight={600}
-              onClick={() => handleTabChange("Shipping")}
+              onClick={() =>
+                isAuthenticated
+                  ? handleTabChange("Shipping")
+                  : router.push(
+                      `/login?redirect=${encodeURIComponent("/cart")}`
+                    )
+              }
             >
-              Checkout (2)
+              Checkout ({totalItems})
             </Button>
           </Stack>
 

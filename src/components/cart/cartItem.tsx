@@ -9,32 +9,133 @@ import {
   Text,
   Button,
   useBreakpointValue,
+  NumberInput,
+  Spinner,
 } from "@chakra-ui/react";
 import React, { useState } from "react";
 import { FiMinus } from "react-icons/fi";
 import { GoPlus } from "react-icons/go";
+import { useDebouncedCallback } from "use-debounce";
+
+import { useCart } from "@/features/cart/useCart";
+import { useWishlist } from "@/features/wishlist/useWishlist";
+import { toaster } from "../ui/toaster";
 
 type Props = {
-  product: {
-    id: string;
-    name: string;
-    price: number;
-    image: string;
-    description: string;
-    isWishlist?: boolean;
-  };
+  product: any;
+  isWishlist?: boolean;
 };
 
-export const CartItem = ({ product }: Props) => {
-  const [value, setValue] = useState(1);
+export const CartItem = ({ product, isWishlist = false }: Props) => {
   const isMobile = useBreakpointValue({ base: true, md: false });
+  console.log(product);
+  const productId = product?.stock?.id;
+
+  const {
+    getItemQuantity,
+    removeFromCart,
+    isInCart,
+    isAdding,
+    isRemoving,
+    addToCart,
+    increaseQuantity,
+    decreaseQuantity,
+  } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const inWishlist = isInWishlist(productId);
+
+  const [localQuantity, setLocalQuantity] = useState<number>(
+    getItemQuantity(productId) || 1
+  );
+  const [pendingDelta, setPendingDelta] = useState<number>(0); // Track accumulated changes
+
+  // Debounce the sync operation
+  const debouncedSync = useDebouncedCallback(() => {
+    if (pendingDelta !== 0) {
+      if (pendingDelta > 0) {
+        increaseQuantity({ stockId: productId, quantity: pendingDelta });
+      } else {
+        decreaseQuantity({
+          stockId: productId,
+          quantity: Math.abs(pendingDelta),
+        });
+      }
+      setPendingDelta(0); // Reset after sync
+    }
+  }, 1000); // 1 second debounce
+
+  const syncQuantity = (delta: number) => {
+    setPendingDelta((prev) => prev + delta); // Accumulate changes
+    debouncedSync(); // Trigger debounced sync
+  };
 
   const handleIncrement = () => {
-    setValue(value + 1);
+    if (!product?.stock?.quantity) {
+      toaster.create({
+        title: "Product unavailable",
+        description: "This product is currently out of stock",
+        type: "error",
+      });
+      return;
+    }
+
+    if (localQuantity > product?.stock?.quantity) {
+      toaster.create({
+        title: "Insufficient stock",
+        description: `Only ${product?.stock?.quantity} items available`,
+        type: "info",
+      });
+      return;
+    }
+
+    const newQuantity = localQuantity + 1;
+    setLocalQuantity(newQuantity);
+    syncQuantity(1); // Queue a +1 delta
   };
+
   const handleDecrement = () => {
-    setValue(value > 1 ? value - 1 : 1);
+    const newQuantity = Math.max(1, localQuantity - 1);
+    if (newQuantity !== localQuantity) {
+      setLocalQuantity(newQuantity);
+      syncQuantity(-1); // Queue a -1 delta
+    }
   };
+
+  const handleAddToCart = () => {
+    if (!product?.stock?.quantity) {
+      toaster.create({
+        title: "Product unavailable",
+        description: "This product is currently out of stock",
+        type: "error",
+      });
+      return;
+    }
+
+    if (localQuantity > product?.stock?.quantity) {
+      toaster.create({
+        title: "Insufficient stock",
+        description: `Only ${product?.stock?.quantity} items available`,
+        type: "info",
+      });
+      return;
+    }
+    addToCart({ stockId: product.stock.id, quantity: 1 });
+  };
+
+  const handleRemoveItem = () => {
+    removeFromCart({ stockId: product.stock.id, quantity: localQuantity });
+  };
+
+  const handleQuantityChange = (newQuantity: number) => {
+    const clampedQuantity = Math.max(1, newQuantity);
+    const delta = clampedQuantity - localQuantity;
+
+    if (delta !== 0) {
+      setLocalQuantity(clampedQuantity);
+      syncQuantity(delta);
+    }
+  };
+
   return (
     <Flex
       border={"1px solid #1E1E1E4D"}
@@ -45,7 +146,8 @@ export const CartItem = ({ product }: Props) => {
       p={{ base: 3, sm: 5 }}
     >
       <Image
-        src={product.image}
+        src={product?.stock?.images[0]}
+        alt={product?.name}
         width={{ base: "82px", sm: "104px" }}
         height={{ base: "80px", sm: "100px" }}
         borderRadius={"10px"}
@@ -58,14 +160,30 @@ export const CartItem = ({ product }: Props) => {
             lineHeight={{ base: "16px", sm: "24px" }}
             fontSize={{ base: "14px", sm: "16px" }}
           >
-            {product.name}
+            {product?.stock?.name}
           </Text>
-          <IconButton size="sm" variant="plain" height={"auto"}>
-            <Image
-              src="/trash.svg"
-              width={{ base: "20px", sm: "20px", md: "24px" }}
-              height={{ base: "20px", sm: "20px", md: "24px" }}
-            />
+          <IconButton
+            size="sm"
+            variant="plain"
+            height={"auto"}
+            onClick={(e) => {
+              if (isWishlist) {
+                e.preventDefault();
+                toggleWishlist({ productId, inWishlist });
+              } else {
+                handleRemoveItem();
+              }
+            }}
+          >
+            {isRemoving ? (
+              <Spinner color={"primary"} />
+            ) : (
+              <Image
+                src="/trash.svg"
+                width={{ base: "20px", sm: "20px", md: "24px" }}
+                height={{ base: "20px", sm: "20px", md: "24px" }}
+              />
+            )}
           </IconButton>
         </Flex>
         <Flex justify={"space-between"}>
@@ -75,10 +193,12 @@ export const CartItem = ({ product }: Props) => {
             fontSize={{ base: "16px", sm: "16px", md: "20px" }}
           >
             {" "}
-            ₦14,000
+            ₦
+            {product?.stock?.price?.toLocaleString() ||
+              product?.stock?.totalPrice?.toLocaleString()}
           </Text>
 
-          {product.isWishlist ? (
+          {isWishlist ? (
             <Button
               borderRadius={"20px"}
               color={"white"}
@@ -87,8 +207,17 @@ export const CartItem = ({ product }: Props) => {
               fontWeight={{ base: 500, sm: 600 }}
               py={{ base: 1, sm: 2 }}
               height={{ base: "auto" }}
+              onClick={handleAddToCart}
+              disabled={
+                product?.status == "OUT_OF_STOCK" ||
+                product?.stock?.quantity < 1
+              }
+              loadingText="Adding..."
+              loading={isAdding}
             >
-              {isMobile ? (
+              {isInCart(productId) ? (
+                `In Cart (${getItemQuantity(productId)})`
+              ) : isMobile ? (
                 <>
                   Add{" "}
                   <Image
@@ -103,7 +232,7 @@ export const CartItem = ({ product }: Props) => {
               )}
             </Button>
           ) : (
-            <HStack gap={4}>
+            <HStack gap={1}>
               <IconButton
                 onClick={handleDecrement}
                 border={"0.5px solid #575757"}
@@ -113,13 +242,24 @@ export const CartItem = ({ product }: Props) => {
               >
                 <FiMinus />
               </IconButton>
-              <Text
-                fontWeight={500}
-                color={"#0D0A0B"}
-                fontSize={{ base: "14px", sm: "16px" }}
+              <NumberInput.Root
+                maxW={"35px"}
+                p={0}
+                min={1}
+                value={localQuantity?.toString()}
+                onValueChange={(e) => handleQuantityChange(parseInt(e.value))}
               >
-                {value}
-              </Text>
+                <NumberInput.Input
+                  p={0}
+                  textAlign={"center"}
+                  fontWeight={500}
+                  color={"#0D0A0B"}
+                  fontSize={{ base: "14px", sm: "16px" }}
+                  focusRing={"none"}
+                  border={"none"}
+                />
+              </NumberInput.Root>
+
               <IconButton
                 onClick={handleIncrement}
                 border={"0.5px solid #575757"}
@@ -150,7 +290,7 @@ export const CartItemSmall = ({ product }: Props) => {
   return (
     <Stack>
       <Image
-        src={product.image}
+        src={product?.stocks?.images[0]}
         width={"104px"}
         height={"100px"}
         borderRadius={"10px"}
@@ -173,6 +313,7 @@ export const CartItemSmall = ({ product }: Props) => {
         >
           <FiMinus />
         </IconButton>
+
         <Text
           fontWeight={500}
           color={"#0D0A0B"}

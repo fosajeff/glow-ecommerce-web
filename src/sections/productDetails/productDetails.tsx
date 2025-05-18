@@ -1,8 +1,13 @@
 "use client";
 
 import ReviewCard from "@/components/products/reviewCard";
+import StockStatus from "@/components/products/stockStatus";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import { toaster } from "@/components/ui/toaster";
+import { addToCartFn } from "@/features/cart/cartApi";
+import { useCart } from "@/features/cart/useCart";
+import { IProduct } from "@/utils/types";
 import {
   Box,
   Button,
@@ -13,6 +18,7 @@ import {
   Image,
   List,
   Menu,
+  NumberInput,
   Portal,
   RatingGroup,
   Separator,
@@ -20,26 +26,114 @@ import {
   Tabs,
   Text,
 } from "@chakra-ui/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { FiMinus, FiPlus } from "react-icons/fi";
 import { GoPlus } from "react-icons/go";
 import { IoIosArrowDown } from "react-icons/io";
+import { useDebouncedCallback } from "use-debounce";
 
-const ProductDetails = () => {
-  const [value, setValue] = useState(1);
+interface Props {
+  product: IProduct | null;
+}
+
+const renderHTMLString = (htmlString: string) => {
+  return { __html: htmlString };
+};
+
+const ProductDetails = ({ product }: Props) => {
+  const [mainImage, setMainImage] = useState(product?.images[0]);
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const productId = product?.id!;
+
+  const { getItemQuantity, isAdding, addToCart } = useCart();
+
+  const [localQuantity, setLocalQuantity] = useState<number>(
+    getItemQuantity(productId) || 1
+  );
 
   const handleIncrement = () => {
-    setValue(value + 1);
+    const newQuantity = localQuantity + 1;
+    setLocalQuantity(newQuantity);
   };
+
   const handleDecrement = () => {
-    setValue(value > 1 ? value - 1 : 1);
+    const newQuantity = Math.max(1, localQuantity - 1);
+    if (newQuantity !== localQuantity) {
+      setLocalQuantity(newQuantity);
+    }
   };
+
+  const handleAddToCart = () => {
+    if (!product?.quantity) {
+      toaster.create({
+        title: "Product unavailable",
+        description: "This product is currently out of stock",
+        type: "error",
+      });
+      return;
+    }
+
+    if (localQuantity > product?.quantity) {
+      toaster.create({
+        title: "Insufficient stock",
+        description: `Only ${product?.quantity} items available`,
+        type: "info",
+      });
+      return;
+    }
+
+    addToCart({ stockId: product?.id!, quantity: localQuantity });
+  };
+
+  // Add to cart and naviage to cart
+  const buyNowMutation = useMutation({
+    mutationFn: addToCartFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      router.push("/cart");
+    },
+  });
+
+  const handleBuyNow = async () => {
+    if (!product?.quantity) {
+      toaster.create({
+        title: "Product unavailable",
+        description: "This product is currently out of stock",
+        type: "error",
+      });
+      return;
+    }
+
+    if (localQuantity > product?.quantity) {
+      toaster.create({
+        title: "Insufficient stock",
+        description: `Only ${product?.quantity} items available`,
+        type: "warning",
+      });
+      return;
+    }
+    buyNowMutation.mutate({ stockId: product?.id!, quantity: localQuantity });
+  };
+
+  const handleQuantityChange = (newQuantity: number) => {
+    const clampedQuantity = Math.max(1, newQuantity);
+    const delta = clampedQuantity - localQuantity;
+
+    if (delta !== 0) {
+      setLocalQuantity(clampedQuantity);
+    }
+  };
+
   return (
     <SectionWrapper bg={"white"}>
       <Stack mb={14}>
         <Flex
           direction={{ base: "column", md: "row" }}
-          gap={{ base: 8, sm: 8, md: 4 }}
+          gap={{ base: 8, sm: 8, md: 8 }}
           width={"full"}
           py={8}
         >
@@ -52,35 +146,32 @@ const ProductDetails = () => {
             >
               <Stack width={"full"}>
                 <Image
-                  src="/product1.webp"
+                  src={mainImage}
                   width={{ base: "full", md: "full", xl: "full" }}
                   height={{ base: "287px", sm: "415px" }}
                   objectFit={"cover"}
                   borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
                 />
               </Stack>
-              <Stack gap={3}>
-                <Image
-                  src="/product1.webp"
-                  width={{ base: "104px", sm: "160px" }}
-                  height={{ base: "89px", sm: "130px" }}
-                  objectFit={"cover"}
-                  borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
-                />
-                <Image
-                  src="/product1.webp"
-                  width={{ base: "104px", sm: "160px" }}
-                  height={{ base: "89px", sm: "130px" }}
-                  objectFit={"cover"}
-                  borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
-                />
-                <Image
-                  src="/product1.webp"
-                  width={{ base: "104px", sm: "160px" }}
-                  height={{ base: "89px", sm: "130px" }}
-                  objectFit={"cover"}
-                  borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
-                />
+              <Stack gap={{ base: 2, sm: 4 }}>
+                {product?.images?.map((src: string, idx: number) => (
+                  <Image
+                    key={idx}
+                    src={src}
+                    width={{ base: "80px", sm: "120px" }}
+                    height={{ base: "65px", sm: "90px" }}
+                    objectFit={"cover"}
+                    borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
+                    cursor="pointer"
+                    border={
+                      mainImage === src ? "2px solid #3a6e3d" : "1px solid gray"
+                    }
+                    transition="all 0.2s ease"
+                    transform={mainImage === src ? "scale(1.02)" : "scale(1)"}
+                    boxShadow={mainImage === src ? "lg" : "none"}
+                    onClick={() => setMainImage(src)}
+                  />
+                ))}
               </Stack>
             </Flex>
           </Stack>
@@ -94,7 +185,7 @@ const ProductDetails = () => {
                 textTransform={"uppercase"}
                 fontSize={"14px"}
               >
-                Lotions
+                {product?.category?.name}
               </Text>
               <Text
                 fontWeight={500}
@@ -102,11 +193,10 @@ const ProductDetails = () => {
                 textTransform={"uppercase"}
                 fontSize={{ base: "16px", md: "20px" }}
               >
-                SMALL BRIGHTENING MILK GLOWING SOAP
+                {product?.name}
               </Text>
               <HStack gap={4}>
                 <Rating defaultValue={4} readOnly size="lg" />
-
                 <Text fontWeight={500} fontSize={"14px"} color={"#575757"}>
                   12 Reviews
                 </Text>
@@ -122,12 +212,12 @@ const ProductDetails = () => {
             >
               Description
             </Text>
-            <Text fontWeight={400} color={"#575757"} fontSize={"14px"}>
-              Our Brightening Shower Gel, infused with natural extracts and
-              powerful ingredients, transforms your shower into a radiant
-              skincare ritual. With refreshing Citrus Extract, nourishing Indian
-              Gooseberry, and skin-loving Vitamin B3 (Niacinamide).
-            </Text>
+
+            <div
+              dangerouslySetInnerHTML={renderHTMLString(
+                product?.description as string
+              )}
+            />
 
             <Separator color="#000" />
 
@@ -136,10 +226,10 @@ const ProductDetails = () => {
               color={"#1E1E1E"}
               fontSize={{ base: "20px", md: "26px" }}
             >
-              ₦14,000
+              ₦{product?.price?.toLocaleString()}
             </Text>
 
-            <HStack gap={4}>
+            <HStack gap={1}>
               <IconButton
                 onClick={handleDecrement}
                 border={"0.5px solid #575757"}
@@ -149,9 +239,24 @@ const ProductDetails = () => {
               >
                 <FiMinus />
               </IconButton>
-              <Text fontWeight={500} color={"#1E1E1E"} fontSize={"18px"}>
-                {value}
-              </Text>
+              <NumberInput.Root
+                maxW={"40px"}
+                p={0}
+                min={1}
+                value={localQuantity?.toString()}
+                onValueChange={(e) => handleQuantityChange(parseInt(e.value))}
+              >
+                <NumberInput.Input
+                  p={0}
+                  textAlign={"center"}
+                  fontWeight={500}
+                  color={"#0D0A0B"}
+                  fontSize={{ base: "14px", sm: "16px" }}
+                  focusRing={"none"}
+                  border={"none"}
+                />
+              </NumberInput.Root>
+
               <IconButton
                 onClick={handleIncrement}
                 border={"0.5px solid #575757"}
@@ -162,14 +267,7 @@ const ProductDetails = () => {
                 <GoPlus />
               </IconButton>
 
-              <Text
-                fontWeight={600}
-                color={"#31A115"}
-                textTransform={"uppercase"}
-                fontSize={"12px"}
-              >
-                In stock
-              </Text>
+              <StockStatus status={product?.status!} ml={4} />
             </HStack>
             <Flex gap={4} justify={{ base: "space-between", sm: "flex-start" }}>
               <Button
@@ -177,6 +275,10 @@ const ProductDetails = () => {
                 py={2}
                 borderRadius={"full"}
                 variant={"outline"}
+                loading={isAdding}
+                loadingText="Adding..."
+                onClick={handleAddToCart}
+                // disabled={product?.status === "OUT_OF_STOCK"}
               >
                 Add to cart
               </Button>
@@ -185,6 +287,8 @@ const ProductDetails = () => {
                 py={2}
                 borderRadius={"full"}
                 bg={"primary"}
+                // disabled={product?.status === "OUT_OF_STOCK"}
+                onClick={handleBuyNow}
               >
                 Buy now
               </Button>

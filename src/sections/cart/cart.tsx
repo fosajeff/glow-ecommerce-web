@@ -4,7 +4,10 @@ import OrderConfirmation from "@/components/cart/orderConfirmation";
 import ShippingAndCheckout from "@/components/cart/shippingAndCheckout";
 import ShoppingCart from "@/components/cart/shoppingCart";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import { getAddressesFn } from "@/features/addresses/addressesApi";
+import { ICustomerAddress } from "@/utils/types";
 import { Tabs } from "@chakra-ui/react";
+import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 
 const CartSection = () => {
@@ -12,6 +15,14 @@ const CartSection = () => {
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
   };
+
+  const { data: addressesData, isLoading } = useQuery({
+    queryKey: ["addresses"],
+    queryFn: getAddressesFn,
+  });
+
+  const defaultAddress = addressesData?.data?.data?.[0];
+
   return (
     <SectionWrapper bg="white">
       <Tabs.Root
@@ -29,11 +40,8 @@ const CartSection = () => {
             width={"full"}
             fontSize={"18px"}
             value="Shopping"
-            disabled={activeTab !== "Shopping"}
-            _disabled={{
-              cursor: "default",
-            }}
-            cursor="default"
+            onClick={() => handleTabChange("Shopping")}
+            cursor="auto"
           >
             Shopping Cart
           </Tabs.Trigger>
@@ -41,15 +49,16 @@ const CartSection = () => {
             width={"full"}
             fontSize={"18px"}
             value="Shipping"
-            disabled={activeTab !== "Shipping"}
+            disabled={activeTab === "Shopping"}
+            onClick={() => handleTabChange("Shipping")}
             _disabled={{
               cursor: "default",
             }}
-            cursor="default"
+            cursor="auto"
           >
             Shipping & Checkout
           </Tabs.Trigger>
-          <Tabs.Trigger
+          {/* <Tabs.Trigger
             width={"full"}
             fontSize={"18px"}
             value="Order"
@@ -60,7 +69,7 @@ const CartSection = () => {
             cursor="default"
           >
             Order Confirmation
-          </Tabs.Trigger>
+          </Tabs.Trigger> */}
         </Tabs.List>
         <Tabs.Content value="Shopping" m={0}>
           {/* Shopping cart */}
@@ -68,12 +77,16 @@ const CartSection = () => {
         </Tabs.Content>
         <Tabs.Content value="Shipping">
           {/* Shipping And Checkout */}
-          <ShippingAndCheckout handleTabChange={handleTabChange} />
+          <ShippingAndCheckout
+            handleTabChange={handleTabChange}
+            defaultAddress={defaultAddress as ICustomerAddress}
+            isAddressLoading={isLoading}
+          />
         </Tabs.Content>
-        <Tabs.Content value="Order">
-          {/* Order Confirmation */}
-          <OrderConfirmation />
-        </Tabs.Content>
+        {/* <Tabs.Content value="Order"> */}
+        {/* Order Confirmation */}
+        {/* <OrderConfirmation />
+        </Tabs.Content> */}
       </Tabs.Root>
     </SectionWrapper>
   );

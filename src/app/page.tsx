@@ -1,5 +1,3 @@
-"use client";
-
 import Footer from "@/components/shared/footer";
 import Header from "@/components/shared/header";
 import BestSellingProducts from "@/sections/home/bestSelling";

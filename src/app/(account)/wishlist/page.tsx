@@ -1,3 +1,5 @@
+// "use client";
+
 import Footer from "@/components/shared/footer";
 import Header from "@/components/shared/header";
 import PageHeader from "@/components/shared/pageHeader";

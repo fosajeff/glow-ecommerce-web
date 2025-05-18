@@ -1,7 +1,15 @@
 "use client";
 
+import EmptyItem from "@/components/shared/emptyItem";
 import ProductCard from "@/components/shared/productCard";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import { getOnlineStockFn } from "@/features/product/productApi";
+import {
+  IPagination,
+  IProduct,
+  IProductCategory,
+  IProductQueryParams,
+} from "@/utils/types";
 import {
   Box,
   Button,
@@ -23,86 +31,134 @@ import {
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
-import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter, useSearchParams } from "next/navigation";
+import React, { useState, useEffect } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
-const ShopSection = () => {
-  const [Filter, setFilter] = useState("Default sorting");
-  const [openMenu, setOpenMenu] = useState(false);
-  const [range, setRange] = useState<number[]>([5000, 60000]);
+interface ShopSectionProps {
+  categories: IProductCategory[];
+  initialProducts: IProduct[];
+  initialPagination: {
+    total: number;
+    page: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+    limit: number;
+  };
+  initialFilters: IProductQueryParams;
+  isProdutCateory?: boolean;
+  slug?: string;
+}
+
+const ShopSection = ({
+  categories,
+  initialProducts,
+  initialPagination,
+  initialFilters,
+  isProdutCateory = false,
+  slug,
+}: ShopSectionProps) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const isMobile = useBreakpointValue({ base: true, md: false });
 
-  const handleRangeChange = (newRange: number[]) => {
-    setRange(newRange);
-  };
+  // State for client-side filtering
+  const [filters, setFilters] = useState<IProductQueryParams>(initialFilters);
+  const [openMenu, setOpenMenu] = useState(false);
+
+  // Then update your useQuery hook
+  const { data, isLoading, isError } = useQuery<any, Error>({
+    queryKey: ["products", filters],
+    queryFn: async () => {
+      const response = await getOnlineStockFn(filters);
+      return {
+        data: response?.data?.data,
+        pagination: response?.data?.pagination,
+      };
+    },
+    initialData: {
+      data: initialProducts,
+      pagination: initialPagination,
+    },
+  });
 
   const FilterList = [
-    "Sort by popularity",
-    "Sort by latest",
-    "Sort by price: low to high",
-    "Sort by price: high to low",
+    "default",
+    "popularity",
+    "latest",
+    "price-low-to-high",
+    "price-high-to-low",
   ];
 
-  const products = [
-    { value: 200, title: "All products" },
-    {
-      value: 45,
-      title: "Skincare",
-      submenu: true,
-      submenuItems: [
-        {
-          value: 20,
-          title: "Cleaner & Toner",
-        },
-        {
-          value: 23,
-          title: "Eye care",
-        },
-        {
-          value: 23,
-          title: "Face cream",
-        },
-        {
-          value: 23,
-          title: "Face wash",
-        },
-        {
-          value: 23,
-          title: "Lip care",
-        },
-      ],
-    },
-    {
-      value: 45,
-      title: "Bath & Body",
-      submenu: true,
-      submenuItems: [
-        {
-          value: 20,
-          title: "Cleaner & Toner",
-        },
-        {
-          value: 23,
-          title: "Eye care",
-        },
-        {
-          value: 23,
-          title: "Face cream",
-        },
-        {
-          value: 23,
-          title: "Face wash",
-        },
-        {
-          value: 23,
-          title: "Lip care",
-        },
-      ],
-    },
-  ];
+  const filterLabels = {
+    default: "Default sorting",
+    popularity: "Sort by popularity",
+    latest: "Sort by latest",
+    "price-low-to-high": "Sort by price: low to high",
+    "price-high-to-low": "Sort by price: high to low",
+  };
 
-  const filteredFilterList = FilterList?.filter((item) => item !== Filter);
+  // Format categories for the UI with actual counts from API if available
+  const formattedCategories = categories.map((category) => ({
+    title: category.name,
+    id: category.id,
+    count: category.stockCount || 0,
+    submenu: false,
+  }));
+
+  const products = data?.data || initialProducts;
+  const pagination = data?.pagination || initialPagination;
+  const totalProducts = pagination.total;
+
+  const handleFilterChange = (newFilters: Partial<IProductQueryParams>) => {
+    const updatedFilters = { ...filters, ...newFilters, page: 1 };
+    setFilters(updatedFilters);
+
+    // Update URL without page reload
+    const params = new URLSearchParams();
+    if (updatedFilters.category)
+      params.set("category", updatedFilters.category);
+    if (updatedFilters.minPrice)
+      params.set("minPrice", updatedFilters.minPrice.toString());
+    if (updatedFilters.maxPrice)
+      params.set("maxPrice", updatedFilters.maxPrice.toString());
+    if (updatedFilters.sort && updatedFilters.sort !== "default")
+      params.set("sort", updatedFilters.sort);
+
+    isProdutCateory
+      ? router.push(`/product-categories/${slug}?${params.toString()}`, {
+          scroll: false,
+        })
+      : router.push(`/shop?${params.toString()}`, { scroll: false });
+  };
+
+  const handlePageChange = (page: number) => {
+    const updatedFilters = { ...filters, page };
+    setFilters(updatedFilters);
+
+    // Update URL with page number
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", page.toString());
+
+    isProdutCateory
+      ? router.push(`/product-categories/${slug}?${params.toString()}`, {
+          scroll: false,
+        })
+      : router.push(`/shop?${params.toString()}`, { scroll: false });
+  };
+
+  const handleResetFilters = () => {
+    handleFilterChange({
+      category: "",
+      minPrice: 0,
+      maxPrice: 60000,
+      sort: "default",
+    });
+    if (isMobile) setOpenMenu(false);
+  };
+
   return (
     <>
       <SectionWrapper bg="white">
@@ -120,9 +176,15 @@ const ShopSection = () => {
                 focusRing={"none"}
                 borderRadius={"3xl"}
                 onClick={() => setOpenMenu(true)}
+                aria-label="Open filters menu"
               >
                 Filter
-                <Image src="/Filter.svg" width={"12px"} height={"12px"} />
+                <Image
+                  src="/Filter.svg"
+                  width={"12px"}
+                  height={"12px"}
+                  alt=""
+                />
               </Button>
             ) : (
               <Text fontSize={"14px"} color={"#575757"}>
@@ -133,7 +195,8 @@ const ShopSection = () => {
                   color={"#000"}
                   fontWeight={600}
                 >
-                  1 - 50
+                  {(filters.page! - 1) * filters.limit! + 1} -{" "}
+                  {Math.min(filters.page! * filters.limit!, totalProducts)}
                 </Text>{" "}
                 of{" "}
                 <Text
@@ -142,7 +205,7 @@ const ShopSection = () => {
                   color={"#000"}
                   fontWeight={600}
                 >
-                  200
+                  {totalProducts}
                 </Text>{" "}
                 results
               </Text>
@@ -160,28 +223,33 @@ const ShopSection = () => {
                   border={"0.5px solid #5757574D"}
                   focusRing={"none"}
                   borderRadius={"3xl"}
+                  aria-label="Sort products"
                 >
-                  {Filter}
+                  {filterLabels[filters.sort as keyof typeof filterLabels] ??
+                    "Unknown sort"}
                   <Icon as={IoIosArrowDown} boxSize={4} color={"#575757"} />
                 </Button>
               </Menu.Trigger>
               <Portal>
                 <Menu.Positioner>
                   <Menu.Content>
-                    {filteredFilterList.map((item, index) => (
-                      <Menu.Item
-                        key={index}
-                        value={item}
-                        onClick={() => setFilter(item)}
-                        cursor={"pointer"}
-                        fontSize={"12px"}
-                        textTransform={"uppercase"}
-                        fontWeight={400}
-                        color={"#575757"}
-                      >
-                        {item}
-                      </Menu.Item>
-                    ))}
+                    {FilterList.filter((item) => item !== filters.sort).map(
+                      (item) => (
+                        <Menu.Item
+                          key={item}
+                          value={item}
+                          onClick={() => handleFilterChange({ sort: item })}
+                          cursor={"pointer"}
+                          fontSize={"12px"}
+                          textTransform={"uppercase"}
+                          fontWeight={400}
+                          color={"#575757"}
+                          aria-label={`Sort by ${item}`}
+                        >
+                          {filterLabels[item as keyof typeof filterLabels]}
+                        </Menu.Item>
+                      )
+                    )}
                   </Menu.Content>
                 </Menu.Positioner>
               </Portal>
@@ -194,7 +262,7 @@ const ShopSection = () => {
             gap={4}
             justify={"space-between"}
           >
-            {/* Filter Card */}
+            {/* Filter Card - Desktop */}
             <Flex
               hideBelow={"md"}
               width={"300px"}
@@ -205,6 +273,8 @@ const ShopSection = () => {
               position={"relative"}
               px={3}
               py={8}
+              as="aside"
+              aria-label="Product filters"
             >
               <Text
                 as="h2"
@@ -217,61 +287,37 @@ const ShopSection = () => {
                 Product Categories
               </Text>
 
-              <Box>
-                {products.map((product, index) => (
-                  <Box key={index}>
-                    {product.submenu ? (
-                      // Render a collapsible component for products with a submenu
-                      <Collapsible.Root>
-                        <Collapsible.Trigger
-                          asChild
-                          borderRadius={"none"}
-                          borderLeft={
-                            index == 1 ? "1.5px solid #3A6E3D" : "none"
-                          }
-                        >
-                          <Button
-                            variant="plain"
-                            width="100%"
-                            height={"30px"}
-                            px={2}
-                            justifyContent="space-between"
-                            fontSize={"14px"}
-                            textTransform={"uppercase"}
-                            fontWeight={500}
-                            color={"#575757"}
-                          >
-                            {`${product.title} (${product.value})`}
-                            <Icon
-                              as={IoIosArrowDown}
-                              boxSize={4}
-                              color={"#575757"}
-                            />
-                          </Button>
-                        </Collapsible.Trigger>
-                        <Collapsible.Content>
-                          {product.submenuItems.map((item, subIndex) => (
-                            <Box key={subIndex}>
-                              <Button
-                                pl="6"
-                                height={"30px"}
-                                _hover={{ bgColor: "gray.100" }}
-                                variant="plain"
-                                textAlign={"start"}
-                                justifyContent={"flex-start"}
-                                width="100%"
-                                fontSize={"14px"}
-                                fontWeight={500}
-                                color={"#575757"}
-                              >
-                                {`${item.title} (${item.value})`}
-                              </Button>
-                            </Box>
-                          ))}
-                        </Collapsible.Content>
-                      </Collapsible.Root>
-                    ) : (
-                      // Render a simple button for products without a submenu
+              <Box as="nav" aria-label="Product categories">
+                <Box
+                  borderLeft={
+                    filters.category === "" ? "1.5px solid #3A6E3D" : "none"
+                  }
+                >
+                  <Button
+                    variant="plain"
+                    width="100%"
+                    height={"30px"}
+                    px={2}
+                    justifyContent={"flex-start"}
+                    fontSize={"14px"}
+                    textTransform={"uppercase"}
+                    fontWeight={500}
+                    color={"#575757"}
+                    onClick={handleResetFilters}
+                    aria-current={filters.category === "" ? "page" : undefined}
+                  >
+                    ALL PRODUCTS
+                  </Button>
+                </Box>
+                {formattedCategories.map((category) => (
+                  <Box key={category.id}>
+                    <Box
+                      borderLeft={
+                        filters.category === category.title
+                          ? "1.5px solid #3A6E3D"
+                          : "none"
+                      }
+                    >
                       <Button
                         variant="plain"
                         width="100%"
@@ -282,10 +328,18 @@ const ShopSection = () => {
                         textTransform={"uppercase"}
                         fontWeight={500}
                         color={"#575757"}
+                        onClick={() =>
+                          handleFilterChange({ category: category.title })
+                        }
+                        aria-current={
+                          filters.category === category.title
+                            ? "page"
+                            : undefined
+                        }
                       >
-                        {`${product.title} (${product.value})`}
+                        {`${category.title} (${category.count})`}
                       </Button>
-                    )}
+                    </Box>
                   </Box>
                 ))}
               </Box>
@@ -305,12 +359,18 @@ const ShopSection = () => {
               <Slider.Root
                 size={"sm"}
                 maxW="md"
-                defaultValue={[5000, 60000]}
-                min={5000}
+                value={[filters.minPrice!, filters.maxPrice!]}
+                min={0}
                 max={60000}
                 step={500}
-                onValueChange={(val) => handleRangeChange(val.value)}
+                onValueChange={(val) =>
+                  handleFilterChange({
+                    minPrice: val.value[0],
+                    maxPrice: val.value[1],
+                  })
+                }
                 minStepsBetweenThumbs={8}
+                aria-label={["Price", "range", "slider"]}
               >
                 <Slider.Control focusRing={"none"} border={"none"}>
                   <Slider.Track bg={"secondary"}>
@@ -321,6 +381,7 @@ const ShopSection = () => {
                     index={0}
                     bg={"primary"}
                     borderColor={"primary"}
+                    aria-label="Minimum price"
                   >
                     <Slider.HiddenInput />
                   </Slider.Thumb>
@@ -328,6 +389,7 @@ const ShopSection = () => {
                     index={1}
                     bg={"primary"}
                     borderColor={"primary"}
+                    aria-label="Maximum price"
                   >
                     <Slider.HiddenInput />
                   </Slider.Thumb>
@@ -340,7 +402,7 @@ const ShopSection = () => {
                     Min
                   </Text>
                   <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{range[0]?.toLocaleString()}
+                    ₦{filters.minPrice?.toLocaleString()}
                   </Text>
                 </Stack>
                 <Stack spaceY={0} gap={0}>
@@ -353,159 +415,165 @@ const ShopSection = () => {
                     Max
                   </Text>
                   <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{range[1]?.toLocaleString()}
+                    ₦{filters.maxPrice?.toLocaleString()}
                   </Text>
                 </Stack>
               </HStack>
+
+              {filters.category && (
+                <HStack gap={4} width="full" mt={8} justify={"center"}>
+                  <Button
+                    flex={1}
+                    borderRadius={"20px"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    fontWeight={600}
+                    variant="outline"
+                    border={"1px solid #1E1E1E4D"}
+                    onClick={handleResetFilters}
+                    aria-label="Reset all filters"
+                  >
+                    Reset filters
+                  </Button>
+                </HStack>
+              )}
             </Flex>
 
-            {/* List Products */}
-            <Stack spaceY={6}>
-              <Box
-                display={"grid"}
-                gridTemplateColumns={{
-                  base: "repeat(2, 1fr)",
-                  sm: "repeat(3, 1fr)",
-                }}
-                gap={{ base: 2, sm: 4 }}
-              >
-                <ProductCard
-                  productId="1"
-                  productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-                  price={14000}
-                  imageSrc={"/product1.webp"}
-                  hasOldPrice
-                  oldPrice={20000}
-                  percentage={"-30"}
-                  rating={"4.8"}
-                />
-                <ProductCard
-                  productId="2"
-                  productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-                  price={14000}
-                  imageSrc={"/product2.webp"}
-                  rating={"4.8"}
-                />
-                <ProductCard
-                  productId="3"
-                  productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-                  price={14000}
-                  imageSrc={"/product3.webp"}
-                  hasOldPrice
-                  oldPrice={20000}
-                  percentage={"-30"}
-                  rating={"4.8"}
-                />
-                <ProductCard
-                  productId="4"
-                  productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-                  price={14000}
-                  imageSrc={"/product4.webp"}
-                  hasOldPrice
-                  oldPrice={20000}
-                  percentage={"-30"}
-                  rating={"4.8"}
-                  outOfStock
-                />
-                <ProductCard
-                  productId="5"
-                  productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-                  price={14000}
-                  imageSrc={"/product1.webp"}
-                  hasOldPrice
-                  oldPrice={20000}
-                  percentage={"-30"}
-                  rating={"4.8"}
-                />
-                <ProductCard
-                  productId="6"
-                  productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-                  price={14000}
-                  imageSrc={"/product2.webp"}
-                  rating={"4.8"}
-                />
-              </Box>
-              <VStack>
-                <Pagination.Root count={20} pageSize={5} defaultPage={1}>
-                  <ButtonGroup variant="ghost" size="xs">
-                    <Pagination.Context>
-                      {({ pages }) =>
-                        pages.map((page, index) =>
-                          page.type === "page" ? (
-                            <Pagination.Item key={index} {...page} asChild>
-                              <IconButton
-                                variant={{
-                                  base: "ghost",
-                                  _selected: "outline",
-                                }}
-                                borderRadius={"full"}
-                                aria-label={`Page ${page.value}`}
-                                bg={{
-                                  base: "transparent",
-                                  _selected: "secondary",
-                                }}
-                                borderColor={{
-                                  base: "#1E1E1E33",
-                                  _selected: "primary",
-                                }}
-                              >
-                                {page.value}
-                              </IconButton>
-                            </Pagination.Item>
-                          ) : (
-                            <Pagination.Ellipsis
-                              key={index}
-                              index={index}
-                              asChild
+            {/* Product Listing */}
+            <Stack
+              spaceY={6}
+              flex={1}
+              as="section"
+              aria-label="Product listing"
+            >
+              {isError ? (
+                <Text textAlign="center" py={10}>
+                  Failed to load products. Please try again later.
+                </Text>
+              ) : (
+                <>
+                  <Box
+                    display={"grid"}
+                    gridTemplateColumns={{
+                      base: "repeat(2, 1fr)",
+                      lg: "repeat(3, 1fr)",
+                    }}
+                    gap={{ base: 2, sm: 4 }}
+                    role="list"
+                    aria-label="Products"
+                  >
+                    {isLoading
+                      ? Array.from({ length: 6 }).map((_, index) => (
+                          <Box
+                            key={index}
+                            height="300px"
+                            bg="gray.100"
+                            borderRadius="2xl"
+                            aria-hidden="true"
+                          />
+                        ))
+                      : products.map((product: IProduct) => (
+                          <ProductCard key={product.id} product={product} />
+                        ))}
+                  </Box>
+
+                  {totalProducts > 0 && (
+                    <VStack>
+                      <Pagination.Root
+                        count={totalProducts}
+                        pageSize={filters.limit}
+                        page={filters.page}
+                        onPageChange={(val) => handlePageChange(val.page)}
+                        aria-label="Product pagination"
+                      >
+                        <ButtonGroup variant="ghost" size="xs">
+                          <Pagination.Context>
+                            {({ pages }) =>
+                              pages.map((page, index) =>
+                                page.type === "page" ? (
+                                  <Pagination.Item
+                                    key={index}
+                                    {...page}
+                                    asChild
+                                  >
+                                    <IconButton
+                                      variant={{
+                                        base: "ghost",
+                                        _selected: "outline",
+                                      }}
+                                      borderRadius={"full"}
+                                      aria-label={`Page ${page.value}`}
+                                      bg={{
+                                        base: "transparent",
+                                        _selected: "secondary",
+                                      }}
+                                      borderColor={{
+                                        base: "#1E1E1E33",
+                                        _selected: "primary",
+                                      }}
+                                    >
+                                      {page.value}
+                                    </IconButton>
+                                  </Pagination.Item>
+                                ) : (
+                                  <Pagination.Ellipsis
+                                    key={index}
+                                    index={index}
+                                    asChild
+                                  >
+                                    <IconButton
+                                      borderRadius={"full"}
+                                      variant="ghost"
+                                      aria-label="More pages"
+                                    >
+                                      ...
+                                    </IconButton>
+                                  </Pagination.Ellipsis>
+                                )
+                              )
+                            }
+                          </Pagination.Context>
+
+                          <Pagination.PrevTrigger asChild>
+                            <IconButton
+                              aria-label="Previous page"
+                              variant={"outline"}
+                              size={"md"}
+                              borderRadius={"full"}
+                              // isDisabled={filters.page === 1}
                             >
-                              <IconButton
-                                borderRadius={"full"}
-                                variant="ghost"
-                                aria-label="More pages"
-                              >
-                                ...
-                              </IconButton>
-                            </Pagination.Ellipsis>
-                          )
-                        )
-                      }
-                    </Pagination.Context>
+                              <LuChevronLeft />
+                            </IconButton>
+                          </Pagination.PrevTrigger>
 
-                    <Pagination.PrevTrigger asChild>
-                      <IconButton
-                        aria-label="Previous page"
-                        variant={"outline"}
-                        size={"md"}
-                        borderRadius={"full"}
-                      >
-                        <LuChevronLeft />
-                      </IconButton>
-                    </Pagination.PrevTrigger>
-
-                    <Pagination.NextTrigger asChild>
-                      <IconButton
-                        aria-label="Next page"
-                        variant={"outline"}
-                        size={"md"}
-                        borderRadius={"full"}
-                        borderColor={"#1E1E1E33"}
-                        bg={{
-                          base: "transparent",
-                          _hover: "secondary",
-                        }}
-                      >
-                        <LuChevronRight />
-                      </IconButton>
-                    </Pagination.NextTrigger>
-                  </ButtonGroup>
-                </Pagination.Root>
-              </VStack>
+                          <Pagination.NextTrigger asChild>
+                            <IconButton
+                              aria-label="Next page"
+                              variant={"outline"}
+                              size={"md"}
+                              borderRadius={"full"}
+                              borderColor={"#1E1E1E33"}
+                              bg={{
+                                base: "transparent",
+                                _hover: "secondary",
+                              }}
+                              // isDisabled={filters?.page >= pagination.pages}
+                            >
+                              <LuChevronRight />
+                            </IconButton>
+                          </Pagination.NextTrigger>
+                        </ButtonGroup>
+                      </Pagination.Root>
+                    </VStack>
+                  )}
+                  {totalProducts < 1 && <EmptyItem>No data found!</EmptyItem>}
+                </>
+              )}
             </Stack>
           </Flex>
         </Stack>
       </SectionWrapper>
 
-      {/* MOBILE MENU */}
+      {/* MOBILE FILTER DRAWER */}
       <Drawer.Root
         open={openMenu}
         onOpenChange={(e) => setOpenMenu(e.open)}
@@ -523,16 +591,21 @@ const ShopSection = () => {
                 align={"center"}
                 justify={"space-between"}
               >
-                <Image src="logo.svg" width={"163px"} height={"28px"} />
+                <Image
+                  src="logo.svg"
+                  width={"163px"}
+                  height={"28px"}
+                  alt="Store Logo"
+                />
                 <Drawer.CloseTrigger asChild width={"fit-content"}>
                   <CloseButton
                     p={0}
                     width={"fit-content"}
                     height={"fit-content"}
-                    // size="2xl"
                     color={"#666"}
                     focusRing={"none"}
                     border={"none"}
+                    aria-label="Close filters"
                   />
                 </Drawer.CloseTrigger>
               </HStack>
@@ -546,6 +619,8 @@ const ShopSection = () => {
                   position={"relative"}
                   px={3}
                   py={8}
+                  as="nav"
+                  aria-label="Mobile filters"
                 >
                   <Text
                     as="h2"
@@ -559,60 +634,38 @@ const ShopSection = () => {
                   </Text>
 
                   <Box>
-                    {products.map((product, index) => (
-                      <Box key={index}>
-                        {product.submenu ? (
-                          // Render a collapsible component for products with a submenu
-                          <Collapsible.Root>
-                            <Collapsible.Trigger
-                              asChild
-                              borderRadius={"none"}
-                              borderLeft={
-                                index == 1 ? "1.5px solid #3A6E3D" : "none"
-                              }
-                            >
-                              <Button
-                                variant="plain"
-                                width="100%"
-                                height={"30px"}
-                                px={2}
-                                justifyContent="space-between"
-                                fontSize={"14px"}
-                                textTransform={"uppercase"}
-                                fontWeight={500}
-                                color={"#575757"}
-                              >
-                                {`${product.title} (${product.value})`}
-                                <Icon
-                                  as={IoIosArrowDown}
-                                  boxSize={4}
-                                  color={"#575757"}
-                                />
-                              </Button>
-                            </Collapsible.Trigger>
-                            <Collapsible.Content>
-                              {product.submenuItems.map((item, subIndex) => (
-                                <Box key={subIndex}>
-                                  <Button
-                                    pl="6"
-                                    height={"30px"}
-                                    _hover={{ bgColor: "gray.100" }}
-                                    variant="plain"
-                                    textAlign={"start"}
-                                    justifyContent={"flex-start"}
-                                    width="100%"
-                                    fontSize={"14px"}
-                                    fontWeight={500}
-                                    color={"#575757"}
-                                  >
-                                    {`${item.title} (${item.value})`}
-                                  </Button>
-                                </Box>
-                              ))}
-                            </Collapsible.Content>
-                          </Collapsible.Root>
-                        ) : (
-                          // Render a simple button for products without a submenu
+                    <Box
+                      borderLeft={
+                        filters.category === "" ? "1.5px solid #3A6E3D" : "none"
+                      }
+                    >
+                      <Button
+                        variant="plain"
+                        width="100%"
+                        height={"30px"}
+                        px={2}
+                        justifyContent={"flex-start"}
+                        fontSize={"14px"}
+                        textTransform={"uppercase"}
+                        fontWeight={500}
+                        color={"#575757"}
+                        onClick={handleResetFilters}
+                        aria-current={
+                          filters.category === "" ? "page" : undefined
+                        }
+                      >
+                        ALL PRODUCTS
+                      </Button>
+                    </Box>
+                    {formattedCategories.map((category) => (
+                      <Box key={category.id}>
+                        <Box
+                          borderLeft={
+                            filters.category === category.id
+                              ? "1.5px solid #3A6E3D"
+                              : "none"
+                          }
+                        >
                           <Button
                             variant="plain"
                             width="100%"
@@ -623,10 +676,18 @@ const ShopSection = () => {
                             textTransform={"uppercase"}
                             fontWeight={500}
                             color={"#575757"}
+                            onClick={() =>
+                              handleFilterChange({ category: category.id })
+                            }
+                            aria-current={
+                              filters.category === category.id
+                                ? "page"
+                                : undefined
+                            }
                           >
-                            {`${product.title} (${product.value})`}
+                            {`${category.title} (${category.count})`}
                           </Button>
-                        )}
+                        </Box>
                       </Box>
                     ))}
                   </Box>
@@ -646,12 +707,18 @@ const ShopSection = () => {
                   <Slider.Root
                     size={"sm"}
                     maxW="md"
-                    defaultValue={[5000, 60000]}
-                    min={5000}
+                    value={[filters?.minPrice!, filters?.maxPrice!]}
+                    min={0}
                     max={60000}
                     step={500}
-                    onValueChange={(val) => handleRangeChange(val.value)}
+                    onValueChange={(val) =>
+                      handleFilterChange({
+                        minPrice: val.value[0],
+                        maxPrice: val.value[1],
+                      })
+                    }
                     minStepsBetweenThumbs={8}
+                    aria-label={["Mobile", "price", "range", "slider"]}
                   >
                     <Slider.Control focusRing={"none"} border={"none"}>
                       <Slider.Track bg={"secondary"}>
@@ -662,6 +729,7 @@ const ShopSection = () => {
                         index={0}
                         bg={"primary"}
                         borderColor={"primary"}
+                        aria-label="Mobile minimum price"
                       >
                         <Slider.HiddenInput />
                       </Slider.Thumb>
@@ -669,6 +737,7 @@ const ShopSection = () => {
                         index={1}
                         bg={"primary"}
                         borderColor={"primary"}
+                        aria-label="Mobile maximum price"
                       >
                         <Slider.HiddenInput />
                       </Slider.Thumb>
@@ -689,7 +758,7 @@ const ShopSection = () => {
                         fontWeight={400}
                         color={"#1E1E1E"}
                       >
-                        ₦{range[0]?.toLocaleString()}
+                        ₦{filters.minPrice?.toLocaleString()}
                       </Text>
                     </Stack>
                     <Stack spaceY={0} gap={0}>
@@ -706,10 +775,11 @@ const ShopSection = () => {
                         fontWeight={400}
                         color={"#1E1E1E"}
                       >
-                        ₦{range[1]?.toLocaleString()}
+                        ₦{filters?.maxPrice?.toLocaleString()}
                       </Text>
                     </Stack>
                   </HStack>
+
                   <HStack gap={4} width="full" mt={8}>
                     <Button
                       flex={1}
@@ -718,7 +788,8 @@ const ShopSection = () => {
                       fontWeight={600}
                       variant="outline"
                       border={"1px solid #1E1E1E4D"}
-                      // onClick={() => setIsChangePasswordOpen(false)}
+                      onClick={handleResetFilters}
+                      aria-label="Reset all filters"
                     >
                       Reset filters
                     </Button>
@@ -730,6 +801,8 @@ const ShopSection = () => {
                       fontSize={{ base: "14px", sm: "16px" }}
                       fontWeight={600}
                       border={"1px solid #1E1E1E4D"}
+                      onClick={() => setOpenMenu(false)}
+                      aria-label="Apply filters"
                     >
                       Apply filters
                     </Button>

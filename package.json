@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "cross-env PORT=5173 next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "cross-env PORT=5173 next start",
     "lint": "next lint"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.8.2",
     "@emotion/react": "^11.14.0",
+    "@paystack/inline-js": "^2.22.4",
     "@reduxjs/toolkit": "^2.7.0",
     "@tanstack/react-query": "^5.75.2",
     "@tanstack/react-query-devtools": "^5.75.2",
@@ -25,11 +26,13 @@
     "react-icons": "^5.5.0",
     "react-redux": "^9.2.0",
     "redux-persist": "^6.0.0",
+    "use-debounce": "^10.0.4",
     "yup": "^1.6.1"
   },
   "devDependencies": {
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^20",
+    "@types/paystack__inline-js": "^1.0.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "cross-env": "^7.0.3",

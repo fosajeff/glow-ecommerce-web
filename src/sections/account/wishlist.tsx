@@ -6,6 +6,8 @@ import { CustomDialog } from "@/components/shared/dialog";
 import { CustomInput, CustomTextArea } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { CustomSelect } from "@/components/shared/select";
+import { useWishlist } from "@/features/wishlist/useWishlist";
+import { IProduct } from "@/utils/types";
 import {
   Button,
   ButtonGroup,
@@ -13,6 +15,7 @@ import {
   HStack,
   IconButton,
   Pagination,
+  Skeleton,
   Stack,
   Text,
   VStack,
@@ -20,11 +23,9 @@ import {
 import React, { useState } from "react";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
-type Props = {};
-
-const WishlistSection = (props: Props) => {
+const WishlistSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
+  const { wishlist, isLoading } = useWishlist();
   return (
     <SectionWrapper bg="white">
       <Flex
@@ -36,28 +37,20 @@ const WishlistSection = (props: Props) => {
       >
         <AccountMenu />
         <Stack width={"full"} spaceY={4}>
-          <CartItem
-            product={{
-              id: "1",
-              name: "Small Brightening Milk Glowing Soap",
-              price: 0,
-              image: "/product1.webp",
-              description: "",
-              isWishlist: true,
-            }}
-          />
-          <CartItem
-            product={{
-              id: "2",
-              name: "Hot Choco Set",
-              price: 0,
-              image: "/product2.webp",
-              description: "",
-              isWishlist: true,
-            }}
-          />
+          {isLoading
+            ? Array.from(Array(2))?.map((_, idx) => (
+                <Skeleton
+                  key={idx}
+                  height={"150px"}
+                  width={"full"}
+                  borderRadius={"3xl"}
+                />
+              ))
+            : wishlist?.data?.data?.map((wishlist: any) => (
+                <CartItem key={wishlist?.id} product={wishlist} isWishlist />
+              ))}
 
-          <VStack>
+          {/* <VStack>
             <Pagination.Root count={20} pageSize={5} defaultPage={1}>
               <ButtonGroup variant="ghost" size="xs">
                 <Pagination.Context>
@@ -124,7 +117,7 @@ const WishlistSection = (props: Props) => {
                 </Pagination.NextTrigger>
               </ButtonGroup>
             </Pagination.Root>
-          </VStack>
+          </VStack> */}
         </Stack>
       </Flex>
 

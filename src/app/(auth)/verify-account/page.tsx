@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button, Spinner, Stack, Text, VStack } from "@chakra-ui/react";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -11,22 +11,26 @@ import { MessageDialog } from "@/components/shared/dialog";
 import { useSearchParams, useRouter } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 
-const VerifyAccountPage = () => {
+// Wrap the main component in Suspense
+const VerifyAccountContent = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [isResendSuccessful, setIsResendSuccessful] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const token = searchParams.get("token");
-  const email = searchParams.get("email");
+  const urlToken = searchParams.get("token");
+  const token = urlToken?.split("?")[0];
+  const email = urlToken?.split("?")[1]?.split("=")[1];
 
   useEffect(() => {
-    verifyAccountMutation.mutate({ token });
+    if (token) {
+      verifyAccountMutation.mutate({ token });
+    }
   }, [token]);
 
   const verifyAccountMutation = useMutation({
-    mutationFn: (userData: any) => verifyAccountFn(userData),
+    mutationFn: (userData: { token: string }) => verifyAccountFn(userData),
     onSuccess: () => {
       setIsSuccessful(true);
     },
@@ -35,8 +39,9 @@ const VerifyAccountPage = () => {
     },
   });
 
-  const resendVerifincationLinkMutation = useMutation({
-    mutationFn: (userData: any) => resendVerificationLinkFn(userData),
+  const resendVerificationLinkMutation = useMutation({
+    mutationFn: (userData: { email: string }) =>
+      resendVerificationLinkFn(userData),
     onSuccess: () => {
       setIsResendSuccessful(true);
       setIsFailed(false);
@@ -142,12 +147,10 @@ const VerifyAccountPage = () => {
             fontWeight={600}
             variant="outline"
             focusRing={"none"}
-            loading={resendVerifincationLinkMutation.isPending}
+            loading={resendVerificationLinkMutation.isPending}
             loadingText={"Resending email..."}
             onClick={() =>
-              resendVerifincationLinkMutation.mutate({
-                email,
-              })
+              email && resendVerificationLinkMutation.mutate({ email })
             }
           >
             Resend
@@ -155,6 +158,24 @@ const VerifyAccountPage = () => {
         </Stack>
       </MessageDialog>
     </>
+  );
+};
+
+// Main exported component with Suspense boundary
+const VerifyAccountPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <VStack color="primary" height={"100vh"} justify={"center"}>
+          <Spinner borderWidth="4px" color="primary" size={"xl"} />
+          <Text color="primary" fontWeight={600} fontSize={"24px"}>
+            Loading verification...
+          </Text>
+        </VStack>
+      }
+    >
+      <VerifyAccountContent />
+    </Suspense>
   );
 };
 

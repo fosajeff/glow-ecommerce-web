@@ -33,6 +33,7 @@ const PageHeader = ({ title, pages, styles }: Props) => {
           fontWeight={400}
           fontFamily={"var(--font-dm-serif-display)"}
           color={"#3E3E3E"}
+          textTransform={"capitalize"}
         >
           {title}
         </Text>

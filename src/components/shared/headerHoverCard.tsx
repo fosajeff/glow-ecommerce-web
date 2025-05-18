@@ -1,0 +1,125 @@
+"use client";
+
+import { useAuth } from "@/features/auth/useAuth";
+import { removeAccessToken } from "@/utils/token";
+import {
+  Avatar,
+  Button,
+  HoverCard,
+  HStack,
+  Image,
+  Link,
+  Portal,
+  Separator,
+  Stack,
+  Strong,
+  Text,
+} from "@chakra-ui/react";
+import { useRouter } from "next/navigation";
+import React, { ReactNode } from "react";
+
+const HeaderHoverCard = ({
+  setIsHoverCardOpen,
+}: {
+  setIsHoverCardOpen: (val: boolean) => void;
+}) => {
+  const router = useRouter();
+
+  const { isAuthenticated, user } = useAuth();
+
+  const hoverCardLinks = [
+    {
+      label: "Account Details",
+      value: "/account",
+    },
+    {
+      label: "My Orders",
+      value: "/orders",
+    },
+    {
+      label: "Addresses",
+      value: "/addresses",
+    },
+  ];
+
+  const handleLogout = () => {
+    removeAccessToken();
+    setIsHoverCardOpen(false);
+  };
+
+  return (
+    <>
+      {isAuthenticated ? (
+        <Stack spaceY={0} width={"full"}>
+          <HStack align={"flex-start"} gap={3} width={"full"}>
+            <Avatar.Root variant={"subtle"}>
+              <Avatar.Fallback name="" />
+              <Avatar.Image src="#" />
+            </Avatar.Root>
+            <Stack
+              width={"full"}
+              gap={0}
+              spaceY={0}
+              justify={"flex-start"}
+              align={"flex-start"}
+            >
+              <Text
+                color={"#575757"}
+                fontSize={"14px"}
+                fontWeight={400}
+                whiteSpace="nowrap"
+              >
+                Welcome back, <Strong>{user?.firstName}</Strong>
+              </Text>
+
+              <Button
+                variant={"plain"}
+                fontSize={"14px"}
+                fontWeight={400}
+                height={"fit-content"}
+                color={"red"}
+                p={0}
+                m={0}
+                textDecoration={"underline"}
+                onClick={handleLogout}
+              >
+                Log out
+              </Button>
+            </Stack>
+          </HStack>
+          <Separator />
+          {hoverCardLinks?.map((item) => (
+            <Link
+              key={item.value}
+              href={item.value}
+              style={{
+                textDecoration: "none",
+                border: "none",
+              }}
+              focusRing={"none"}
+              fontWeight={400}
+              color={"#575757"}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </Stack>
+      ) : (
+        <Button
+          onClick={() => router.push("/signin")}
+          borderRadius={"20px"}
+          color={"white"}
+          bg={"primary"}
+          fontSize={{ base: "14px", sm: "16px" }}
+          fontWeight={600}
+          py={2.5}
+          border={"1px solid #1E1E1E4D"}
+        >
+          Sign in
+        </Button>
+      )}
+    </>
+  );
+};
+
+export default HeaderHoverCard;

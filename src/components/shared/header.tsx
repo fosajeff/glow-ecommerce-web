@@ -16,10 +16,8 @@ import {
   Portal,
   CloseButton,
   Collapsible,
+  Badge,
   HoverCard,
-  Avatar,
-  Separator,
-  Strong,
 } from "@chakra-ui/react";
 import React, { ReactNode, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
@@ -30,17 +28,21 @@ import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
+
+import { useCart } from "@/features/cart/useCart";
 import { useAuth } from "@/features/auth/useAuth";
+import HeaderHoverCard from "./headerHoverCard";
 
 const Header = () => {
   const pathname = usePathname();
-  const router = useRouter();
+
+  const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
+
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
-  const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
-
+  const { totalItems } = useCart();
   const { isAuthenticated } = useAuth();
 
   const filteredCurrencyList = currencyList.filter((item) => item !== currency);
@@ -63,15 +65,34 @@ const Header = () => {
   const mobileMenuLinks = [
     { value: "/", title: "Home" },
     { value: "/shop", title: "Shop" },
+    // ...(isAuthenticated
+    //   ? [
+    //       {
+    //         title: "Orders",
+    //         submenu: true,
+    //         submenuItems: [
+    //           { value: "/track-order", title: "Track Order" },
+    //           { value: "/how-to-order", title: "How to Order" },
+    //         ],
+    //       },
+    //     ]
+    //   : []),
     {
-      title: "Orders",
+      title: "Skin care",
       submenu: true,
       submenuItems: [
         { value: "/track-order", title: "Track Order" },
         { value: "/how-to-order", title: "How to Order" },
       ],
     },
-    { value: "/contact-us", title: "Contact Us" },
+    {
+      title: "Bath & body",
+      submenu: true,
+      submenuItems: [
+        { value: "/track-order", title: "Track Order" },
+        { value: "/how-to-order", title: "How to Order" },
+      ],
+    },
     {
       title: "About Us",
       submenu: true,
@@ -80,22 +101,7 @@ const Header = () => {
         { value: "/ceo", title: "CEO" },
       ],
     },
-    { value: "/disclaimer", title: "Disclaimer" },
-  ];
-
-  const hoverCardLinks = [
-    {
-      label: "Account Details",
-      value: "/account",
-    },
-    {
-      label: "My Orders",
-      value: "/orders",
-    },
-    {
-      label: "Addresses",
-      value: "/addresses",
-    },
+    { value: "/contact-us", title: "Contact Us" },
   ];
 
   return (
@@ -202,7 +208,7 @@ const Header = () => {
             </HStack>
 
             {/* ICONS */}
-            <HStack gap={{ base: 4, sm: 4, md: 4, lg: 8 }}>
+            <HStack align={"center"} gap={{ base: 4, sm: 4, md: 4, lg: 8 }}>
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
@@ -255,13 +261,36 @@ const Header = () => {
                 </MenuContent>
               </MenuRoot>
 
-              <CustomLink href="/cart">
+              <CustomLink
+                href="/cart"
+                customProp={{
+                  position: "relative",
+                }}
+              >
                 <Image
                   src="/cart.svg"
                   alt="cart"
                   width={"22px"}
                   height={"22px"}
                 />
+                {totalItems > 0 && (
+                  <Badge
+                    position={"absolute"}
+                    top={-3}
+                    right={-3}
+                    bg="primary"
+                    color={"white"}
+                    borderRadius="full"
+                    minW={5}
+                    h={5}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    fontSize="xs"
+                  >
+                    {totalItems}
+                  </Badge>
+                )}
               </CustomLink>
 
               <CustomLink href="/wishlist">
@@ -273,6 +302,7 @@ const Header = () => {
                 />
               </CustomLink>
 
+              {/* Hover card */}
               <HoverCard.Root
                 size="sm"
                 open={isHoverCardOpen}
@@ -290,74 +320,9 @@ const Header = () => {
                 <Portal>
                   <HoverCard.Positioner>
                     <HoverCard.Content minWidth="300px" boxShadow={"lg"}>
-                      {isAuthenticated ? (
-                        <Stack spaceY={0} width={"full"}>
-                          <HStack align={"flex-start"} gap={3} width={"full"}>
-                            <Avatar.Root variant={"subtle"}>
-                              <Avatar.Fallback name="" />
-                              <Avatar.Image src="#" />
-                            </Avatar.Root>
-                            <Stack
-                              width={"full"}
-                              gap={0}
-                              spaceY={0}
-                              justify={"flex-start"}
-                              align={"flex-start"}
-                            >
-                              <Text
-                                color={"#575757"}
-                                fontSize={"14px"}
-                                fontWeight={400}
-                                whiteSpace="nowrap"
-                              >
-                                Welcome back, <Strong>Bimbobae23</Strong>
-                              </Text>
-
-                              <Button
-                                variant={"plain"}
-                                fontSize={"14px"}
-                                fontWeight={400}
-                                height={"fit-content"}
-                                color={"red"}
-                                p={0}
-                                m={0}
-                                textDecoration={"underline"}
-                              >
-                                Log out
-                              </Button>
-                            </Stack>
-                          </HStack>
-                          <Separator />
-                          {hoverCardLinks?.map((item) => (
-                            <Link
-                              key={item.value}
-                              href={item.value}
-                              style={{
-                                textDecoration: "none",
-                                border: "none",
-                              }}
-                              focusRing={"none"}
-                              fontWeight={400}
-                              color={"#575757"}
-                            >
-                              {item.label}
-                            </Link>
-                          ))}
-                        </Stack>
-                      ) : (
-                        <Button
-                          onClick={() => router.push("/signin")}
-                          borderRadius={"20px"}
-                          color={"white"}
-                          bg={"primary"}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                          fontWeight={600}
-                          py={2.5}
-                          border={"1px solid #1E1E1E4D"}
-                        >
-                          Sign in
-                        </Button>
-                      )}
+                      <HeaderHoverCard
+                        setIsHoverCardOpen={setIsHoverCardOpen}
+                      />
                     </HoverCard.Content>
                   </HoverCard.Positioner>
                 </Portal>
@@ -370,34 +335,53 @@ const Header = () => {
             bg={"#1E1E1E4D"}
             display={{ base: "flex", sm: "flex", md: "none" }}
           />
-          <Flex align={"flex-start"} justify={"space-between"}>
+          <Flex align={"flex-start"} justify={"space-between"} gap={4}>
             {/* NAV LISTS */}
             <HStack
               display={{ base: "none", sm: "none", md: "flex" }}
               align={"center"}
               gap={{ base: 4, sm: 4, md: 4, lg: 8 }}
+              flexShrink={0}
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-
+              {/* {isAuthenticated ? (
+                <NavLinkMenu
+                  title="Orders"
+                  links={[
+                    { path: "track-order", label: "Track order" },
+                    { path: "verify-booking", label: "Verify Booking" },
+                  ]}
+                />
+              ) : null} */}
               <NavLinkMenu
-                title="Orders"
+                title="Skin care"
                 links={[
-                  { path: "track-order", label: "Track order" },
-                  { path: "verify-booking", label: "Verify Booking" },
+                  {
+                    path: `product-categories/skin-care?category=Baby Oil`,
+                    label: "Baby Oil",
+                  },
+                ]}
+              />{" "}
+              <NavLinkMenu
+                title="Bath & body"
+                links={[
+                  {
+                    path: `product-categories/bath-and-body?category=Creams & Lotions`,
+                    label: "Creams & Lotions",
+                  },
                 ]}
               />
-              <NavLink title="Contact us" href="/contact-us" />
-
               <NavLinkMenu
                 title="About us"
                 links={[
-                  { path: "#", label: "Company" },
-                  { path: "#", label: "CEO" },
+                  { path: "company", label: "Company" },
+                  { path: "ceo", label: "CEO" },
                 ]}
               />
-              <NavLink title="Blog" href="/blog" />
-              <NavLink title="Disclaimer" href="/disclaimer" />
+              <NavLink title="Contact us" href="/contact-us" />
+              {/* <NavLink title="Blog" href="/blog" />
+              <NavLink title="Disclaimer" href="/disclaimer" /> */}
             </HStack>
 
             {/* SEARCH */}
@@ -694,9 +678,11 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
 const CustomLink = ({
   href,
   children,
+  customProp,
 }: {
   href: string;
   children: ReactNode;
+  customProp?: any;
 }) => {
   return (
     <Link
@@ -706,6 +692,7 @@ const CustomLink = ({
         border: "none",
       }}
       focusRing={"none"}
+      {...customProp}
     >
       {children}
     </Link>

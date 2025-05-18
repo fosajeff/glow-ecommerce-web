@@ -10,8 +10,18 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { getBestSellerProductsFn } from "@/features/product/productApi";
+import { IProduct } from "@/utils/types";
 
-const BestSellingProducts = () => {
+const BestSellingProducts = async () => {
+  let productList: IProduct[] = [];
+
+  try {
+    const products = await getBestSellerProductsFn();
+    productList = products?.data?.data || [];
+  } catch (error) {
+    console.error("❌ Failed to fetch best selling products:", error);
+  }
   return (
     <>
       <SectionWrapper showIcons>
@@ -58,44 +68,9 @@ const BestSellingProducts = () => {
             columnGap={2}
             rowGap={4}
           >
-            {" "}
-            <ProductCard
-              productId="1"
-              productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-              price={14000}
-              imageSrc={"/product1.webp"}
-              hasOldPrice
-              oldPrice={20000}
-              percentage={"-30"}
-              rating={"4.8"}
-            />
-            <ProductCard
-              productId="2"
-              productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-              price={14000}
-              imageSrc={"/product2.webp"}
-              rating={"4.8"}
-            />
-            <ProductCard
-              productId="3"
-              productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-              price={14000}
-              imageSrc={"/product3.webp"}
-              hasOldPrice
-              oldPrice={20000}
-              percentage={"-30"}
-              rating={"4.8"}
-            />
-            <ProductCard
-              productId="4"
-              productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-              price={14000}
-              imageSrc={"/product4.webp"}
-              hasOldPrice
-              oldPrice={20000}
-              percentage={"-30"}
-              rating={"4.8"}
-            />
+            {productList?.reverse()?.map((product: IProduct) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </Box>
 
           <VStack>

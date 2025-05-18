@@ -4,13 +4,12 @@ import Footer from "@/components/shared/footer";
 import Header from "@/components/shared/header";
 import PageHeader from "@/components/shared/pageHeader";
 import OrderDetailsSection from "@/sections/account/orderDetails";
-import { Box } from "@chakra-ui/react";
+import { Box, Spinner } from "@chakra-ui/react";
 import { useSearchParams } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
-type Props = {};
-
-const OrderDetailsPage = (props: Props) => {
+// Create a separate component for the content that uses useSearchParams
+const OrderDetailsContent = () => {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("id");
 
@@ -25,6 +24,26 @@ const OrderDetailsPage = (props: Props) => {
       <OrderDetailsSection orderId={orderId} />
       <Footer />
     </>
+  );
+};
+
+// Main page component with Suspense boundary
+const OrderDetailsPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          minH="100vh"
+        >
+          <Spinner borderWidth="4px" color="primary" size={"xl"} />
+        </Box>
+      }
+    >
+      <OrderDetailsContent />
+    </Suspense>
   );
 };
 

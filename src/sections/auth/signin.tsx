@@ -22,6 +22,8 @@ import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { signinFn } from "@/features/auth/authApi";
 import { setAccessToken } from "@/utils/token";
+import { useDispatch } from "react-redux";
+import { authLogin } from "@/features/auth/authSlice";
 
 interface ISignin {
   email: string;
@@ -30,6 +32,9 @@ interface ISignin {
 
 const SignInSection = () => {
   const router = useRouter();
+  const dispatch = useDispatch();
+  // const searchParams = useSearchParams();
+  // const redirect = searchParams.get("redirect") || "/";
 
   const schema = Yup.object().shape({
     email: Yup.string()
@@ -57,6 +62,7 @@ const SignInSection = () => {
     onSuccess: (response) => {
       formik.resetForm();
       setAccessToken(response?.data?.token);
+      dispatch(authLogin(response?.data));
       router.push("/");
     },
     onError: (error: any) => {
@@ -67,6 +73,7 @@ const SignInSection = () => {
       });
     },
   });
+
   return (
     <SectionWrapper bg="white">
       <AuthWrapper>

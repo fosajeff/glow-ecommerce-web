@@ -76,7 +76,7 @@ const SignupSection = () => {
     mutationFn: (userData: any) => signupFn(userData),
     onSuccess: () => {
       setIsSuccessful(true);
-      formik.resetForm();
+      // formik.resetForm();
     },
     onError: (error: any) => {
       toaster.create({

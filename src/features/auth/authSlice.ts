@@ -1,20 +1,27 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface IAuthState {
-  // isAuthenticated: boolean;
   user: {
+    id: string;
     email: string;
     username: string;
     firstName: string;
     lastName: string;
     phoneNumber: string;
+    profilePicture: string | null;
+    status: string;
+    verified: boolean;
+    socialMedia: {
+      facebook: string;
+      twitter: string;
+      instagram: string;
+    };
     createdAt: string;
     updatedAt: string;
   } | null;
 }
 
 const initialState: IAuthState = {
-  // isAuthenticated: false,
   user: null,
 };
 
@@ -22,13 +29,11 @@ export const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    authLogin(state, action: PayloadAction<{ user: any }>) {
-      state.user = action.payload.user;
-      // state.isAuthenticated = true;
+    authLogin(state, action: PayloadAction<{ customer: any }>) {
+      state.user = action.payload.customer;
     },
     authLogout(state) {
       state.user = null;
-      // state.isAuthenticated = false;
     },
   },
 });

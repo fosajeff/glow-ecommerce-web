@@ -1,8 +1,18 @@
 import React from "react";
 import { Button, Flex, Stack, Text, VStack } from "@chakra-ui/react";
 import CategoryCard from "@/components/home/categoryCard";
+import { getProductCategoriesFn } from "@/features/product/productApi";
+import { IProductCategory } from "@/utils/types";
 
-const ProductCategories = () => {
+const ProductCategories = async () => {
+  let categoryList: IProductCategory[] = [];
+
+  try {
+    const categories = await getProductCategoriesFn();
+    categoryList = categories?.data?.data || [];
+  } catch (error) {
+    console.error("❌ Failed to fetch product categories:", error);
+  }
   return (
     <Stack
       bg={"white"}
@@ -55,15 +65,9 @@ const ProductCategories = () => {
           msOverflowStyle: "none", // For IE and Edge
         }}
       >
-        <CategoryCard categoryName="Oils & Serums" onClick={() => {}} />
-        <CategoryCard categoryName="Lotions" onClick={() => {}} />
-        <CategoryCard categoryName="Baby Oil" onClick={() => {}} />
-        <CategoryCard categoryName="Lipcare" onClick={() => {}} />
-        <CategoryCard categoryName="Sunscreen" onClick={() => {}} />
-        <CategoryCard categoryName="Body Wash" onClick={() => {}} />
-        <CategoryCard categoryName="Body Wash" onClick={() => {}} />
-        <CategoryCard categoryName="Body Wash" onClick={() => {}} />
-        <CategoryCard categoryName="Body Wash" onClick={() => {}} />
+        {categoryList.map((category) => (
+          <CategoryCard key={category.id} category={category} />
+        ))}
       </Flex>
 
       <VStack>
