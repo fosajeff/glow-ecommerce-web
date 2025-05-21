@@ -55,7 +55,7 @@ const HeroSection = () => {
     <Box
       position="relative"
       width="100%"
-      height={{ base: "250px", sm: "400px", md: "450px", lg: "600px" }}
+      height={{ base: "350px", sm: "400px", md: "450px", lg: "600px" }}
       overflow="hidden"
       mt={"120px"}
     >

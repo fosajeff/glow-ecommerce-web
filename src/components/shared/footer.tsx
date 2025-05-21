@@ -15,7 +15,7 @@ import {
 
 const Footer = () => {
   return (
-    <SectionWrapper>
+    <SectionWrapper bg="secondary">
       <Stack width="full" scaleY={4} py={4}>
         <Flex
           direction={{
@@ -122,11 +122,11 @@ const Footer = () => {
 
             {/* LINKS */}
             <Stack flex={1}>
-              <FooterLink href="#">Company</FooterLink>
-              <FooterLink href="#">Contact us</FooterLink>
-              <FooterLink href="#">Track order</FooterLink>
-              <FooterLink href="#">Store locations</FooterLink>
-              <FooterLink href="#">Disclaimers & Policies</FooterLink>
+              <FooterLink href="/company">Company</FooterLink>
+              <FooterLink href="contact-us">Contact us</FooterLink>
+              <FooterLink href="/track-order">Track order</FooterLink>
+              <FooterLink href="/stores">Store locations</FooterLink>
+              <FooterLink href="/disclaimer">Disclaimers & Policies</FooterLink>
             </Stack>
           </Flex>
         </Flex>
@@ -162,6 +162,8 @@ const FooterLink = ({
       letterSpacing={"1.5px"}
       lineHeight={{ base: "16px", sm: "24px" }}
       _hover={{ color: "primary" }}
+      focusRing={"none"}
+      border={"none"}
     >
       {children}
     </Link>

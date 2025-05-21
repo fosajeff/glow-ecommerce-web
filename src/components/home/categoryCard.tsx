@@ -1,12 +1,15 @@
-import { Image, Link, Stack, Text, VStack } from "@chakra-ui/react";
+import { IProductCategory } from "@/utils/types";
+import { Image, Link, Text, VStack } from "@chakra-ui/react";
 import React from "react";
 
 type Props = {
-  categoryName: string;
-  onClick: () => void;
+  category: IProductCategory;
 };
 
-const CategoryCard = ({ categoryName, onClick }: Props) => {
+const CategoryCard = ({ category }: Props) => {
+  if (!category) return null;
+
+  const { name } = category;
   return (
     <Link
       display={"flex"}
@@ -32,7 +35,7 @@ const CategoryCard = ({ categoryName, onClick }: Props) => {
           letterSpacing={"1px"}
           textAlign={"center"}
         >
-          {categoryName}
+          {name}
         </Text>
       </VStack>
     </Link>

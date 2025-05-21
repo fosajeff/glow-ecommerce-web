@@ -1,3 +1,8 @@
+"use client";
+
+import { useCart } from "@/features/cart/useCart";
+import { useWishlist } from "@/features/wishlist/useWishlist";
+import { IProduct } from "@/utils/types";
 import {
   Button,
   Flex,
@@ -11,35 +16,35 @@ import {
 } from "@chakra-ui/react";
 import React from "react";
 import { FiPlus } from "react-icons/fi";
-import { PiHeartDuotone } from "react-icons/pi";
+import { HiHeart } from "react-icons/hi";
 
 interface Props {
-  productId: string;
-  productName: string;
-  price: number;
-  imageSrc: string;
-  rating: string;
-  hasOldPrice?: boolean;
-  oldPrice?: number;
-  percentage?: string;
-  outOfStock?: boolean;
+  product: IProduct;
 }
 
-const ProductCard = ({
-  productId,
-  productName,
-  price,
-  rating,
-  imageSrc,
-  hasOldPrice,
-  oldPrice,
-  percentage,
-  outOfStock,
-}: Props) => {
+const ProductCard = ({ product }: Props) => {
+  if (!product) return null;
+
+  const { id, name, price, images, status } = product;
+  const outOfStock = status === "OUT_OF_STOCK";
+  const hasOldPrice = true;
+
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const inWishlist = isInWishlist(id);
+
+  const { addToCart, isInCart, getItemQuantity, isAdding } = useCart();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart({ stockId: product.id, quantity: 1 });
+  };
+
   return (
     <Flex
-      maxHeight={"480px"}
-      maxWidth={"306px"}
+      maxHeight={"500px"}
+      maxWidth={"300px"}
+      width={"full"}
       borderRadius={"16px"}
       border={"2px solid #1E1E1E26"}
       direction={"column"}
@@ -51,25 +56,29 @@ const ProductCard = ({
         top={2}
         left={2}
         cursor={"pointer"}
-        // _hover={{ color: "" }}
-        size="lg"
+        size="xl"
+        onClick={(e) => {
+          e.preventDefault();
+          toggleWishlist({ productId: id, inWishlist });
+        }}
       >
-        <PiHeartDuotone
-          size={24}
-          color="#1E1E1E80"
-          fill="#1E1E1E80"
-          stroke="#000"
-        />
+        <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      <Link href={`/product/${productId}`} textDecoration={"none"}>
+      {/* <Link href={`/product/${id}`} textDecoration={"none"}> */}
+      <Link href={`/shop/${name}`} textDecoration={"none"}>
         {/* Favourite icon */}
 
         <Image
           width={"full"}
-          maxHeight={"250px"}
-          objectFit="cover"
-          src={imageSrc}
+          minHeight={"200px"}
+          objectFit="contain"
+          src={images[0] || "/fallback.png"}
           alt="Product Image"
+          onError={(e) => {
+            const target = e.currentTarget;
+            target.onerror = null;
+            target.src = "/fallback.png";
+          }}
         />
       </Link>
 
@@ -82,7 +91,7 @@ const ProductCard = ({
             letterSpacing={"0.5px"}
             color={"#575757"}
           >
-            {productName}
+            {name}
           </Text>
           <Separator />
           <HStack align={"center"} justify={"space-between"}>
@@ -92,7 +101,7 @@ const ProductCard = ({
               lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
               letterSpacing={"4%"}
             >
-              ₦{price}
+              ₦{price?.toLocaleString()}
             </Text>
             <HStack gap={1}>
               <Text
@@ -102,7 +111,7 @@ const ProductCard = ({
                 letterSpacing={"4%"}
                 color={"#57575780"}
               >
-                {rating}
+                {5}
               </Text>
 
               <Image
@@ -123,9 +132,9 @@ const ProductCard = ({
                 color={"#57575780"}
                 textDecoration={"line-through"}
               >
-                ₦{oldPrice}
+                {/* ₦{oldPrice} */}
               </Text>
-              <Flex
+              {/* <Flex
                 align={"center"}
                 justify={"center"}
                 py={"2px"}
@@ -140,9 +149,9 @@ const ProductCard = ({
                   letterSpacing={"4%"}
                   color={"#EE3B3B"}
                 >
-                  {percentage}%
+                  {1}%
                 </Text>
-              </Flex>
+              </Flex> */}
             </HStack>
           )}
         </Stack>
@@ -155,21 +164,31 @@ const ProductCard = ({
           }}
           align={"center"}
           justify={"space-between"}
+          gap={2}
           mt={"auto"}
         >
           <Button
             className={"add-to-cart-btn"}
             disabled={outOfStock}
+            onClick={handleAddToCart}
+            loading={isAdding}
+            loadingText="Adding..."
             _disabled={{
               cursor: "not-allowed",
-              bgColor: "#3a6e3d78",
+              bgColor: "#3a6e3d99",
               pointerEvents: "none",
             }}
           >
-            <span className="btn-text">Add to Cart</span>
-            <span className="plus-icon">
-              <FiPlus size={20} />
-            </span>
+            {isInCart(id) ? (
+              `In Cart (${getItemQuantity(id)})`
+            ) : (
+              <>
+                <span className="btn-text">Add to Cart</span>
+                <span className="plus-icon">
+                  <FiPlus size={20} />
+                </span>
+              </>
+            )}
           </Button>
 
           {outOfStock && (
@@ -177,6 +196,7 @@ const ProductCard = ({
               color={"#EE3B3B"}
               fontWeight="500"
               fontSize={"14px"}
+              lineHeight={"16px"}
               letterSpacing={"4%"}
             >
               Out of stock

@@ -1,8 +1,13 @@
 "use client";
 
 import ReviewCard from "@/components/products/reviewCard";
+import StockStatus from "@/components/products/stockStatus";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import { toaster } from "@/components/ui/toaster";
+import { addToCartFn } from "@/features/cart/cartApi";
+import { useCart } from "@/features/cart/useCart";
+import { IProduct } from "@/utils/types";
 import {
   Box,
   Button,
@@ -13,6 +18,7 @@ import {
   Image,
   List,
   Menu,
+  NumberInput,
   Portal,
   RatingGroup,
   Separator,
@@ -20,413 +26,649 @@ import {
   Tabs,
   Text,
 } from "@chakra-ui/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { FiMinus, FiPlus } from "react-icons/fi";
 import { GoPlus } from "react-icons/go";
 import { IoIosArrowDown } from "react-icons/io";
+import { useDebouncedCallback } from "use-debounce";
 
-const ProductDetails = () => {
-  const [value, setValue] = useState(0);
+interface Props {
+  product: IProduct | null;
+}
+
+const renderHTMLString = (htmlString: string) => {
+  return { __html: htmlString };
+};
+
+const ProductDetails = ({ product }: Props) => {
+  const [mainImage, setMainImage] = useState(product?.images[0]);
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const productId = product?.id!;
+
+  const { getItemQuantity, isAdding, addToCart } = useCart();
+
+  const [localQuantity, setLocalQuantity] = useState<number>(
+    getItemQuantity(productId) || 1
+  );
 
   const handleIncrement = () => {
-    setValue(value + 1);
+    const newQuantity = localQuantity + 1;
+    setLocalQuantity(newQuantity);
   };
+
   const handleDecrement = () => {
-    setValue(value > 0 ? value - 1 : 0);
+    const newQuantity = Math.max(1, localQuantity - 1);
+    if (newQuantity !== localQuantity) {
+      setLocalQuantity(newQuantity);
+    }
   };
+
+  const handleAddToCart = () => {
+    if (!product?.quantity) {
+      toaster.create({
+        title: "Product unavailable",
+        description: "This product is currently out of stock",
+        type: "error",
+      });
+      return;
+    }
+
+    if (localQuantity > product?.quantity) {
+      toaster.create({
+        title: "Insufficient stock",
+        description: `Only ${product?.quantity} items available`,
+        type: "info",
+      });
+      return;
+    }
+
+    addToCart({ stockId: product?.id!, quantity: localQuantity });
+  };
+
+  // Add to cart and naviage to cart
+  const buyNowMutation = useMutation({
+    mutationFn: addToCartFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      router.push("/cart");
+    },
+  });
+
+  const handleBuyNow = async () => {
+    if (!product?.quantity) {
+      toaster.create({
+        title: "Product unavailable",
+        description: "This product is currently out of stock",
+        type: "error",
+      });
+      return;
+    }
+
+    if (localQuantity > product?.quantity) {
+      toaster.create({
+        title: "Insufficient stock",
+        description: `Only ${product?.quantity} items available`,
+        type: "warning",
+      });
+      return;
+    }
+    buyNowMutation.mutate({ stockId: product?.id!, quantity: localQuantity });
+  };
+
+  const handleQuantityChange = (newQuantity: number) => {
+    const clampedQuantity = Math.max(1, newQuantity);
+    const delta = clampedQuantity - localQuantity;
+
+    if (delta !== 0) {
+      setLocalQuantity(clampedQuantity);
+    }
+  };
+
   return (
     <SectionWrapper bg={"white"}>
-      <Flex gap={4} width={"full"} py={8}>
-        <Stack width={"full"} flex={1.4} spaceY={4}>
-          <Flex gap={3} height={"100%"} maxWidth={"600px"}>
-            <Image
-              src="/product1.webp"
-              maxWidth="350px"
-              height="415px"
-              objectFit={"cover"}
-              borderRadius={"2xl"}
-            />
-            <Stack gap={3}>
-              <Image
-                src="/product1.webp"
-                width="160px"
-                height="130px"
-                objectFit={"cover"}
-                borderRadius={"2xl"}
-              />
-              <Image
-                src="/product1.webp"
-                width="160px"
-                height="130px"
-                objectFit={"cover"}
-                borderRadius={"2xl"}
-              />
-              <Image
-                src="/product1.webp"
-                width="160px"
-                height="130px"
-                objectFit={"cover"}
-                borderRadius={"2xl"}
-              />
+      <Stack mb={14}>
+        <Flex
+          direction={{ base: "column", md: "row" }}
+          gap={{ base: 8, sm: 8, md: 8 }}
+          width={"full"}
+          py={8}
+        >
+          <Stack width={"full"} flex={{ base: 1, md: 1.4 }} spaceY={4}>
+            <Flex
+              gap={3}
+              height={"100%"}
+              maxWidth={{ base: "full", lg: "600px" }}
+              justify={{ base: "center", md: "stretch" }}
+            >
+              <Stack width={"full"}>
+                <Image
+                  src={mainImage}
+                  width={{ base: "full", md: "full", xl: "full" }}
+                  height={{ base: "287px", sm: "415px" }}
+                  objectFit={"cover"}
+                  borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
+                />
+              </Stack>
+              <Stack gap={{ base: 2, sm: 4 }}>
+                {product?.images?.map((src: string, idx: number) => (
+                  <Image
+                    key={idx}
+                    src={src}
+                    width={{ base: "80px", sm: "120px" }}
+                    height={{ base: "65px", sm: "90px" }}
+                    objectFit={"cover"}
+                    borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
+                    cursor="pointer"
+                    border={
+                      mainImage === src ? "2px solid #3a6e3d" : "1px solid gray"
+                    }
+                    transition="all 0.2s ease"
+                    transform={mainImage === src ? "scale(1.02)" : "scale(1)"}
+                    boxShadow={mainImage === src ? "lg" : "none"}
+                    onClick={() => setMainImage(src)}
+                  />
+                ))}
+              </Stack>
+            </Flex>
+          </Stack>
+
+          {/* PRODUCT DETAILS */}
+          <Stack width={"full"} flex={1} spaceY={2}>
+            <Stack>
+              <Text
+                fontWeight={400}
+                color={"#686868"}
+                textTransform={"uppercase"}
+                fontSize={"14px"}
+              >
+                {product?.category?.name}
+              </Text>
+              <Text
+                fontWeight={500}
+                color={"#1E1E1E"}
+                textTransform={"uppercase"}
+                fontSize={{ base: "16px", md: "20px" }}
+              >
+                {product?.name}
+              </Text>
+              <HStack gap={4}>
+                <Rating defaultValue={4} readOnly size="lg" />
+                <Text fontWeight={500} fontSize={"14px"} color={"#575757"}>
+                  12 Reviews
+                </Text>
+              </HStack>
             </Stack>
-          </Flex>
 
-          <Tabs.Root defaultValue="additional">
-            <Tabs.List>
-              <Tabs.Trigger value="additional">
-                Additional Informations
-              </Tabs.Trigger>
-              <Tabs.Trigger value="reviews">Reviews(12)</Tabs.Trigger>
-            </Tabs.List>
-            <Tabs.Content value="additional">
-              {/* ADDITIONAL INFO */}
-              <Stack separator={<Separator />}>
-                <Stack>
-                  <Text
-                    fontWeight={500}
-                    color={"#1E1E1E"}
-                    textTransform={"uppercase"}
-                    fontSize={"16px"}
-                  >
-                    Ingredients
-                  </Text>
-                  <List.Root ml={3}>
-                    <List.Item
-                      // _marker={{ fontSize: "24px" }}
-                      color={"#575757"}
-                      fontSize={"16px"}
-                    >
-                      Distilled water
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Lavender hydrosol
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Glycerin
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      D-Panthenol
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Willow back extract{" "}
-                    </List.Item>
-                  </List.Root>
-                </Stack>
-                <Stack>
-                  <Text
-                    fontWeight={500}
-                    color={"#1E1E1E"}
-                    textTransform={"uppercase"}
-                    fontSize={"16px"}
-                  >
-                    Benefits
-                  </Text>
-                  <List.Root ml={3}>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Provides a natural, gentle alternative to chemical
-                      exfoliation.
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Exfoliates and dissolves dead skin cells, unclogs the
-                      pores, prevents breakouts, promoting a smoother
-                      complexion.
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Helps reduce inflammation and redness
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Clears acne and skin blemishes
-                    </List.Item>
-                  </List.Root>
-                </Stack>
-                <Stack>
-                  <Text
-                    fontWeight={500}
-                    color={"#1E1E1E"}
-                    textTransform={"uppercase"}
-                    fontSize={"16px"}
-                  >
-                    Direction of usage
-                  </Text>
-                  <List.Root ml={3}>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Use 2-3 times a week
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Apply on a well cleansed face
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Leave for 10-15 minutes
-                    </List.Item>
-                    <List.Item color={"#575757"} fontSize={"16px"}>
-                      Wash off
-                    </List.Item>
-                  </List.Root>
-                </Stack>
-              </Stack>
-            </Tabs.Content>
-            <Tabs.Content value="reviews">
-              {/* VIEW PRODUCT REVIEWS */}
-              <Stack spaceY={4}>
-                <HStack gap={6}>
-                  <Stack
-                    bg={"#F4F4F4"}
-                    borderRadius={"3xl"}
-                    py={4}
-                    px={6}
-                    spaceY={2}
-                    width={"full"}
-                    maxWidth={"200px"}
-                  >
-                    <Stack gap={0} spaceY={0}>
-                      <Text
-                        fontWeight={700}
-                        fontSize={"60px"}
-                        color={"#313131"}
-                        lineHeight={"65px"}
-                      >
-                        4.7
-                      </Text>
-                      <Rating defaultValue={4.5} allowHalf readOnly size="lg" />
-                    </Stack>
-                    <Text fontWeight={400} fontSize={"14px"} color={"#313131"}>
-                      Based on 204 reviews
-                    </Text>
-                    <Button
-                      variant={"outline"}
-                      color={"#313131"}
-                      borderColor={"#1E1E1E80"}
-                      bg={"white"}
-                      borderRadius={"full"}
-                    >
-                      Add review <FiPlus />
-                    </Button>
-                  </Stack>
-
-                  <Stack
-                    width="full"
-                    height={""}
-                    maxWidth={"470px"}
-                    bg={"#F4F4F4"}
-                    borderRadius={"3xl"}
-                    py={8}
-                    px={6}
-                    spaceY={2}
-                    gap={0}
-                  >
-                    <HStack gap={6}>
-                      <Text flex="none">5 star</Text>
-                      <Box
-                        flex={1}
-                        width={"full"}
-                        maxWidth={"300px"}
-                        height={"6px"}
-                        borderRadius={"8px"}
-                        bg={"gold"}
-                      />
-                      <Text flex="none">120</Text>
-                    </HStack>
-                    <HStack gap={6}>
-                      <Text flex="none">4 star</Text>
-                      <Box
-                        flex={1}
-                        width={"full"}
-                        maxWidth={"300px"}
-                        height={"6px"}
-                        borderRadius={"8px"}
-                        bg={"gold"}
-                      />
-                      <Text flex="none">45</Text>
-                    </HStack>
-                    <HStack gap={6}>
-                      <Text flex="none">3 star</Text>
-                      <Box
-                        flex={1}
-                        width={"full"}
-                        maxWidth={"300px"}
-                        height={"6px"}
-                        borderRadius={"8px"}
-                        bg={"gold"}
-                      />
-                      <Text flex="none">30</Text>
-                    </HStack>
-                    <HStack gap={6}>
-                      <Text flex="none">2 star</Text>
-                      <Box
-                        flex={1}
-                        width={"full"}
-                        maxWidth={"300px"}
-                        height={"6px"}
-                        borderRadius={"8px"}
-                        bg={"gold"}
-                      />
-                      <Text flex="none">9</Text>
-                    </HStack>
-                    <HStack gap={6}>
-                      <Text flex="none">1 star</Text>
-                      <Box
-                        flex={1}
-                        width={"full"}
-                        maxWidth={"300px"}
-                        height={"6px"}
-                        borderRadius={"8px"}
-                        bg={"gold"}
-                      />
-                      <Text flex="none">0</Text>
-                    </HStack>
-                  </Stack>
-                </HStack>
-
-                <Menu.Root positioning={{ placement: "bottom-start" }}>
-                  <Menu.Trigger asChild>
-                    <Button
-                      variant="plain"
-                      size="sm"
-                      height="36px"
-                      fontSize={"14px"}
-                      color={"#575757"}
-                      py={0}
-                      width="fit-content"
-                      border={"0.5px solid #5757574D"}
-                      focusRing={"none"}
-                      borderRadius={"3xl"}
-                    >
-                      Default Sorting
-                      <Icon as={IoIosArrowDown} boxSize={4} color={"#575757"} />
-                    </Button>
-                  </Menu.Trigger>
-                  <Portal>
-                    <Menu.Positioner>
-                      <Menu.Content>
-                        <Menu.Item
-                          value={""}
-                          cursor={"pointer"}
-                          fontSize={"12px"}
-                          textTransform={"uppercase"}
-                          fontWeight={400}
-                          color={"#575757"}
-                        >
-                          Filters
-                        </Menu.Item>
-                      </Menu.Content>
-                    </Menu.Positioner>
-                  </Portal>
-                </Menu.Root>
-
-                <ReviewCard
-                  reviewer={"Blessing Ayo"}
-                  rating={5}
-                  comment={
-                    "I love it so much, it gives me a perfect skin tone."
-                  }
-                  date={"January, 4 2025"}
-                  reviewImages={["/hero1.webp", "/hero2.webp", "/hero3.webp"]}
-                />
-                <ReviewCard
-                  reviewer={"Blessing Ayo"}
-                  rating={4}
-                  comment={
-                    "Is really what I expected... I will buy more than in bulk so I can have a collection .. highly recommended."
-                  }
-                  date={"January, 4 2025"}
-                />
-              </Stack>
-            </Tabs.Content>
-          </Tabs.Root>
-        </Stack>
-
-        {/* PRODUCT DETAILS */}
-        <Stack width={"full"} flex={1} spaceY={2}>
-          <Stack>
+            <Separator color="#000" />
             <Text
               fontWeight={400}
-              color={"#686868"}
+              color={"#1E1E1E"}
               textTransform={"uppercase"}
               fontSize={"14px"}
             >
-              Lotions
+              Description
             </Text>
+
+            <div
+              dangerouslySetInnerHTML={renderHTMLString(
+                product?.description as string
+              )}
+            />
+
+            <Separator color="#000" />
+
             <Text
-              fontWeight={500}
+              fontWeight={700}
               color={"#1E1E1E"}
-              textTransform={"uppercase"}
-              fontSize={"20px"}
+              fontSize={{ base: "20px", md: "26px" }}
             >
-              SMALL BRIGHTENING MILK GLOWING SOAP
+              ₦{product?.price?.toLocaleString()}
             </Text>
-            <HStack gap={4}>
-              <Rating defaultValue={4} readOnly size="lg" />
 
-              <Text fontWeight={500} fontSize={"14px"} color={"#575757"}>
-                12 Reviews
-              </Text>
+            <HStack gap={1}>
+              <IconButton
+                onClick={handleDecrement}
+                border={"0.5px solid #575757"}
+                variant={"outline"}
+                borderRadius={"full"}
+                size={"xs"}
+              >
+                <FiMinus />
+              </IconButton>
+              <NumberInput.Root
+                maxW={"40px"}
+                p={0}
+                min={1}
+                value={localQuantity?.toString()}
+                onValueChange={(e) => handleQuantityChange(parseInt(e.value))}
+              >
+                <NumberInput.Input
+                  p={0}
+                  textAlign={"center"}
+                  fontWeight={500}
+                  color={"#0D0A0B"}
+                  fontSize={{ base: "14px", sm: "16px" }}
+                  focusRing={"none"}
+                  border={"none"}
+                />
+              </NumberInput.Root>
+
+              <IconButton
+                onClick={handleIncrement}
+                border={"0.5px solid #575757"}
+                variant={"outline"}
+                borderRadius={"full"}
+                size={"xs"}
+              >
+                <GoPlus />
+              </IconButton>
+
+              <StockStatus status={product?.status!} ml={4} />
             </HStack>
+            <Flex gap={4} justify={{ base: "space-between", sm: "flex-start" }}>
+              <Button
+                px={{ base: 12, sm: 16 }}
+                py={2}
+                borderRadius={"full"}
+                variant={"outline"}
+                loading={isAdding}
+                loadingText="Adding..."
+                onClick={handleAddToCart}
+                // disabled={product?.status === "OUT_OF_STOCK"}
+              >
+                Add to cart
+              </Button>
+              <Button
+                px={{ base: 12, sm: 16 }}
+                py={2}
+                borderRadius={"full"}
+                bg={"primary"}
+                // disabled={product?.status === "OUT_OF_STOCK"}
+                onClick={handleBuyNow}
+              >
+                Buy now
+              </Button>
+            </Flex>
           </Stack>
+        </Flex>
 
-          <Separator color="#000" />
-          <Text
-            fontWeight={400}
-            color={"#1E1E1E"}
-            textTransform={"uppercase"}
-            fontSize={"14px"}
-          >
-            Description
-          </Text>
-          <Text fontWeight={400} color={"#575757"} fontSize={"14px"}>
-            Our Brightening Shower Gel, infused with natural extracts and
-            powerful ingredients, transforms your shower into a radiant skincare
-            ritual. With refreshing Citrus Extract, nourishing Indian
-            Gooseberry, and skin-loving Vitamin B3 (Niacinamide).
-          </Text>
+        <Flex width={"full"}>
+          <Stack width={"full"} flex={1.4} spaceY={4}>
+            <Tabs.Root defaultValue="additional">
+              <Tabs.List>
+                <Tabs.Trigger value="additional">
+                  Additional Informations
+                </Tabs.Trigger>
+                <Tabs.Trigger value="reviews">Reviews(12)</Tabs.Trigger>
+              </Tabs.List>
+              <Tabs.Content value="additional">
+                {/* ADDITIONAL INFO */}
+                <Stack separator={<Separator />}>
+                  <Stack>
+                    <Text
+                      fontWeight={500}
+                      color={"#1E1E1E"}
+                      textTransform={"uppercase"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Ingredients
+                    </Text>
+                    <List.Root ml={3}>
+                      <List.Item
+                        // _marker={{ fontSize: "24px" }}
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Distilled water
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Lavender hydrosol
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Glycerin
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        D-Panthenol
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Willow back extract{" "}
+                      </List.Item>
+                    </List.Root>
+                  </Stack>
+                  <Stack>
+                    <Text
+                      fontWeight={500}
+                      color={"#1E1E1E"}
+                      textTransform={"uppercase"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Benefits
+                    </Text>
+                    <List.Root ml={3}>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Provides a natural, gentle alternative to chemical
+                        exfoliation.
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Exfoliates and dissolves dead skin cells, unclogs the
+                        pores, prevents breakouts, promoting a smoother
+                        complexion.
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Helps reduce inflammation and redness
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Clears acne and skin blemishes
+                      </List.Item>
+                    </List.Root>
+                  </Stack>
+                  <Stack>
+                    <Text
+                      fontWeight={500}
+                      color={"#1E1E1E"}
+                      textTransform={"uppercase"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Direction of usage
+                    </Text>
+                    <List.Root ml={3}>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Use 2-3 times a week
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Apply on a well cleansed face
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Leave for 10-15 minutes
+                      </List.Item>
+                      <List.Item
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Wash off
+                      </List.Item>
+                    </List.Root>
+                  </Stack>
+                </Stack>
+              </Tabs.Content>
+              <Tabs.Content value="reviews">
+                {/* VIEW PRODUCT REVIEWS */}
+                <Stack spaceY={4}>
+                  <HStack gap={{ base: 4, md: 6 }}>
+                    <Stack
+                      bg={"#F4F4F4"}
+                      borderRadius={{ base: "xl", md: "3xl" }}
+                      py={4}
+                      px={{ base: 4, md: 6 }}
+                      spaceY={{ base: 0, sm: 2 }}
+                      // width={{ base: "108px", md: "full" }}
+                      maxWidth={{ base: "full", md: "200px" }}
+                    >
+                      <Stack gap={0} spaceY={0}>
+                        <Text
+                          fontWeight={700}
+                          fontSize={{ base: "28px", md: "60px" }}
+                          color={"#313131"}
+                          lineHeight={{ base: "32px", md: "65px" }}
+                        >
+                          4.7
+                        </Text>
+                        <Rating
+                          defaultValue={4.5}
+                          allowHalf
+                          readOnly
+                          size={{ base: "md", md: "lg" }}
+                        />
+                      </Stack>
+                      <Text
+                        fontWeight={400}
+                        fontSize={{ base: "10px", md: "14px" }}
+                        color={"#313131"}
+                      >
+                        Based on 204 reviews
+                      </Text>
+                      <Button
+                        variant={"outline"}
+                        color={"#313131"}
+                        borderColor={"#1E1E1E80"}
+                        bg={"white"}
+                        borderRadius={"full"}
+                        fontSize={{ base: "10px", md: "14px" }}
+                      >
+                        Add review <FiPlus />
+                      </Button>
+                    </Stack>
 
-          <Separator color="#000" />
+                    <Stack
+                      width="full"
+                      height={""}
+                      maxWidth={"470px"}
+                      bg={"#F4F4F4"}
+                      borderRadius={{ base: "xl", md: "3xl" }}
+                      py={{ base: 4, md: 8 }}
+                      px={{ base: 4, md: 6 }}
+                      spaceY={2}
+                      gap={0}
+                    >
+                      <HStack gap={{ base: 2, md: 6 }}>
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          5 star
+                        </Text>
+                        <Box
+                          flex={1}
+                          width={"full"}
+                          maxWidth={"300px"}
+                          height={"6px"}
+                          borderRadius={"8px"}
+                          bg={"gold"}
+                        />
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          120
+                        </Text>
+                      </HStack>
+                      <HStack gap={{ base: 2, md: 6 }}>
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          4 star
+                        </Text>
+                        <Box
+                          flex={1}
+                          width={"full"}
+                          maxWidth={"300px"}
+                          height={"6px"}
+                          borderRadius={"8px"}
+                          bg={"gold"}
+                        />
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          45
+                        </Text>
+                      </HStack>
+                      <HStack gap={{ base: 2, md: 6 }}>
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          3 star
+                        </Text>
+                        <Box
+                          flex={1}
+                          width={"full"}
+                          maxWidth={"300px"}
+                          height={"6px"}
+                          borderRadius={"8px"}
+                          bg={"gold"}
+                        />
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          30
+                        </Text>
+                      </HStack>
+                      <HStack gap={{ base: 2, md: 6 }}>
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          2 star
+                        </Text>
+                        <Box
+                          flex={1}
+                          width={"full"}
+                          maxWidth={"300px"}
+                          height={"6px"}
+                          borderRadius={"8px"}
+                          bg={"gold"}
+                        />
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          9
+                        </Text>
+                      </HStack>
+                      <HStack gap={{ base: 2, md: 6 }}>
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          1 star
+                        </Text>
+                        <Box
+                          flex={1}
+                          width={"full"}
+                          maxWidth={"300px"}
+                          height={"6px"}
+                          borderRadius={"8px"}
+                          bg={"gold"}
+                        />
+                        <Text
+                          flex="none"
+                          fontSize={{ base: "12px", md: "14px" }}
+                        >
+                          0
+                        </Text>
+                      </HStack>
+                    </Stack>
+                  </HStack>
 
-          <Text fontWeight={700} color={"#1E1E1E"} fontSize={"26px"}>
-            ₦14,000
-          </Text>
+                  <Menu.Root positioning={{ placement: "bottom-start" }}>
+                    <Menu.Trigger asChild>
+                      <Button
+                        variant="plain"
+                        size="sm"
+                        height="36px"
+                        fontSize={"14px"}
+                        color={"#575757"}
+                        py={0}
+                        width="fit-content"
+                        border={"0.5px solid #5757574D"}
+                        focusRing={"none"}
+                        borderRadius={"3xl"}
+                      >
+                        Default Sorting
+                        <Icon
+                          as={IoIosArrowDown}
+                          boxSize={4}
+                          color={"#575757"}
+                        />
+                      </Button>
+                    </Menu.Trigger>
+                    <Portal>
+                      <Menu.Positioner>
+                        <Menu.Content>
+                          <Menu.Item
+                            value={""}
+                            cursor={"pointer"}
+                            fontSize={"12px"}
+                            textTransform={"uppercase"}
+                            fontWeight={400}
+                            color={"#575757"}
+                          >
+                            Filters
+                          </Menu.Item>
+                        </Menu.Content>
+                      </Menu.Positioner>
+                    </Portal>
+                  </Menu.Root>
 
-          <HStack gap={4}>
-            <IconButton
-              onClick={handleDecrement}
-              border={"0.5px solid #575757"}
-              variant={"outline"}
-              borderRadius={"full"}
-              size={"xs"}
-            >
-              <FiMinus />
-            </IconButton>
-            <Text fontWeight={500} color={"#1E1E1E"} fontSize={"18px"}>
-              {value}
-            </Text>
-            <IconButton
-              onClick={handleIncrement}
-              border={"0.5px solid #575757"}
-              variant={"outline"}
-              borderRadius={"full"}
-              size={"xs"}
-            >
-              <GoPlus />
-            </IconButton>
-
-            <Text
-              fontWeight={600}
-              color={"#31A115"}
-              textTransform={"uppercase"}
-              fontSize={"12px"}
-            >
-              In stock
-            </Text>
-          </HStack>
-          <Flex gap={4}>
-            <Button px={16} py={2} borderRadius={"full"} variant={"outline"}>
-              Add to cart
-            </Button>
-            <Button px={16} py={2} borderRadius={"full"} bg={"primary"}>
-              Buy now
-            </Button>
-          </Flex>
-        </Stack>
-      </Flex>
+                  <ReviewCard
+                    reviewer={"Blessing Ayo"}
+                    rating={5}
+                    comment={
+                      "I love it so much, it gives me a perfect skin tone."
+                    }
+                    date={"January, 4 2025"}
+                    reviewImages={["/hero1.webp", "/hero2.webp", "/hero3.webp"]}
+                  />
+                  <ReviewCard
+                    reviewer={"Blessing Ayo"}
+                    rating={4}
+                    comment={
+                      "Is really what I expected... I will buy more than in bulk so I can have a collection .. highly recommended."
+                    }
+                    date={"January, 4 2025"}
+                  />
+                </Stack>
+              </Tabs.Content>
+            </Tabs.Root>
+          </Stack>
+          <Stack
+            display={{ base: "none", md: "flex" }}
+            width={"full"}
+            flex={1}
+            spaceY={4}
+          ></Stack>
+        </Flex>
+      </Stack>
     </SectionWrapper>
   );
 };

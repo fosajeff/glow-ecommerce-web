@@ -1,4 +1,4 @@
-import { Provider } from "@/components/ui/provider";
+import { AppProvider } from "@/components/ui/provider";
 import type { Metadata } from "next";
 import { DM_Serif_Display, Geist, Geist_Mono, Raleway } from "next/font/google";
 import "./globals.css";
@@ -33,12 +33,10 @@ export default function RootLayout({
   return (
     <html suppressHydrationWarning>
       <body className={`${dm_serif_display.variable} ${raleway.variable}`}>
-        <Provider>
-          <Header />
+        <AppProvider>
           {children}
-          <Footer />
           <Toaster />
-        </Provider>
+        </AppProvider>
       </body>
     </html>
   );
