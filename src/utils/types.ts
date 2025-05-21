@@ -45,6 +45,11 @@ export interface IResetPassword {
   password: string;
 }
 
+export interface IChangePassword {
+  newPassword: string;
+  password: string;
+}
+
 export interface IVerifyAccount {
   token: string;
 }
@@ -111,6 +116,10 @@ export interface IProductQueryParams {
   minPrice?: number;
   maxPrice?: number;
   sort?: string;
+  featured?: string;
+  name?: string;
+  start_price?: string;
+  end_price?: string;
 }
 
 export interface IAddressPayload {
@@ -127,7 +136,7 @@ interface SocialMedia {
   instagram: string;
 }
 
-interface Customer {
+export interface Customer {
   id: string;
   firstName: string;
   lastName: string;
@@ -159,31 +168,19 @@ export interface ICustomerAddress {
   customer: Customer;
 }
 
-// export interface IDeliveryOption {
-//   id: string;
-//   amount: number | null;
-//   type: string;
-//   name: string;
-//   address: string;
-//   city: string;
-//   state: string;
-//   country: string;
-//   weight: string;
-// }
-
 export interface IDeliveryOption {
   id: string;
   amount: number | null;
-  type: string; // Could be more specific like 'ABC_TERMINAL' | 'HOME_DELIVERY' | 'STORE_PICKUP'
+  type: string;
   name: string;
   address: string;
   city: string;
   state: string;
   country: string;
   weight: string;
-  percentageVat?: number; // Optional since it comes from the parent object
-  vat?: number; // Optional calculated VAT amount
-  totalAmount?: number; // Optional total amount including VAT
+  percentageVat?: number;
+  vat?: number;
+  totalAmount?: number;
 }
 
 // If you want to be more specific with the delivery types
@@ -206,4 +203,9 @@ export interface IDeliveryOptionsResponse {
       [key in DeliveryType]?: IDeliveryOption[];
     };
   };
+}
+
+export interface ISelectOptions {
+  label: string;
+  value: string;
 }

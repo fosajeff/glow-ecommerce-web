@@ -18,6 +18,9 @@ import {
   Collapsible,
   Badge,
   HoverCard,
+  Center,
+  Spinner,
+  Separator,
 } from "@chakra-ui/react";
 import React, { ReactNode, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
@@ -32,10 +35,16 @@ import { RxHamburgerMenu } from "react-icons/rx";
 import { useCart } from "@/features/cart/useCart";
 import { useAuth } from "@/features/auth/useAuth";
 import HeaderHoverCard from "./headerHoverCard";
+import { IProduct } from "@/utils/types";
+import { useDebounce } from "use-debounce";
+import { useQuery } from "@tanstack/react-query";
+import { getOnlineStockFn } from "@/features/product/productApi";
 
 const Header = () => {
   const pathname = usePathname();
-
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery] = useDebounce(searchQuery, 500);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
 
   const [isBannerOpen, setIsBannerOpen] = useState(true);
@@ -46,6 +55,27 @@ const Header = () => {
   const { isAuthenticated } = useAuth();
 
   const filteredCurrencyList = currencyList.filter((item) => item !== currency);
+
+  const {
+    data: searchResults,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["search", debouncedQuery],
+    queryFn: async () => {
+      return getOnlineStockFn({
+        page: 1,
+        limit: 5,
+        name: encodeURIComponent(debouncedQuery),
+      });
+    },
+    enabled: !!debouncedQuery.trim(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const clearSearch = () => {
+    setSearchQuery("");
+  };
 
   useEffect(() => {
     // Function to check screen width and close menu
@@ -65,18 +95,6 @@ const Header = () => {
   const mobileMenuLinks = [
     { value: "/", title: "Home" },
     { value: "/shop", title: "Shop" },
-    // ...(isAuthenticated
-    //   ? [
-    //       {
-    //         title: "Orders",
-    //         submenu: true,
-    //         submenuItems: [
-    //           { value: "/track-order", title: "Track Order" },
-    //           { value: "/how-to-order", title: "How to Order" },
-    //         ],
-    //       },
-    //     ]
-    //   : []),
     {
       title: "Skin care",
       submenu: true,
@@ -345,15 +363,6 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              {/* {isAuthenticated ? (
-                <NavLinkMenu
-                  title="Orders"
-                  links={[
-                    { path: "track-order", label: "Track order" },
-                    { path: "verify-booking", label: "Verify Booking" },
-                  ]}
-                />
-              ) : null} */}
               <NavLinkMenu
                 title="Skin care"
                 links={[
@@ -385,7 +394,7 @@ const Header = () => {
             </HStack>
 
             {/* SEARCH */}
-            <InputGroup
+            {/* <InputGroup
               endElement={<IoSearchOutline size={20} />}
               zIndex={999}
               width={{ base: "full", sm: "full", md: "fit-content" }}
@@ -402,8 +411,144 @@ const Header = () => {
                   color: "#9A9A9A",
                   fontSize: "14px",
                 }}
+                
               />
-            </InputGroup>
+            </InputGroup> */}
+            <Box
+              position="relative"
+              width={{ base: "full", sm: "full", md: "fit-content" }}
+            >
+              <InputGroup
+                endElement={
+                  isLoading ? (
+                    <Center p={4}>
+                      <Spinner size="sm" color={"primary"} />
+                    </Center>
+                  ) : searchQuery ? (
+                    <IconButton
+                      aria-label="Clear search"
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearSearch}
+                    >
+                      <IoClose size={20} />
+                    </IconButton>
+                  ) : (
+                    <IoSearchOutline size={20} />
+                  )
+                }
+                zIndex={999}
+                width={{ base: "full", sm: "full", md: "fit-content" }}
+              >
+                <Input
+                  type="search"
+                  placeholder="Search products"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() =>
+                    setTimeout(() => setIsSearchFocused(false), 200)
+                  }
+                  width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
+                  height={{ base: "40px", sm: "40px", md: "35px" }}
+                  borderRadius={"20px"}
+                  focusRingColor={"primary"}
+                  borderColor={"#5757574D"}
+                  _placeholder={{
+                    color: "#9A9A9A",
+                    fontSize: "14px",
+                  }}
+                />
+              </InputGroup>
+
+              {/* Search results dropdown */}
+              {searchResults?.data?.data && (
+                <Box
+                  position="absolute"
+                  top="100%"
+                  left={0}
+                  width="100%"
+                  maxWidth={{ md: "350px" }}
+                  mt={2}
+                  bg="white"
+                  borderRadius="md"
+                  boxShadow="lg"
+                  zIndex={1000}
+                  border="1px solid"
+                  borderColor="gray.200"
+                  py={2}
+                >
+                  {isError ? (
+                    <HStack justify={"center"}>
+                      <Text p={2} color="red.500" textAlign={"center"}>
+                        Failed to load results
+                      </Text>
+                    </HStack>
+                  ) : searchResults?.data?.data?.length ? (
+                    <>
+                      <Stack spaceY={1} separator={<Separator />}>
+                        {searchResults?.data?.data
+                          ?.slice(0, 5)
+                          .map((product: IProduct) => (
+                            <Link
+                              border={"none"}
+                              focusRing={"none"}
+                              textDecoration={"none"}
+                              key={product.id}
+                              href={`/shop/${product.name}`}
+                              p={2}
+                              _hover={{ bg: "gray.50" }}
+                              onClick={clearSearch}
+                            >
+                              <Flex align="center">
+                                <Image
+                                  src={
+                                    product?.images[0] ||
+                                    "/placeholder-product.jpg"
+                                  }
+                                  alt={product?.name}
+                                  boxSize="40px"
+                                  objectFit="cover"
+                                  mr={3}
+                                  borderRadius="md"
+                                />
+                                <Box>
+                                  <Text fontWeight="medium" fontSize={"14px"}>
+                                    {product?.name}
+                                  </Text>
+                                  <Text fontSize="sm" color="gray.600">
+                                    ₦{product?.price?.toLocaleString()}
+                                  </Text>
+                                </Box>
+                              </Flex>
+                            </Link>
+                          ))}
+                      </Stack>
+                      <HStack justify={"center"}>
+                        <Link
+                          href={`/shop?name=${encodeURIComponent(searchQuery)}`}
+                          p={2}
+                          textAlign="center"
+                          fontWeight="medium"
+                          color="primary"
+                          borderTop="1px solid"
+                          borderColor="gray.100"
+                          onClick={clearSearch}
+                        >
+                          View all results
+                        </Link>
+                      </HStack>
+                    </>
+                  ) : debouncedQuery ? (
+                    <HStack justify={"center"}>
+                      <Text p={2} color="gray.500" textAlign={"center"}>
+                        No products found
+                      </Text>
+                    </HStack>
+                  ) : null}
+                </Box>
+              )}
+            </Box>
           </Flex>
         </Stack>
       </HeaderWrapper>

@@ -6,6 +6,7 @@ import { ReactNode } from "react";
 interface DialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  onExitComplete?: () => void;
   trigger?: ReactNode;
   footer?: ReactNode;
   title?: string;
@@ -27,6 +28,7 @@ export const CustomDialog = ({
   scrollBehavior = "outside",
   placement = "top",
   size = "md",
+  onExitComplete,
 }: DialogProps) => {
   return (
     <>
@@ -39,6 +41,7 @@ export const CustomDialog = ({
         open={isOpen}
         onOpenChange={(e) => onOpenChange(e.open)}
         placement={placement}
+        onExitComplete={onExitComplete}
       >
         <Portal>
           <Dialog.Backdrop />

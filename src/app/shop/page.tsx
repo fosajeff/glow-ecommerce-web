@@ -33,6 +33,7 @@ interface ShopPageProps {
   searchParams: Promise<{
     page?: string;
     category?: string;
+    name?: string;
     minPrice?: string;
     maxPrice?: string;
     sort?: string;
@@ -45,6 +46,7 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
   const page = parseInt(params?.page || "1");
   const limit = 2;
   const category = params?.category || "";
+  const name = params?.name || "";
   const minPrice = parseInt(params?.minPrice || "0");
   const maxPrice = parseInt(params?.maxPrice || "60000");
   const sort = params?.sort || "default";
@@ -55,6 +57,7 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
     getOnlineStockFn({
       page,
       limit,
+      name,
       category,
       minPrice,
       maxPrice,
@@ -83,6 +86,7 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
         initialFilters={{
           page,
           limit,
+          name,
           category,
           minPrice,
           maxPrice,

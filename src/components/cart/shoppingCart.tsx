@@ -20,6 +20,7 @@ import { CartItemSkeleton } from "../shared/loading";
 import { useAuth } from "@/features/auth/useAuth";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
+import EmptyItem from "../shared/emptyItem";
 
 type Props = {
   handleTabChange: (tab: string) => void;
@@ -44,13 +45,13 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
         width={"full"}
       >
         <VStack width={"full"}>
-          <Text>Cart empty!</Text>
+          <EmptyItem>Your cart is empty</EmptyItem>
         </VStack>
       </Flex>
     );
   return (
     <Stack
-      mt={{ base: "-20px", md: "40px" }}
+      mt={{ base: "15px", md: "40px" }}
       mb={"40px"}
       spaceY={0}
       width={"full"}
@@ -70,10 +71,10 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
           </Stack>
         ) : (
           <Stack width={"full"} gap={5}>
-            <HStack justify={"start"} gap={2} spaceX={0} color={"red"}>
+            <HStack justify={"start"} gap={0} spaceX={0} color={"primary"}>
               <Button
                 fontSize={"16px"}
-                color={"red"}
+                color={"primary"}
                 px={0}
                 py={0}
                 height={"fit-content"}

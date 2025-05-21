@@ -49,6 +49,11 @@ export const getOnlineStockFn = async (params: IProductQueryParams) => {
   if (params.page) searchParams.append("page", params.page.toString());
   if (params.limit) searchParams.append("limit", params.limit.toString());
   if (params.category) searchParams.append("category", params.category);
+  if (params.name) searchParams.append("name", params.name);
+  if (params.featured) searchParams.append("featured", params.featured);
+  if (params.start_price)
+    searchParams.append("start_price", params.start_price);
+  if (params.end_price) searchParams.append("end_price", params.end_price);
 
   const response = await API.get<GenericResponse<ProductApiResponse>>(
     `/stocks/online-store?${searchParams.toString()}`

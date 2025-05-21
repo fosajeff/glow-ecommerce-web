@@ -16,9 +16,10 @@ const EmptyItem = ({ children }: Props) => {
       />
       <Box
         fontFamily={"var(--font-dm-serif-display)"}
-        fontSize={{ base: "18px", md: "24px" }}
+        fontSize={{ base: "16px", md: "18px" }}
         fontWeight={400}
         color={"#3e3e3e"}
+        letterSpacing={0.5}
       >
         {children}
       </Box>

@@ -21,9 +21,21 @@ export const createAddressFn = async (payload: IAddressPayload) => {
   return response.data;
 };
 
-export const updateAddressFn = async (payload: { id: string }) => {
+export const updateAddressFn = async (payload: {
+  id: string;
+  body: IAddressPayload;
+}) => {
+  const { id, body } = payload;
   const response = await API.patch<GenericResponse<any>>(
-    `/customers/shipping-addresses/${payload.id}`
+    `/customers/shipping-addresses/${id}`,
+    body
+  );
+  return response.data;
+};
+
+export const setDefaultAddressFn = async (payload: { id: string }) => {
+  const response = await API.patch<GenericResponse<any>>(
+    `/customers/shipping-addresses/${payload.id}/make-default`
   );
   return response.data;
 };

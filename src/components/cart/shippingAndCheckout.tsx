@@ -3,6 +3,7 @@
 import {
   Box,
   Button,
+  Checkbox,
   Flex,
   HStack,
   Image,
@@ -18,54 +19,83 @@ import React, { useEffect, useState } from "react";
 import { CustomSelect } from "../shared/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDeliveryOptionsFn, webOrderSaleFn } from "@/features/cart/cartApi";
-import { ICustomerAddress, IDeliveryOption } from "@/utils/types";
+import {
+  DeliveryType,
+  ICustomerAddress,
+  IDeliveryOption,
+  ISelectOptions,
+} from "@/utils/types";
 import { toaster } from "../ui/toaster";
 import { useCart } from "@/features/cart/useCart";
 import PaystackPop from "@paystack/inline-js";
+import EmptyItem from "../shared/emptyItem";
+import { CustomDialog } from "../shared/dialog";
+import { getAddressesFn } from "@/features/addresses/addressesApi";
+import { CustomInput, CustomTextArea } from "../shared/inputs";
+import { MdCheck } from "react-icons/md";
 
-type Props = {
-  handleTabChange: (tab: string) => void;
-  defaultAddress: ICustomerAddress;
-  isAddressLoading: boolean;
-};
+type Props = {};
 
-const ShippingAndCheckout = ({
-  handleTabChange,
-  defaultAddress,
-  isAddressLoading,
-}: Props) => {
-  const [state, setState] = useState(defaultAddress?.state);
+const ShippingAndCheckout = ({}: Props) => {
+  const [isChangeAddressOpen, setChangeAddressOpen] = useState(false);
   const [selectedShippingMethod, setShippingMethod] =
     useState<IDeliveryOption>();
   const [selectedPaymentMethod, setPaymentMethod] = useState(
     "Debit card - Paystack"
   );
+
+  const [useNewAddress, setNewAddress] = useState(false);
+
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
 
   const popup = new PaystackPop();
 
+  // Get addresses
+  const { data: addressesData, isLoading: isAddressLoading } = useQuery({
+    queryKey: ["addresses"],
+    queryFn: getAddressesFn,
+  });
+
+  const defaultAddress = addressesData?.data?.data?.[0];
+
+  const addressesOptions = addressesData?.data?.data?.map((address) => {
+    return {
+      label: `${address?.address}, ${address?.city}, ${address?.state} (${address?.postalCode})`,
+      value: address?.state,
+    };
+  });
+
+  const [selectedAddress, setSelectedAddress] =
+    useState<ICustomerAddress | null>(defaultAddress || null);
+  const [state, setState] = useState(defaultAddress?.state || null);
+  // Add this state at the top of your component
+  const [selectedDeliveryType, setSelectedDeliveryType] =
+    useState<DeliveryType | null>(null);
+
   useEffect(() => {
-    setState(defaultAddress?.state);
+    setState(defaultAddress?.state as string);
+    setSelectedAddress(defaultAddress as ICustomerAddress);
   }, [defaultAddress]);
 
-  // useEffect(() => {
-  //   console.log("Status", popup.status);
-  // }, [popup.status]);
+  const handleAddressChange = (value: string) => {
+    // Find the selected address from options
+    const newAddress = addressesData?.data?.data?.find(
+      (addr) => addr.state === value
+    );
 
-  // useEffect(() => {
-  //   console.log("Resume", popup.resumeTransaction);
-  // }, [popup.resumeTransaction]);
+    if (newAddress) {
+      setSelectedAddress(newAddress);
+      setState(newAddress.state);
+      setSelectedDeliveryType(null); // Reset delivery type when address changes
+      setShippingMethod(undefined); // Reset shipping method
+    }
+  };
 
   // Calculate total price
   const totalPrice = cart?.reduce((sum: any, item: any) => {
     return sum + item?.stock?.price * item?.quantity;
   }, 0);
-
-  const subtotal =
-    totalPrice +
-    (selectedShippingMethod?.amount || 0) +
-    (selectedShippingMethod?.vat || 0);
 
   const paymentMethod = [
     {
@@ -96,22 +126,29 @@ const ShippingAndCheckout = ({
     // },
   ];
 
+  // Modify your delivery options query to keep the original structure
   const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading } =
     useQuery({
       queryKey: ["delivery-options", state],
       queryFn: () => getDeliveryOptionsFn(state as string),
       enabled: !!state,
-      select: (data) => {
-        // Transform the new API response to match the expected structure
-        const options = data?.data?.options || {};
-        return {
-          ...data,
-          data: Object.values(options).flat(), // Flatten all delivery options into one array
-        };
-      },
     });
 
-  console.log("xxxxxxxxx", deliveryOptionsData);
+  // Calculate the total amount to be paid
+  const sumTotalAmount =
+    totalPrice +
+    (selectedShippingMethod?.amount || 0) +
+    (deliveryOptionsData?.data?.vat || 0);
+
+  // Get the available delivery types (ABC_TERMINAL, STORE_PICKUP, HOME_DELIVERY)
+  const deliveryTypes = deliveryOptionsData?.data?.options
+    ? Object.keys(deliveryOptionsData.data.options)
+    : [];
+
+  // Get the options for the selected delivery type
+  const currentDeliveryOptions = selectedDeliveryType
+    ? deliveryOptionsData?.data?.options[selectedDeliveryType]
+    : [];
 
   const webOrderSaleMutation = useMutation({
     mutationFn: (data: any) => webOrderSaleFn(data),
@@ -138,78 +175,220 @@ const ShippingAndCheckout = ({
   });
 
   return (
-    <Stack
-      mt={{ base: "-20px", md: "40px" }}
-      mb={"40px"}
-      spaceY={0}
-      width={"full"}
-    >
-      {totalItems > 0 ? (
-        <Flex
-          width={"full"}
-          gap={{ base: 6, sm: 8, md: 6, lg: 10 }}
-          direction={{ base: "column", md: "column", lg: "row" }}
-          align={"flex-start"}
-        >
-          <Stack width={"full"} spaceY={4}>
-            {/* Billing details */}
+    <>
+      <Stack
+        mt={{ base: "20px", md: "40px" }}
+        mb={"40px"}
+        spaceY={0}
+        width={"full"}
+      >
+        {totalItems > 0 ? (
+          <Flex
+            width={"full"}
+            gap={{ base: 6, sm: 8, md: 6, lg: 10 }}
+            direction={{ base: "column", md: "column", lg: "row" }}
+            align={"flex-start"}
+          >
+            <Stack width={"full"} spaceY={4}>
+              {/* Billing details */}
 
-            {isAddressLoading ? (
-              <Skeleton height={"150px"} width={"full"} borderRadius={"3xl"} />
-            ) : defaultAddress ? (
-              <Stack
-                border={"1px solid #1E1E1E4D"}
-                borderRadius={"3xl"}
-                gap={6}
-                px={{ base: 3, sm: 5 }}
-                py={{ base: 4, sm: 8 }}
-              >
-                <HStack justify={"space-between"}>
+              {isAddressLoading ? (
+                <Skeleton
+                  height={"150px"}
+                  width={"full"}
+                  borderRadius={"3xl"}
+                />
+              ) : selectedAddress && !useNewAddress ? (
+                <Stack
+                  border={"1px solid #1E1E1E4D"}
+                  borderRadius={"3xl"}
+                  gap={6}
+                  px={{ base: 3, sm: 5 }}
+                  py={{ base: 4, sm: 8 }}
+                >
+                  <HStack justify={"space-between"}>
+                    <Text
+                      color={"#1E1E1E"}
+                      fontWeight={700}
+                      fontSize={{ base: "16px", sm: "20px" }}
+                    >
+                      {defaultAddress === selectedAddress
+                        ? "Default Address"
+                        : "Selected Address"}
+                    </Text>
+                    {addressesOptions!?.length > 1 && (
+                      <Button
+                        borderRadius={"3xl"}
+                        px={6}
+                        color={"#1E1E1E"}
+                        fontWeight={600}
+                        variant={"outline"}
+                        fontSize={{ base: "12px", sm: "16px" }}
+                        onClick={() => setChangeAddressOpen(true)}
+                      >
+                        Change
+                      </Button>
+                    )}
+                  </HStack>
+                  <Flex justify={"space-between"}>
+                    <Stack>
+                      <HStack gap={6}>
+                        <Text
+                          fontWeight={500}
+                          color={"#1E1E1E"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          {`${selectedAddress?.customer?.firstName ?? ""} ${
+                            selectedAddress?.customer?.lastName ?? ""
+                          }`}
+                        </Text>
+                        <Text
+                          fontWeight={400}
+                          color={"#575757"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          {`${selectedAddress?.customer?.phoneNumber ?? ""}`}
+                        </Text>
+                      </HStack>
+
+                      <Text
+                        maxWidth={"313px"}
+                        fontWeight={400}
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        {`${selectedAddress?.address ?? ""}, ${
+                          selectedAddress?.city ?? ""
+                        }, ${selectedAddress?.state ?? ""}, ${
+                          selectedAddress?.country ?? ""
+                        }, ${selectedAddress?.postalCode ?? ""}`}
+                      </Text>
+                    </Stack>
+                  </Flex>
+                  {addressesData?.data?.data?.length! > 0 && (
+                    <Checkbox.Root
+                      checked={useNewAddress}
+                      onCheckedChange={(e) => {
+                        setNewAddress(!!e.checked);
+                        setShippingMethod(undefined);
+                        setSelectedDeliveryType(null);
+                      }}
+                    >
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control
+                        borderColor={{
+                          base: "#5757574D",
+                          _checked: "transparent",
+                        }}
+                        _checked={{
+                          bg: "primary",
+                          borderColor: "primary",
+                          color: "white",
+                        }}
+                      >
+                        <MdCheck />
+                      </Checkbox.Control>
+                      <Checkbox.Label color={"#1e1e1e"}>
+                        New Address
+                      </Checkbox.Label>
+                    </Checkbox.Root>
+                  )}
+                </Stack>
+              ) : (
+                // Fallback address selection
+                <Stack
+                  border={"1px solid #1E1E1E4D"}
+                  borderRadius={"3xl"}
+                  gap={6}
+                  px={{ base: 3, sm: 5 }}
+                  py={{ base: 4, sm: 8 }}
+                >
                   <Text
                     color={"#1E1E1E"}
                     fontWeight={700}
                     fontSize={{ base: "16px", sm: "20px" }}
                   >
-                    Default Address
+                    Address
                   </Text>
-                </HStack>
-                <Flex justify={"space-between"}>
-                  <Stack>
-                    <HStack gap={6}>
-                      <Text
-                        fontWeight={500}
-                        color={"#1E1E1E"}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        {`${defaultAddress?.customer?.firstName ?? ""} ${
-                          defaultAddress?.customer?.lastName ?? ""
-                        }`}
-                      </Text>
-                      <Text
-                        fontWeight={400}
-                        color={"#575757"}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        {`${defaultAddress?.customer?.phoneNumber ?? ""}`}
-                      </Text>
-                    </HStack>
+                  <Flex gap={6}>
+                    <CustomSelect
+                      options={[
+                        { value: "Nigeria", label: "Nigeria" },
+                        { value: "Ghana", label: "Ghana" },
+                        { value: "southAfrica", label: "South Africa" },
+                      ]}
+                      label="Country"
+                      placeholder="Select country"
+                      searchPlaceholder="Search country..."
+                    />
+                    <CustomSelect
+                      options={[
+                        { value: "lagos", label: "Lagos" },
+                        { value: "enugu", label: "Enugu" },
+                        { value: "benin", label: "Benin" },
+                      ]}
+                      label="State"
+                      placeholder="Select state"
+                      searchPlaceholder="Search state..."
+                      value={state as string}
+                      onChange={(value) => setState(value)}
+                    />
+                  </Flex>
 
-                    <Text
-                      maxWidth={"313px"}
-                      fontWeight={400}
-                      color={"#575757"}
-                      fontSize={{ base: "14px", sm: "16px" }}
+                  <Flex gap={6}>
+                    <CustomInput
+                      label="Town / City"
+                      inputProps={{
+                        placeholder: "Enter town or city",
+                      }}
+                    />
+                    <CustomInput
+                      // required
+                      label="ZIP Code"
+                      inputProps={{
+                        placeholder: "Enter ZIP code",
+                      }}
+                    />
+                  </Flex>
+                  <CustomTextArea
+                    label="Street Address"
+                    textAreaProps={{
+                      placeholder: "Enter detailed address",
+                      height: "100px",
+                    }}
+                  />
+
+                  {addressesData?.data?.data?.length! > 0 && (
+                    <Checkbox.Root
+                      checked={!useNewAddress}
+                      onCheckedChange={(e) => {
+                        setNewAddress(!e.checked);
+                        setState(defaultAddress?.state as string);
+                      }}
                     >
-                      {`${defaultAddress?.address ?? ""}, ${
-                        defaultAddress?.city ?? ""
-                      }, ${defaultAddress?.state ?? ""}, ${
-                        defaultAddress?.country ?? ""
-                      }, ${defaultAddress?.postalCode ?? ""}`}
-                    </Text>
-                  </Stack>
-                </Flex>
-              </Stack>
-            ) : (
+                      <Checkbox.HiddenInput />
+                      <Checkbox.Control
+                        borderColor={{
+                          base: "#5757574D",
+                          _checked: "transparent",
+                        }}
+                        _checked={{
+                          bg: "primary",
+                          borderColor: "primary",
+                          color: "white",
+                        }}
+                      >
+                        <MdCheck />
+                      </Checkbox.Control>
+                      <Checkbox.Label color={"#1e1e1e"}>
+                        Use existing address
+                      </Checkbox.Label>
+                    </Checkbox.Root>
+                  )}
+                </Stack>
+              )}
+
+              {/* Shipping method */}
               <Stack
                 border={"1px solid #1E1E1E4D"}
                 borderRadius={"3xl"}
@@ -221,387 +400,437 @@ const ShippingAndCheckout = ({
                   fontWeight={700}
                   fontSize={{ base: "18px", sm: "20px" }}
                 >
-                  Billing details
+                  Shipping method
                 </Text>
 
+                {/* Delivery Type Selector */}
                 <CustomSelect
-                  required
-                  options={[
-                    { value: "lagos", label: "Lagos" },
-                    { value: "accra", label: "Accra" },
-                    { value: "benin", label: "Benin" },
-                  ]}
-                  label="State"
-                  placeholder="Select state"
-                  searchPlaceholder="Search state..."
-                  value={state}
-                  onChange={(value) => setState(value)}
+                  label="Delivery Type"
+                  placeholder="Select delivery type"
+                  options={deliveryTypes?.map((type) => ({
+                    value: type,
+                    label: type.split("_").join(" "), // Convert ABC_TERMINAL to "ABC TERMINAL"
+                  }))}
+                  value={selectedDeliveryType as DeliveryType}
+                  onChange={(value) => {
+                    setSelectedDeliveryType(value as DeliveryType);
+                    setShippingMethod(undefined); // Reset selected shipping method when type changes
+                  }}
+                  hideSearch
                 />
-              </Stack>
-            )}
 
-            {/* Shipping method */}
-            <Stack
-              border={"1px solid #1E1E1E4D"}
-              borderRadius={"3xl"}
-              gap={6}
-              p={5}
-            >
-              <Text
-                color={"#1E1E1E"}
-                fontWeight={700}
-                fontSize={{ base: "18px", sm: "20px" }}
-              >
-                Shipping method
-              </Text>
+                {/* Delivery Options Radio Group */}
+                {selectedDeliveryType && (
+                  <RadioGroup.Root
+                    value={selectedShippingMethod?.id}
+                    onValueChange={(selectedValue) => {
+                      const method = currentDeliveryOptions?.find(
+                        (m: any) => m.id == selectedValue.value
+                      );
 
-              <RadioGroup.Root
-                value={selectedShippingMethod?.id}
-                onValueChange={(selectedValue) => {
-                  const method = deliveryOptionsData?.data?.find(
-                    (m) => m.id === selectedValue.value
-                  );
-                  setShippingMethod(method);
-                }}
-                colorPalette={"green"}
-              >
-                <Stack separator={<Separator />} spaceY={4} width={"full"}>
-                  {deliveryOptionsLoading
-                    ? Array.from(Array(3)).map((_, i) => (
-                        <HStack key={i} align={"flex-start"} gap="5">
-                          <Skeleton
-                            height={5}
-                            width={5}
-                            borderRadius={"full"}
-                          />
-                          <Stack flex="1" gap={4}>
-                            <Skeleton height="4" width="40%" />
-                            <Skeleton height="4" />
-                          </Stack>
-                        </HStack>
-                      ))
-                    : deliveryOptionsData?.data?.map((item) => (
-                        <RadioGroup.Item
-                          key={item?.id}
-                          value={item.id}
-                          width={"full"}
-                          alignItems={"flex-start"}
-                          gap={4}
-                        >
-                          <RadioGroup.ItemHiddenInput />
-                          <RadioGroup.ItemIndicator
-                            borderColor={{
-                              base: "#5757574D",
-                              _checked: "transparent",
-                            }}
-                            _checked={{
-                              bg: "primary",
-                              borderColor: "primary",
-                              color: "white",
-                            }}
-                          />
-                          <RadioGroup.ItemText width={"full"}>
-                            <Stack width={"full"} spaceY={4}>
-                              <Stack gap="0" justify={"space-between"}>
-                                <Text
-                                  color={"#575757"}
-                                  fontWeight={600}
-                                  fontSize={{ base: "14px", sm: "16px" }}
-                                >
-                                  {item?.type?.split("_").join(" ")}
-                                </Text>
-                                <Text
-                                  color={"#575757"}
-                                  fontWeight={400}
-                                  fontSize={{ base: "10px", sm: "12px" }}
-                                >
-                                  {item?.name}
-                                </Text>
+                      setShippingMethod(method);
+                    }}
+                    colorPalette={"green"}
+                  >
+                    <Stack separator={<Separator />} spaceY={4} width={"full"}>
+                      {deliveryOptionsLoading
+                        ? Array.from(Array(3)).map((_, i) => (
+                            <HStack key={i} align={"flex-start"} gap="5">
+                              <Skeleton
+                                height={5}
+                                width={5}
+                                borderRadius={"full"}
+                              />
+                              <Stack flex="1" gap={4}>
+                                <Skeleton height="4" width="40%" />
+                                <Skeleton height="4" />
                               </Stack>
-                              <HStack gap="6" justify={"space-between"}>
-                                <Text
-                                  color={"#575757"}
-                                  fontWeight={400}
-                                  fontSize={{ base: "14px", sm: "16px" }}
-                                  maxWidth={"560px"}
-                                >
-                                  {item?.address}
-                                </Text>
-                                <Text
-                                  color={"#575757"}
-                                  fontWeight={600}
-                                  fontSize={{ base: "14px", sm: "16px" }}
-                                >
-                                  ₦{item?.amount?.toLocaleString() || 0}
-                                </Text>
-                              </HStack>
-                            </Stack>
-                          </RadioGroup.ItemText>
-                        </RadioGroup.Item>
-                      ))}
-                </Stack>
-              </RadioGroup.Root>
-            </Stack>
-
-            {/* Payment method */}
-            <Stack
-              border={"1px solid #1E1E1E4D"}
-              borderRadius={"3xl"}
-              gap={6}
-              p={5}
-            >
-              <Text
-                color={"#1E1E1E"}
-                fontWeight={700}
-                fontSize={{ base: "18px", sm: "20px" }}
-              >
-                Payment method
-              </Text>
-
-              <RadioGroup.Root
-                value={selectedPaymentMethod}
-                onValueChange={(e) => setPaymentMethod(e.value)}
-                colorPalette={"green"}
-              >
-                <Stack separator={<Separator />} spaceY={4} width={"full"}>
-                  {paymentMethod.map((item) => (
-                    <RadioGroup.Item
-                      key={item.value}
-                      value={item.value}
-                      width={"full"}
-                      alignItems={"flex-start"}
-                      gap={4}
-                    >
-                      <RadioGroup.ItemHiddenInput />
-                      <RadioGroup.ItemIndicator
-                        borderColor={{
-                          base: "#5757574D",
-                          _checked: "transparent",
-                        }}
-                        _checked={{
-                          bg: "primary",
-                          borderColor: "primary",
-                          color: "white",
-                        }}
-                      />
-                      <RadioGroup.ItemText width={"full"}>
-                        <Stack width={"full"} spaceY={4}>
-                          <Text
-                            color={"#575757"}
-                            fontWeight={600}
-                            fontSize={{ base: "14px", sm: "16px" }}
-                          >
-                            {item.label}
-                          </Text>
-
-                          {item.type === "card" ? (
-                            <HStack gap={8}>
-                              <Image
-                                src="/master.svg"
-                                width={"89px"}
-                                height={"16px"}
-                              />
-                              <Image
-                                src="/visa.svg"
-                                width={"47px"}
-                                height={"16px"}
-                              />
-                              <Image
-                                src="/verve.svg"
-                                width={"46px"}
-                                height={"16px"}
-                              />
                             </HStack>
-                          ) : (
+                          ))
+                        : currentDeliveryOptions?.map((item: any) => (
+                            <RadioGroup.Item
+                              key={item?.id}
+                              value={item.id}
+                              width={"full"}
+                              alignItems={"flex-start"}
+                              gap={4}
+                            >
+                              <RadioGroup.ItemHiddenInput />
+                              <RadioGroup.ItemIndicator
+                                borderColor={{
+                                  base: "#5757574D",
+                                  _checked: "transparent",
+                                }}
+                                _checked={{
+                                  bg: "primary",
+                                  borderColor: "primary",
+                                  color: "white",
+                                }}
+                              />
+                              <RadioGroup.ItemText width={"full"}>
+                                <Stack width={"full"} spaceY={4}>
+                                  <Stack gap="0" justify={"space-between"}>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={600}
+                                      fontSize={{ base: "14px", sm: "16px" }}
+                                    >
+                                      {item?.name ||
+                                        item?.type?.split("_").join(" ")}
+                                    </Text>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={400}
+                                      fontSize={{ base: "10px", sm: "12px" }}
+                                    >
+                                      {item?.address}
+                                    </Text>
+                                  </Stack>
+                                  <HStack gap="6" justify={"space-between"}>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={400}
+                                      fontSize={{ base: "14px", sm: "16px" }}
+                                      maxWidth={"560px"}
+                                    >
+                                      {item?.city}, {item?.state},{" "}
+                                      {item?.country}
+                                    </Text>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={600}
+                                      fontSize={{ base: "14px", sm: "16px" }}
+                                    >
+                                      ₦{item?.amount?.toLocaleString() || 0}
+                                    </Text>
+                                  </HStack>
+                                </Stack>
+                              </RadioGroup.ItemText>
+                            </RadioGroup.Item>
+                          ))}
+                    </Stack>
+                  </RadioGroup.Root>
+                )}
+              </Stack>
+
+              {/* Payment method */}
+              <Stack
+                border={"1px solid #1E1E1E4D"}
+                borderRadius={"3xl"}
+                gap={6}
+                p={5}
+              >
+                <Text
+                  color={"#1E1E1E"}
+                  fontWeight={700}
+                  fontSize={{ base: "18px", sm: "20px" }}
+                >
+                  Payment method
+                </Text>
+
+                <RadioGroup.Root
+                  value={selectedPaymentMethod}
+                  onValueChange={(e) => setPaymentMethod(e.value)}
+                  colorPalette={"green"}
+                >
+                  <Stack separator={<Separator />} spaceY={4} width={"full"}>
+                    {paymentMethod.map((item) => (
+                      <RadioGroup.Item
+                        key={item.value}
+                        value={item.value}
+                        width={"full"}
+                        alignItems={"flex-start"}
+                        gap={4}
+                      >
+                        <RadioGroup.ItemHiddenInput />
+                        <RadioGroup.ItemIndicator
+                          borderColor={{
+                            base: "#5757574D",
+                            _checked: "transparent",
+                          }}
+                          _checked={{
+                            bg: "primary",
+                            borderColor: "primary",
+                            color: "white",
+                          }}
+                        />
+                        <RadioGroup.ItemText width={"full"}>
+                          <Stack width={"full"} spaceY={4}>
                             <Text
                               color={"#575757"}
-                              fontWeight={400}
+                              fontWeight={600}
                               fontSize={{ base: "14px", sm: "16px" }}
                             >
-                              {item.description}
+                              {item.label}
                             </Text>
-                          )}
-                        </Stack>
-                      </RadioGroup.ItemText>
-                    </RadioGroup.Item>
-                  ))}
-                </Stack>
-              </RadioGroup.Root>
+
+                            {item.type === "card" ? (
+                              <HStack gap={8}>
+                                <Image
+                                  src="/master.svg"
+                                  width={"89px"}
+                                  height={"16px"}
+                                />
+                                <Image
+                                  src="/visa.svg"
+                                  width={"47px"}
+                                  height={"16px"}
+                                />
+                                <Image
+                                  src="/verve.svg"
+                                  width={"46px"}
+                                  height={"16px"}
+                                />
+                              </HStack>
+                            ) : (
+                              <Text
+                                color={"#575757"}
+                                fontWeight={400}
+                                fontSize={{ base: "14px", sm: "16px" }}
+                              >
+                                {item.description}
+                              </Text>
+                            )}
+                          </Stack>
+                        </RadioGroup.ItemText>
+                      </RadioGroup.Item>
+                    ))}
+                  </Stack>
+                </RadioGroup.Root>
+              </Stack>
+
+              {/* Place order */}
+              <Button
+                borderRadius={"20px"}
+                color={"white"}
+                bg={"primary"}
+                fontSize={{ base: "14px", sm: "16px" }}
+                fontWeight={600}
+                disabled={!(selectedShippingMethod && state)}
+                loadingText={"Processing order..."}
+                loading={webOrderSaleMutation.isPending}
+                onClick={() =>
+                  webOrderSaleMutation.mutate({
+                    shippingAddressId: selectedShippingMethod?.id,
+                    deliveryType: selectedShippingMethod?.type,
+                  })
+                }
+              >
+                Place order
+              </Button>
             </Stack>
 
-            {/* Place order */}
-            <Button
-              borderRadius={"20px"}
-              color={"white"}
-              bg={"primary"}
-              fontSize={{ base: "14px", sm: "16px" }}
-              fontWeight={600}
-              disabled={!(selectedShippingMethod && state)}
-              loadingText={"Processing order..."}
-              loading={webOrderSaleMutation.isPending}
-              onClick={() =>
-                webOrderSaleMutation.mutate({
-                  shippingAddressId: selectedShippingMethod?.id,
-                  deliveryType: selectedShippingMethod?.type,
-                })
-              }
+            {/* Summary */}
+            <Stack
+              border={"1px solid #1E1E1E4D"}
+              borderRadius={"3xl"}
+              gap={4}
+              p={5}
+              minWidth={{ base: "full", lg: "444px" }}
             >
-              Place order
-            </Button>
-          </Stack>
-
-          {/* Summary */}
-          <Stack
-            border={"1px solid #1E1E1E4D"}
-            borderRadius={"3xl"}
-            gap={4}
-            p={5}
-            minWidth={{ base: "full", lg: "444px" }}
-          >
-            <Stack separator={<Separator />} spaceY={3}>
-              {cart?.map((cart: any) => (
-                <Flex gap={4} key={cart?.id}>
-                  <Image
-                    src={cart?.stock?.images[0]}
-                    alt={cart?.stockName}
-                    width={"62px"}
-                    height={"60px"}
-                    borderRadius={"10px"}
-                  />
-                  <Stack width={"full"} spaceY={0}>
-                    <Text
-                      color={"#575757"}
-                      fontWeight={400}
-                      fontSize={{ base: "14px", sm: "16px" }}
-                    >
-                      {cart?.stockName}
-                    </Text>
-
-                    <HStack gap={6}>
-                      <Text
-                        color={"#1E1E1E"}
-                        fontWeight={600}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        {" "}
-                        ₦{cart?.stock?.price?.toLocaleString()}
-                      </Text>
+              <Stack separator={<Separator />} spaceY={3}>
+                {cart?.map((cart: any) => (
+                  <Flex gap={4} key={cart?.id}>
+                    <Image
+                      src={cart?.stock?.images[0]}
+                      alt={cart?.stockName}
+                      width={"62px"}
+                      height={"60px"}
+                      borderRadius={"10px"}
+                    />
+                    <Stack width={"full"} spaceY={0}>
                       <Text
                         color={"#575757"}
-                        fontWeight={500}
+                        fontWeight={400}
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
-                        x {cart?.quantity}
+                        {cart?.stockName}
+                      </Text>
+
+                      <HStack gap={6}>
+                        <Text
+                          color={"#1E1E1E"}
+                          fontWeight={600}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          {" "}
+                          ₦{cart?.stock?.price?.toLocaleString()}
+                        </Text>
+                        <Text
+                          color={"#575757"}
+                          fontWeight={500}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          x {cart?.quantity}
+                        </Text>
+                      </HStack>
+                    </Stack>
+                  </Flex>
+                ))}
+              </Stack>
+
+              <Stack spaceY={2}>
+                <Box mt={2} width={"full"} height={"1px"} bg={"#1E1E1E4D"} />
+                <HStack justify={"space-between"}>
+                  <Input
+                    type="text"
+                    placeholder="Coupon code"
+                    width={"full"}
+                    height={{ base: "40px", sm: "40px", md: "44px" }}
+                    borderRadius={"20px"}
+                    focusRingColor={"primary"}
+                    borderColor={"#5757574D"}
+                    _placeholder={{
+                      color: "#9A9A9A",
+                      fontSize: "14px",
+                    }}
+                  />
+
+                  <Button
+                    border={"1px solid #3A6E3D4D"}
+                    color={"primary"}
+                    borderRadius={"20px"}
+                    bg={"secondary"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    fontWeight={600}
+                  >
+                    Apply
+                  </Button>
+                </HStack>
+              </Stack>
+
+              <Stack spaceY={1}>
+                <Text
+                  color={"#1E1E1E"}
+                  fontWeight={700}
+                  fontSize={{ base: "14px", sm: "18px" }}
+                >
+                  Summary
+                </Text>
+                <Stack
+                  gap={0.5}
+                  separator={<Box height={"1px"} bg={"gray.50"} />}
+                >
+                  <HStack justify={"space-between"}>
+                    <Text
+                      fontWeight={400}
+                      color={"#575757"}
+                      fontSize={{ base: "12px", sm: "14px" }}
+                    >
+                      Sub total
+                    </Text>
+                    <Text
+                      fontWeight={600}
+                      color={"#1E1E1E"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      ₦{totalPrice?.toLocaleString() || 0}
+                    </Text>
+                  </HStack>
+
+                  <HStack justify={"space-between"}>
+                    <Text
+                      fontWeight={400}
+                      color={"#575757"}
+                      fontSize={{ base: "12px", sm: "14px" }}
+                    >
+                      VAT
+                    </Text>
+
+                    <Text
+                      fontWeight={600}
+                      color={"#1E1E1E"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      ₦{deliveryOptionsData?.data?.vat?.toLocaleString()}
+                    </Text>
+                  </HStack>
+                  <HStack justify={"space-between"}>
+                    <Text
+                      fontWeight={400}
+                      color={"#575757"}
+                      fontSize={{ base: "12px", sm: "14px" }}
+                    >
+                      {selectedShippingMethod
+                        ? "Delivery fee"
+                        : "Delivery fees not added yet"}
+                    </Text>
+
+                    {selectedShippingMethod && (
+                      <Text
+                        fontWeight={600}
+                        color={"#1E1E1E"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        ₦{selectedShippingMethod?.amount?.toLocaleString()}
+                      </Text>
+                    )}
+                  </HStack>
+                  {selectedShippingMethod && (
+                    <HStack justify={"space-between"}>
+                      <Text
+                        fontWeight={600}
+                        color={"#575757"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Total
+                      </Text>
+                      <Text
+                        fontWeight={600}
+                        color={"#1E1E1E"}
+                        fontSize={{ base: "16px", sm: "18px" }}
+                      >
+                        ₦{sumTotalAmount?.toLocaleString() || 0}
                       </Text>
                     </HStack>
-                  </Stack>
-                </Flex>
-              ))}
+                  )}
+                </Stack>
+              </Stack>
             </Stack>
+          </Flex>
+        ) : (
+          <VStack>
+            <EmptyItem>Cart empty!</EmptyItem>
+          </VStack>
+        )}
+      </Stack>
 
-            <Stack spaceY={2}>
-              <Box mt={2} width={"full"} height={"1px"} bg={"#1E1E1E4D"} />
-              <HStack justify={"space-between"}>
-                <Input
-                  type="text"
-                  placeholder="Coupon code"
-                  width={"full"}
-                  height={{ base: "40px", sm: "40px", md: "44px" }}
-                  borderRadius={"20px"}
-                  focusRingColor={"primary"}
-                  borderColor={"#5757574D"}
-                  _placeholder={{
-                    color: "#9A9A9A",
-                    fontSize: "14px",
-                  }}
-                />
+      <CustomDialog
+        isOpen={isChangeAddressOpen}
+        onOpenChange={setChangeAddressOpen}
+        title="Change Address"
+        size="md"
+      >
+        <Stack spaceY={4}>
+          <CustomSelect
+            hideSearch
+            options={addressesOptions!}
+            label="Address"
+            placeholder="Select address"
+            searchPlaceholder="Search country..."
+            value={selectedAddress?.state || ""}
+            onChange={(val) => {
+              handleAddressChange(val);
+              setChangeAddressOpen(false);
+            }}
+          />
 
-                <Button
-                  border={"1px solid #3A6E3D4D"}
-                  color={"primary"}
-                  borderRadius={"20px"}
-                  bg={"secondary"}
-                  fontSize={{ base: "14px", sm: "16px" }}
-                  fontWeight={600}
-                >
-                  Apply
-                </Button>
-              </HStack>
-            </Stack>
-
-            <Stack spaceY={1}>
-              <Text
-                color={"#1E1E1E"}
-                fontWeight={700}
-                fontSize={{ base: "14px", sm: "18px" }}
-              >
-                Summary
-              </Text>
-              <HStack justify={"space-between"}>
-                <Text
-                  fontWeight={400}
-                  color={"#575757"}
-                  fontSize={{ base: "14px", sm: "16px" }}
-                >
-                  Sub total
-                </Text>
-                <Text
-                  fontWeight={600}
-                  color={"#1E1E1E"}
-                  fontSize={{ base: "16px", sm: "18px" }}
-                >
-                  ₦{subtotal?.toLocaleString() || totalPrice}
-                </Text>
-              </HStack>
-              <HStack justify={"space-between"}>
-                <Text
-                  fontWeight={400}
-                  color={"#575757"}
-                  fontSize={{ base: "14px", sm: "16px" }}
-                >
-                  {selectedShippingMethod
-                    ? "Delivery fee"
-                    : "Delivery fees not added yet"}
-                </Text>
-
-                {selectedShippingMethod && (
-                  <Text
-                    fontWeight={600}
-                    color={"#1E1E1E"}
-                    fontSize={{ base: "16px", sm: "18px" }}
-                  >
-                    ₦{selectedShippingMethod?.amount?.toLocaleString()}
-                  </Text>
-                )}
-              </HStack>
-              {selectedShippingMethod && (
-                <HStack justify={"space-between"}>
-                  <Text
-                    fontWeight={400}
-                    color={"#575757"}
-                    fontSize={{ base: "14px", sm: "16px" }}
-                  >
-                    VAT
-                  </Text>
-
-                  <Text
-                    fontWeight={600}
-                    color={"#1E1E1E"}
-                    fontSize={{ base: "16px", sm: "18px" }}
-                  >
-                    ₦{selectedShippingMethod?.vat?.toLocaleString()}
-                  </Text>
-                </HStack>
-              )}
-            </Stack>
-          </Stack>
-        </Flex>
-      ) : (
-        <VStack>
-          <Text>Cart empty!</Text>
-        </VStack>
-      )}
-    </Stack>
+          <HStack gap={4} width="full">
+            <Button
+              flex={1}
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+              border={"1px solid #1E1E1E4D"}
+              onClick={() => setChangeAddressOpen(false)}
+            >
+              Cancel
+            </Button>
+          </HStack>
+        </Stack>
+      </CustomDialog>
+    </>
   );
 };
 

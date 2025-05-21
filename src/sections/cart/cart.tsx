@@ -4,10 +4,7 @@ import OrderConfirmation from "@/components/cart/orderConfirmation";
 import ShippingAndCheckout from "@/components/cart/shippingAndCheckout";
 import ShoppingCart from "@/components/cart/shoppingCart";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { getAddressesFn } from "@/features/addresses/addressesApi";
-import { ICustomerAddress } from "@/utils/types";
-import { Tabs } from "@chakra-ui/react";
-import { useQuery } from "@tanstack/react-query";
+import { Tabs, useBreakpointValue } from "@chakra-ui/react";
 import React, { useState } from "react";
 
 const CartSection = () => {
@@ -15,13 +12,7 @@ const CartSection = () => {
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
   };
-
-  const { data: addressesData, isLoading } = useQuery({
-    queryKey: ["addresses"],
-    queryFn: getAddressesFn,
-  });
-
-  const defaultAddress = addressesData?.data?.data?.[0];
+  const isMobile = useBreakpointValue({ base: true, md: false });
 
   return (
     <SectionWrapper bg="white">
@@ -33,7 +24,7 @@ const CartSection = () => {
         activationMode="manual"
       >
         <Tabs.List
-          display={{ base: "none", md: "flex" }}
+          display={{ base: "flex", md: "flex" }}
           justifyContent={"space-between"}
         >
           <Tabs.Trigger
@@ -43,7 +34,7 @@ const CartSection = () => {
             onClick={() => handleTabChange("Shopping")}
             cursor="auto"
           >
-            Shopping Cart
+            {isMobile ? "Cart" : "Shopping Cart"}
           </Tabs.Trigger>
           <Tabs.Trigger
             width={"full"}
@@ -56,20 +47,8 @@ const CartSection = () => {
             }}
             cursor="auto"
           >
-            Shipping & Checkout
+            {isMobile ? "Checkout" : "Shipping & Checkout"}
           </Tabs.Trigger>
-          {/* <Tabs.Trigger
-            width={"full"}
-            fontSize={"18px"}
-            value="Order"
-            disabled={activeTab !== "Order"}
-            _disabled={{
-              cursor: "default",
-            }}
-            cursor="default"
-          >
-            Order Confirmation
-          </Tabs.Trigger> */}
         </Tabs.List>
         <Tabs.Content value="Shopping" m={0}>
           {/* Shopping cart */}
@@ -77,16 +56,8 @@ const CartSection = () => {
         </Tabs.Content>
         <Tabs.Content value="Shipping">
           {/* Shipping And Checkout */}
-          <ShippingAndCheckout
-            handleTabChange={handleTabChange}
-            defaultAddress={defaultAddress as ICustomerAddress}
-            isAddressLoading={isLoading}
-          />
+          <ShippingAndCheckout />
         </Tabs.Content>
-        {/* <Tabs.Content value="Order"> */}
-        {/* Order Confirmation */}
-        {/* <OrderConfirmation />
-        </Tabs.Content> */}
       </Tabs.Root>
     </SectionWrapper>
   );

@@ -19,6 +19,7 @@ interface CustomSelectProps {
   fieldRootProps?: FieldRootProps;
   value?: string;
   onChange?: (value: string) => void;
+  hideSearch?: boolean;
   searchPlaceholder?: string;
 }
 
@@ -30,6 +31,7 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
       placeholder = "Select an option",
       required,
       isLoading,
+      hideSearch = false,
       formErrorMessage,
       fieldRootProps,
       value,
@@ -125,22 +127,23 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
               }}
             >
               {/* Search Input */}
-              <div style={{ padding: "8px" }}>
-                <Input
-                  placeholder={searchPlaceholder}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  borderRadius={"20px"}
-                  height={"30px"}
-                  focusRingColor={"primary"}
-                  borderColor={"#5757574D"}
-                  _placeholder={{
-                    fontWeight: 400,
-                    color: "#8A8888",
-                  }}
-                />
-              </div>
-
+              {!hideSearch && (
+                <div style={{ padding: "8px" }}>
+                  <Input
+                    placeholder={searchPlaceholder}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    borderRadius={"20px"}
+                    height={"30px"}
+                    focusRingColor={"primary"}
+                    borderColor={"#5757574D"}
+                    _placeholder={{
+                      fontWeight: 400,
+                      color: "#8A8888",
+                    }}
+                  />
+                </div>
+              )}
               {filteredOptions.length > 0 ? (
                 filteredOptions.map((option) => (
                   <Select.Item

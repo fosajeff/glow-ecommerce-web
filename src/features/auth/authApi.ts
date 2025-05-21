@@ -7,6 +7,8 @@ import {
   IResetPassword,
   IVerifyAccount,
   IResendVerificationLink,
+  Customer,
+  IChangePassword,
 } from "@/utils/types";
 
 export const signupFn = async (payload: ISignup) => {
@@ -41,6 +43,14 @@ export const resetPasswordFn = async (payload: IResetPassword) => {
   return response.data;
 };
 
+export const changePasswordFn = async (payload: IChangePassword) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/change-password`,
+    payload
+  );
+  return response.data;
+};
+
 export const verifyAccountFn = async (payload: IVerifyAccount) => {
   const response = await API.post<GenericResponse<any>>(
     `/auth/customers/verify-email`,
@@ -55,6 +65,13 @@ export const resendVerificationLinkFn = async (
   const response = await API.post<GenericResponse<any>>(
     `/auth/customers/resend-verification-email`,
     payload
+  );
+  return response.data;
+};
+
+export const getProfileFn = async () => {
+  const response = await API.get<GenericResponse<Customer>>(
+    `/customers/profile`
   );
   return response.data;
 };
