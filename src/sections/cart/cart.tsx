@@ -1,10 +1,12 @@
 "use client";
 
-import OrderConfirmation from "@/components/cart/orderConfirmation";
 import ShippingAndCheckout from "@/components/cart/shippingAndCheckout";
 import ShoppingCart from "@/components/cart/shoppingCart";
+import EmptyItem from "@/components/shared/emptyItem";
+import LoadingItem from "@/components/shared/loadingItem";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { Tabs, useBreakpointValue } from "@chakra-ui/react";
+import { useCart } from "@/features/cart/useCart";
+import { Flex, Tabs, useBreakpointValue, VStack } from "@chakra-ui/react";
 import React, { useState } from "react";
 
 const CartSection = () => {
@@ -13,6 +15,29 @@ const CartSection = () => {
     setActiveTab(tab);
   };
   const isMobile = useBreakpointValue({ base: true, md: false });
+  const { totalItems, isLoading } = useCart();
+
+  if (!isLoading && totalItems < 1)
+    return (
+      <Flex
+        mt={{ base: "20px", md: "40px" }}
+        mb={"40px"}
+        spaceY={0}
+        width={"full"}
+      >
+        <VStack width={"full"}>
+          <EmptyItem>Your cart is empty</EmptyItem>
+        </VStack>
+      </Flex>
+    );
+
+  if (isLoading) {
+    return (
+      <VStack height={"50vh"} justify={"center"}>
+        <LoadingItem>Loading cart...</LoadingItem>;
+      </VStack>
+    );
+  }
 
   return (
     <SectionWrapper bg="white">

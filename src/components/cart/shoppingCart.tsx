@@ -21,34 +21,22 @@ import { useAuth } from "@/features/auth/useAuth";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
 import EmptyItem from "../shared/emptyItem";
+import LoadingItem from "../shared/loadingItem";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
-  const { clearCart, isClearing, cart, totalItems, isLoading } = useCart();
+  const { clearCart, isClearing, cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
 
   // Calculate total price
   const totalPrice = cart?.reduce((sum: any, item: any) => {
-    return sum + item?.stock?.totalPrice * item?.quantity;
+    return sum + item?.stock?.price * item?.quantity;
   }, 0);
 
-  if (!isLoading && totalItems < 1)
-    return (
-      <Flex
-        mt={{ base: "-20px", md: "40px" }}
-        mb={"40px"}
-        spaceY={0}
-        width={"full"}
-      >
-        <VStack width={"full"}>
-          <EmptyItem>Your cart is empty</EmptyItem>
-        </VStack>
-      </Flex>
-    );
   return (
     <Stack
       mt={{ base: "15px", md: "40px" }}
@@ -63,35 +51,35 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
         align={"flex-start"}
       >
         {/* Cart items */}
-        {isLoading ? (
+        {/* {isLoading ? (
           <Stack gap={4} width={"full"}>
             {Array.from(Array(2)).map((_, i) => (
               <CartItemSkeleton key={i} />
             ))}
           </Stack>
-        ) : (
-          <Stack width={"full"} gap={5}>
-            <HStack justify={"start"} gap={0} spaceX={0} color={"primary"}>
-              <Button
-                fontSize={"16px"}
-                color={"primary"}
-                px={0}
-                py={0}
-                height={"fit-content"}
-                variant={"ghost"}
-                onClick={() => clearCart()}
-                _hover={{}}
-              >
-                Clear cart
-              </Button>
+        ) : ( */}
+        <Stack width={"full"} gap={5}>
+          <HStack justify={"start"} gap={0} spaceX={0} color={"primary"}>
+            <Button
+              fontSize={"16px"}
+              color={"primary"}
+              px={0}
+              py={0}
+              height={"fit-content"}
+              variant={"ghost"}
+              onClick={() => clearCart()}
+              _hover={{}}
+            >
+              Clear cart
+            </Button>
 
-              {isClearing ? <Spinner color={"primary"} /> : <MdDelete />}
-            </HStack>
-            {cart?.map((product: IProduct) => (
-              <CartItem key={product.id} product={product} />
-            ))}
-          </Stack>
-        )}
+            {isClearing ? <Spinner color={"primary"} /> : <MdDelete />}
+          </HStack>
+          {cart?.map((product: IProduct) => (
+            <CartItem key={product.id} product={product} />
+          ))}
+        </Stack>
+        {/* )} */}
 
         {/* Summary */}
         <Stack
