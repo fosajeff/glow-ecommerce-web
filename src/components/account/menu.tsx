@@ -1,0 +1,97 @@
+import { useAuth } from "@/features/auth/useAuth";
+import {
+  Stack,
+  Link,
+  Box,
+  Collapsible,
+  Button,
+  Heading,
+  Text,
+} from "@chakra-ui/react";
+import { usePathname } from "next/navigation";
+import React from "react";
+
+type Props = {};
+
+const AccountMenu = (props: Props) => {
+  const pathname = usePathname();
+  const { user, logout, isAuthenticated } = useAuth();
+
+  const mobileMenuLinks = [
+    { value: "/account", title: "My Account" },
+    { value: "/addresses", title: "Addresses" },
+    { value: "/wishlist", title: "Wishlist" },
+    {
+      title: "My Orders",
+      value: "/orders",
+      //   submenuItems: [
+      //     { value: "/track-order", title: "Track Order" },
+      //     { value: "/how-to-order", title: "How to Order" },
+      //   ],
+    },
+  ];
+  return (
+    <Stack
+      borderRadius={"3xl"}
+      border={"0.5px solid #1E1E1E4D"}
+      px={4}
+      py={{ base: 4, sm: 12 }}
+      minWidth={{ base: "full", sm: "full", md: "300px" }}
+      spaceY={0}
+      gap={0}
+    >
+      {isAuthenticated && (
+        <Text
+          fontSize={{ base: "20px", sm: "24px" }}
+          color={"#3E3E3E"}
+          fontFamily={"var(--font-dm-serif-display)"}
+          mb={5}
+        >
+          @{user?.firstName}
+        </Text>
+      )}
+      {mobileMenuLinks.map((mobileMenu, index) => {
+        const isActiveItem = mobileMenu.value === pathname;
+
+        return (
+          <Link
+            key={index}
+            href={mobileMenu.value}
+            style={{
+              textDecoration: "none",
+              // border: "none",
+            }}
+            focusRing={"none"}
+            variant="plain"
+            width="100%"
+            height={"30px"}
+            px={2}
+            justifyContent={"flex-start"}
+            fontSize={"14px"}
+            fontWeight={500}
+            borderRadius={"none"}
+            color={"#575757"}
+            borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
+            bg={isActiveItem ? "secondary" : "none"}
+            _hover={{ bgColor: "gray.100" }}
+          >
+            {mobileMenu.title}
+          </Link>
+        );
+      })}
+
+      <Button
+        width={"fit-content"}
+        p={2}
+        variant={"plain"}
+        fontSize={"14px"}
+        color={"#EE3B3B"}
+        onClick={logout}
+      >
+        Logout
+      </Button>
+    </Stack>
+  );
+};
+
+export default AccountMenu;

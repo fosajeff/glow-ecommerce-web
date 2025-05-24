@@ -16,6 +16,11 @@ import {
   Portal,
   CloseButton,
   Collapsible,
+  Badge,
+  HoverCard,
+  Center,
+  Spinner,
+  Separator,
 } from "@chakra-ui/react";
 import React, { ReactNode, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
@@ -24,19 +29,84 @@ import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
 import { usePathname, useRouter } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
-import Container from "../home/headerWrapper";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
 
+import { useCart } from "@/features/cart/useCart";
+import { useAuth } from "@/features/auth/useAuth";
+import HeaderHoverCard from "./headerHoverCard";
+import { IProduct, IProductCategory } from "@/utils/types";
+import { useDebounce } from "use-debounce";
+import { useQuery } from "@tanstack/react-query";
+import {
+  getOnlineStockFn,
+  getProductCategoriesFn,
+} from "@/features/product/productApi";
+
 const Header = () => {
-  const router = useRouter();
   const pathname = usePathname();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery] = useDebounce(searchQuery, 500);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
+
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
+  const { totalItems } = useCart();
+  const { isAuthenticated } = useAuth();
+
+  const { data: categoriesResponse } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getProductCategoriesFn,
+  });
+
+  const categories = categoriesResponse?.data?.data || [];
+
+  const skinCareOptions = categories
+    ?.filter((cat) => cat.type === "SKINCARE")
+    ?.map((cat) => {
+      return {
+        path: `product-categories/skin-care?category=${encodeURIComponent(
+          cat.name
+        )}`,
+        label: cat.name,
+      };
+    });
+  const bathAndBodyOptions = categories
+    ?.filter((cat) => cat.type === "BATH & BODY")
+    ?.map((cat) => {
+      return {
+        path: `product-categories/bath-and-body?category=${encodeURIComponent(
+          cat.name
+        )}`,
+        label: cat.name,
+      };
+    });
 
   const filteredCurrencyList = currencyList.filter((item) => item !== currency);
+
+  const {
+    data: searchResults,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["search", debouncedQuery],
+    queryFn: async () => {
+      return getOnlineStockFn({
+        page: 1,
+        limit: 5,
+        name: encodeURIComponent(debouncedQuery),
+      });
+    },
+    enabled: !!debouncedQuery.trim(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const clearSearch = () => {
+    setSearchQuery("");
+  };
 
   useEffect(() => {
     // Function to check screen width and close menu
@@ -57,14 +127,21 @@ const Header = () => {
     { value: "/", title: "Home" },
     { value: "/shop", title: "Shop" },
     {
-      title: "Orders",
+      title: "Skin care",
       submenu: true,
       submenuItems: [
         { value: "/track-order", title: "Track Order" },
         { value: "/how-to-order", title: "How to Order" },
       ],
     },
-    { value: "/contact-us", title: "Contact Us" },
+    {
+      title: "Bath & body",
+      submenu: true,
+      submenuItems: [
+        { value: "/track-order", title: "Track Order" },
+        { value: "/how-to-order", title: "How to Order" },
+      ],
+    },
     {
       title: "About Us",
       submenu: true,
@@ -73,7 +150,7 @@ const Header = () => {
         { value: "/ceo", title: "CEO" },
       ],
     },
-    { value: "/disclaimer", title: "Disclaimer" },
+    { value: "/contact-us", title: "Contact Us" },
   ];
 
   return (
@@ -131,27 +208,33 @@ const Header = () => {
               ></Box>
             </HStack>
           </motion.div>
-          <IconButton
+          {/* <IconButton
             onClick={() => setIsBannerOpen(false)}
             position={"absolute"}
             top={0}
             right={0}
             bg={"secondary"}
             color={"#1E1E1E4D"}
+            border="none"
+            focusRing={"none"}
           >
             <IoClose />
-          </IconButton>
+          </IconButton> */}
         </Flex>
       )}
       {/* MAIN HEADER */}
       <HeaderWrapper>
         <Stack
           pt={4}
-          pb={{ base: 3, sm: 3, md: 2 }}
+          pb={{ base: 2, sm: 3, md: 3.5 }}
           width={"full"}
           bg={"white"}
-          spaceY={{ base: 1, sm: 1, md: 4 }}
-          borderBottom={"1.5px solid #E8F2E5"}
+          spaceY={{ base: 1, sm: 1, md: 5 }}
+          borderBottom={{
+            base: "1.5px solid transparent",
+            sm: "1.5px solid transparent",
+            md: "1.5px solid #E8F2E5",
+          }}
         >
           <HStack gap={4} align={"center"} justify={"space-between"}>
             <HStack gap={2} align={"center"} justify={"space-between"}>
@@ -174,7 +257,7 @@ const Header = () => {
             </HStack>
 
             {/* ICONS */}
-            <HStack gap={{ base: 4, sm: 4, md: 4, lg: 8 }}>
+            <HStack align={"center"} gap={{ base: 4, sm: 4, md: 4, lg: 8 }}>
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
@@ -227,16 +310,39 @@ const Header = () => {
                 </MenuContent>
               </MenuRoot>
 
-              <CustomLink href="/cart">
+              <CustomLink
+                href="/cart"
+                customProp={{
+                  position: "relative",
+                }}
+              >
                 <Image
                   src="/cart.svg"
                   alt="cart"
                   width={"22px"}
                   height={"22px"}
                 />
+                {totalItems > 0 && (
+                  <Badge
+                    position={"absolute"}
+                    top={-3}
+                    right={-3}
+                    bg="primary"
+                    color={"white"}
+                    borderRadius="full"
+                    minW={5}
+                    h={5}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    fontSize="xs"
+                  >
+                    {totalItems}
+                  </Badge>
+                )}
               </CustomLink>
 
-              <CustomLink href="/wishlists">
+              <CustomLink href="/wishlist">
                 <Image
                   src="/heart.svg"
                   alt="heart"
@@ -244,12 +350,32 @@ const Header = () => {
                   height={"22px"}
                 />
               </CustomLink>
-              <Image
-                src="/user.svg"
-                alt="user"
-                width={"22px"}
-                height={"22px"}
-              />
+
+              {/* Hover card */}
+              <HoverCard.Root
+                size="sm"
+                open={isHoverCardOpen}
+                onOpenChange={(e) => setIsHoverCardOpen(e.open)}
+              >
+                <HoverCard.Trigger asChild>
+                  <Image
+                    src="/user.svg"
+                    alt="user"
+                    width={"22px"}
+                    height={"22px"}
+                    onClick={() => setIsHoverCardOpen(true)}
+                  />
+                </HoverCard.Trigger>
+                <Portal>
+                  <HoverCard.Positioner>
+                    <HoverCard.Content minWidth="300px" boxShadow={"lg"}>
+                      <HeaderHoverCard
+                        setIsHoverCardOpen={setIsHoverCardOpen}
+                      />
+                    </HoverCard.Content>
+                  </HoverCard.Positioner>
+                </Portal>
+              </HoverCard.Root>
             </HStack>
           </HStack>
           <Box
@@ -258,59 +384,171 @@ const Header = () => {
             bg={"#1E1E1E4D"}
             display={{ base: "flex", sm: "flex", md: "none" }}
           />
-          <Flex align={"flex-start"} justify={"space-between"}>
+          <Flex align={"flex-start"} justify={"space-between"} gap={4}>
             {/* NAV LISTS */}
             <HStack
               display={{ base: "none", sm: "none", md: "flex" }}
               align={"center"}
               gap={{ base: 4, sm: 4, md: 4, lg: 8 }}
+              flexShrink={0}
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-
-              <NavLinkMenu
-                title="Orders"
-                links={[
-                  { path: "#", label: "Track order" },
-                  { path: "#", label: "How to order" },
-                ]}
-              />
-              <NavLink title="Contact us" href="/contact-us" />
-
+              <NavLinkMenu title="Skin care" links={skinCareOptions} />{" "}
+              <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
               <NavLinkMenu
                 title="About us"
                 links={[
-                  { path: "#", label: "Company" },
-                  { path: "#", label: "CEO" },
+                  { path: "company", label: "Company" },
+                  { path: "ceo", label: "CEO" },
                 ]}
               />
-              <NavLink title="Blog" href="/blog" />
-              <NavLink title="Disclaimer" href="/disclaimer" />
+              <NavLink title="Contact us" href="/contact-us" />
+              {/* <NavLink title="Blog" href="/blog" />
+              <NavLink title="Disclaimer" href="/disclaimer" /> */}
             </HStack>
 
             {/* SEARCH */}
-            <InputGroup
-              endElement={<IoSearchOutline size={20} />}
-              zIndex={999}
+
+            <Box
+              position="relative"
               width={{ base: "full", sm: "full", md: "fit-content" }}
             >
-              <Input
-                type="search"
-                placeholder="Search products"
-                width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
-                height={{ base: "40px", sm: "40px", md: "35px" }}
-                borderRadius={"20px"}
-                focusRingColor={"primary"}
-                borderColor={"#5757574D"}
-                _placeholder={{
-                  color: "#9A9A9A",
-                  fontSize: "14px",
-                }}
-              />
-            </InputGroup>
+              <InputGroup
+                endElement={
+                  isLoading ? (
+                    <Center p={4}>
+                      <Spinner size="sm" color={"primary"} />
+                    </Center>
+                  ) : searchQuery ? (
+                    <IconButton
+                      aria-label="Clear search"
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearSearch}
+                    >
+                      <IoClose size={20} />
+                    </IconButton>
+                  ) : (
+                    <IoSearchOutline size={20} />
+                  )
+                }
+                zIndex={999}
+                width={{ base: "full", sm: "full", md: "fit-content" }}
+              >
+                <Input
+                  type="search"
+                  placeholder="Search products"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() =>
+                    setTimeout(() => setIsSearchFocused(false), 200)
+                  }
+                  width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
+                  height={{ base: "40px", sm: "40px", md: "35px" }}
+                  borderRadius={"20px"}
+                  focusRingColor={"primary"}
+                  _focus={{ fontSize: "16px" }}
+                  borderColor={"#5757574D"}
+                  _placeholder={{
+                    color: "#9A9A9A",
+                    fontSize: "14px",
+                  }}
+                />
+              </InputGroup>
+
+              {/* Search results dropdown */}
+              {searchResults?.data?.data && (
+                <Box
+                  position="absolute"
+                  top="100%"
+                  left={0}
+                  width="100%"
+                  maxWidth={{ md: "350px" }}
+                  mt={2}
+                  bg="white"
+                  borderRadius="md"
+                  boxShadow="lg"
+                  zIndex={1000}
+                  border="1px solid"
+                  borderColor="gray.200"
+                  py={2}
+                >
+                  {isError ? (
+                    <HStack justify={"center"}>
+                      <Text p={2} color="red.500" textAlign={"center"}>
+                        Failed to load results
+                      </Text>
+                    </HStack>
+                  ) : searchResults?.data?.data?.length ? (
+                    <>
+                      <Stack spaceY={1} separator={<Separator />}>
+                        {searchResults?.data?.data
+                          ?.slice(0, 5)
+                          .map((product: IProduct) => (
+                            <Link
+                              border={"none"}
+                              focusRing={"none"}
+                              textDecoration={"none"}
+                              key={product.id}
+                              href={`/shop/${product.name}`}
+                              p={2}
+                              _hover={{ bg: "gray.50" }}
+                              onClick={clearSearch}
+                            >
+                              <Flex align="center">
+                                <Image
+                                  src={
+                                    product?.images[0] ||
+                                    "/placeholder-product.jpg"
+                                  }
+                                  alt={product?.name}
+                                  boxSize="40px"
+                                  objectFit="cover"
+                                  mr={3}
+                                  borderRadius="md"
+                                />
+                                <Box>
+                                  <Text fontWeight="medium" fontSize={"14px"}>
+                                    {product?.name}
+                                  </Text>
+                                  <Text fontSize="sm" color="gray.600">
+                                    ₦{product?.price?.toLocaleString()}
+                                  </Text>
+                                </Box>
+                              </Flex>
+                            </Link>
+                          ))}
+                      </Stack>
+                      <HStack justify={"center"}>
+                        <Link
+                          href={`/shop?name=${encodeURIComponent(searchQuery)}`}
+                          p={2}
+                          textAlign="center"
+                          fontWeight="medium"
+                          color="primary"
+                          border={"none"}
+                          focusRing={"none"}
+                        >
+                          View all results
+                        </Link>
+                      </HStack>
+                    </>
+                  ) : debouncedQuery ? (
+                    <HStack justify={"center"}>
+                      <Text p={2} color="gray.500" textAlign={"center"}>
+                        No products found
+                      </Text>
+                    </HStack>
+                  ) : null}
+                </Box>
+              )}
+            </Box>
           </Flex>
         </Stack>
       </HeaderWrapper>
+
       {/* MOBILE MENU */}
       <Drawer.Root
         open={openMobileMenu}
@@ -322,10 +560,27 @@ const Header = () => {
           <Drawer.Backdrop />
           <Drawer.Positioner>
             <Drawer.Content zIndex={9999}>
-              <Drawer.CloseTrigger asChild width={"fit-content"}>
-                <CloseButton size="2xl" color={"#666"} />
-              </Drawer.CloseTrigger>
-              <Drawer.Body>
+              <HStack
+                p={4}
+                mt={6}
+                mb={3}
+                align={"center"}
+                justify={"space-between"}
+              >
+                <Image src="logo.svg" width={"163px"} height={"28px"} />
+                <Drawer.CloseTrigger asChild width={"fit-content"}>
+                  <CloseButton
+                    p={0}
+                    width={"fit-content"}
+                    height={"fit-content"}
+                    // size="2xl"
+                    color={"#666"}
+                    focusRing={"none"}
+                    border={"none"}
+                  />
+                </Drawer.CloseTrigger>
+              </HStack>
+              <Drawer.Body px={2}>
                 <Stack
                   borderRadius={"3xl"}
                   border={"0.5px solid #1E1E1E4D"}
@@ -351,7 +606,7 @@ const Header = () => {
                                 height={"30px"}
                                 px={2}
                                 justifyContent="space-between"
-                                fontSize={"18px"}
+                                fontSize={"16px"}
                                 textTransform={"uppercase"}
                                 fontWeight={500}
                                 color={"#575757"}
@@ -386,7 +641,7 @@ const Header = () => {
                                       textAlign={"start"}
                                       justifyContent={"flex-start"}
                                       width="100%"
-                                      fontSize={"18px"}
+                                      fontSize={"16px"}
                                       fontWeight={500}
                                       color={
                                         isActiveSubItem ? "primary" : "#575757"
@@ -417,7 +672,7 @@ const Header = () => {
                             height={"30px"}
                             px={2}
                             justifyContent={"flex-start"}
-                            fontSize={"18px"}
+                            fontSize={"16px"}
                             textTransform={"uppercase"}
                             fontWeight={500}
                             borderRadius={"none"}
@@ -438,7 +693,6 @@ const Header = () => {
           </Drawer.Positioner>
         </Portal>
       </Drawer.Root>
-      ;
     </Stack>
   );
 };
@@ -457,7 +711,8 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isActive = links.some((link) => link.path === pathname);
+  const isActive = links.some((link) => `/${link.path}` === pathname);
+
   return (
     <MenuRoot>
       <MenuTrigger asChild>
@@ -564,9 +819,11 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
 const CustomLink = ({
   href,
   children,
+  customProp,
 }: {
   href: string;
   children: ReactNode;
+  customProp?: any;
 }) => {
   return (
     <Link
@@ -576,6 +833,7 @@ const CustomLink = ({
         border: "none",
       }}
       focusRing={"none"}
+      {...customProp}
     >
       {children}
     </Link>

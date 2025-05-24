@@ -7,41 +7,79 @@ import {
   HStack,
   Image,
   Input,
+  Spinner,
   Stack,
   Text,
+  VStack,
 } from "@chakra-ui/react";
 import React from "react";
 import { CartItem } from "./cartItem";
+import { useCart } from "@/features/cart/useCart";
+import { IProduct } from "@/utils/types";
+import { CartItemSkeleton } from "../shared/loading";
+import { useAuth } from "@/features/auth/useAuth";
+import { useRouter } from "next/navigation";
+import { MdDelete } from "react-icons/md";
+import EmptyItem from "../shared/emptyItem";
+import LoadingItem from "../shared/loadingItem";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
+  const { clearCart, isClearing, cart, totalItems } = useCart();
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  // Calculate total price
+  const totalPrice = cart?.reduce((sum: any, item: any) => {
+    return sum + item?.stock?.price * item?.quantity;
+  }, 0);
+
   return (
-    <Stack my={"40px"} width={"full"}>
-      <Flex width={"full"} gap={10} align={"flex-start"}>
+    <Stack
+      mt={{ base: "15px", md: "40px" }}
+      mb={"40px"}
+      spaceY={0}
+      width={"full"}
+    >
+      <Flex
+        width={"full"}
+        gap={{ base: 6, sm: 8, md: 6, lg: 10 }}
+        direction={{ base: "column", md: "column", lg: "row" }}
+        align={"flex-start"}
+      >
         {/* Cart items */}
-        <Stack width={"full"} spaceY={4}>
-          <CartItem
-            product={{
-              id: "1",
-              name: "Small Brightening Milk Glowing Soap",
-              price: 0,
-              image: "/product1.webp",
-              description: "",
-            }}
-          />
-          <CartItem
-            product={{
-              id: "2",
-              name: "Hot Choco Set",
-              price: 0,
-              image: "/product2.webp",
-              description: "",
-            }}
-          />
+        {/* {isLoading ? (
+          <Stack gap={4} width={"full"}>
+            {Array.from(Array(2)).map((_, i) => (
+              <CartItemSkeleton key={i} />
+            ))}
+          </Stack>
+        ) : ( */}
+        <Stack width={"full"} gap={5}>
+          <HStack justify={"start"} gap={0} spaceX={0} color={"primary"}>
+            <Button
+              fontSize={"16px"}
+              color={"primary"}
+              px={0}
+              py={0}
+              height={"fit-content"}
+              variant={"ghost"}
+              onClick={() => clearCart()}
+              _hover={{}}
+            >
+              Clear cart
+            </Button>
+
+            {isClearing ? <Spinner color={"primary"} /> : <MdDelete />}
+          </HStack>
+          {cart?.map((product: IProduct) => (
+            <CartItem key={product.id} product={product} />
+          ))}
         </Stack>
+        {/* )} */}
 
         {/* Summary */}
         <Stack
@@ -49,7 +87,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
           borderRadius={"3xl"}
           gap={4}
           p={5}
-          minWidth={"444px"}
+          minWidth={{ base: "full", lg: "444px" }}
         >
           <Stack spaceY={1}>
             <Text
@@ -72,7 +110,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                 color={"#1E1E1E"}
                 fontSize={{ base: "16px", sm: "18px" }}
               >
-                ₦78,000.00
+                ₦{totalPrice?.toLocaleString()}
               </Text>
             </HStack>
             <Text
@@ -118,9 +156,15 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               bg={"primary"}
               fontSize={{ base: "14px", sm: "16px" }}
               fontWeight={600}
-              onClick={() => handleTabChange("Shipping")}
+              onClick={() =>
+                isAuthenticated
+                  ? handleTabChange("Shipping")
+                  : router.push(
+                      `/login?redirect=${encodeURIComponent("/cart")}`
+                    )
+              }
             >
-              Checkout (2)
+              Checkout ({totalItems})
             </Button>
           </Stack>
 

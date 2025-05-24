@@ -18,6 +18,7 @@ import { CustomDialog, MessageDialog } from "../shared/dialog";
 import { CustomInput, CustomTextArea } from "../shared/inputs";
 import { CustomSelect } from "../shared/select";
 import { HiOutlineCheck } from "react-icons/hi";
+import { DisclaimerContent } from "../shared/disclaimerContent";
 
 type Props = {};
 
@@ -29,8 +30,18 @@ const OrderConfirmation = (props: Props) => {
   const [checked, setChecked] = useState(false);
   return (
     <>
-      <Stack my={"40px"} width={"full"}>
-        <Flex width={"full"} gap={10} align={"flex-start"}>
+      <Stack
+        mt={{ base: "-20px", md: "40px" }}
+        mb={"40px"}
+        spaceY={0}
+        width={"full"}
+      >
+        <Flex
+          width={"full"}
+          gap={{ base: 6, sm: 8, md: 6, lg: 10 }}
+          direction={{ base: "column", md: "column", lg: "row" }}
+          align={"flex-start"}
+        >
           <Stack width={"full"} spaceY={4}>
             {/* Billing details */}
             <Stack
@@ -133,7 +144,7 @@ const OrderConfirmation = (props: Props) => {
             borderRadius={"3xl"}
             gap={4}
             p={5}
-            minWidth={"444px"}
+            minWidth={{ base: "full", lg: "444px" }}
           >
             <Stack spaceY={1}>
               <Text
@@ -243,7 +254,11 @@ const OrderConfirmation = (props: Props) => {
                 Debit card - Paystack
               </Text>
               <HStack justify={"center"} gap={8}>
-                <Image src="/master.svg" width={"89px"} height={"16px"} />
+                <Image
+                  src="/master.svg"
+                  width={"89px"}
+                  height={{ base: "14px", sm: "16px" }}
+                />
                 <Image src="/visa.svg" width={"47px"} height={"16px"} />
                 <Image src="/verve.svg" width={"46px"} height={"16px"} />
               </HStack>
@@ -562,7 +577,7 @@ const OrderConfirmation = (props: Props) => {
       <MessageDialog
         isOpen={isOrderSuccessful}
         onOpenChange={setIsOrderSuccessful}
-        title="Success"
+        title="Order Received"
         size="md"
         type="success"
         closeOnInteractOutside={false}
@@ -571,7 +586,7 @@ const OrderConfirmation = (props: Props) => {
           <Text
             textAlign={"center"}
             fontWeight={400}
-            fontSize={"16px"}
+            fontSize={{ base: "14px", sm: "16px" }}
             color={"#575757"}
           >
             We will email your tracking ID once it is available!
@@ -667,31 +682,3 @@ const OrderConfirmation = (props: Props) => {
 };
 
 export default OrderConfirmation;
-
-interface DisclaimerContent {
-  title: string;
-  children: ReactNode;
-}
-
-const DisclaimerContent = ({ title, children }: DisclaimerContent) => {
-  return (
-    <Stack spaceY={2}>
-      <Text
-        fontWeight={600}
-        fontSize={{ base: "16px", sm: "18px" }}
-        color={"#1E1E1E"}
-        textTransform={"uppercase"}
-      >
-        {title}
-      </Text>
-      <Stack
-        fontWeight={400}
-        fontSize={{ base: "14px", sm: "16px" }}
-        color={"#575757"}
-        spaceY={2}
-      >
-        {children}
-      </Stack>
-    </Stack>
-  );
-};

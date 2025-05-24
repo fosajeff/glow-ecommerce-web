@@ -6,6 +6,7 @@ import { ReactNode } from "react";
 interface DialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  onExitComplete?: () => void;
   trigger?: ReactNode;
   footer?: ReactNode;
   title?: string;
@@ -13,6 +14,8 @@ interface DialogProps {
   closeOnInteractOutside?: boolean;
   type?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
+  scrollBehavior?: "inside" | "outside";
+  placement?: "top" | "bottom" | "center";
 }
 
 export const CustomDialog = ({
@@ -22,7 +25,10 @@ export const CustomDialog = ({
   footer,
   title = "Dialog Title",
   children,
+  scrollBehavior = "outside",
+  placement = "top",
   size = "md",
+  onExitComplete,
 }: DialogProps) => {
   return (
     <>
@@ -31,9 +37,11 @@ export const CustomDialog = ({
       <Dialog.Root
         size={size}
         lazyMount
-        scrollBehavior="inside"
+        scrollBehavior={scrollBehavior}
         open={isOpen}
         onOpenChange={(e) => onOpenChange(e.open)}
+        placement={placement}
+        onExitComplete={onExitComplete}
       >
         <Portal>
           <Dialog.Backdrop />
@@ -44,8 +52,7 @@ export const CustomDialog = ({
                 overflow={"hidden"}
                 borderTopLeftRadius={"3xl"}
                 borderTopRightRadius={"3xl"}
-                minHeight={"75px"}
-                // mb={4}
+                minHeight={{ base: "full", sm: "75px" }}
               >
                 <HStack
                   p={4}
@@ -57,11 +64,11 @@ export const CustomDialog = ({
                   <Image
                     src="/1.svg"
                     alt="leaf"
-                    width={"30px"}
-                    height={"32px"}
+                    width={{ base: "22px", sm: "30px" }}
+                    height={{ base: "22px", sm: "32px" }}
                   />
                   <Dialog.Title
-                    fontSize={{ base: "24px", sm: "24px", md: "24px" }}
+                    fontSize={{ base: "20px", sm: "24px", md: "24px" }}
                     fontWeight={400}
                     fontFamily={"var(--font-dm-serif-display)"}
                     color={"#3E3E3E"}
@@ -71,12 +78,14 @@ export const CustomDialog = ({
                   <Image
                     src="/2.svg"
                     alt="leaf"
-                    width={"30px"}
-                    height={"32px"}
+                    width={{ base: "22px", sm: "30px" }}
+                    height={{ base: "22px", sm: "32px" }}
                   />
                 </HStack>
               </Dialog.Header>
-              <Dialog.Body>{children}</Dialog.Body>
+              <Dialog.Body py={6} px={{ base: 3, sm: 6 }}>
+                {children}
+              </Dialog.Body>
 
               {footer && (
                 <Dialog.Footer
@@ -84,6 +93,7 @@ export const CustomDialog = ({
                   borderTop={"1px solid #5757574D"}
                   width={"full"}
                   py={6}
+                  px={{ base: 3, sm: 6 }}
                 >
                   {footer}
                 </Dialog.Footer>
@@ -114,6 +124,7 @@ export const MessageDialog = ({
   size = "md",
   type = "success",
   closeOnInteractOutside = true,
+  placement = "top",
 }: DialogProps) => {
   return (
     <Dialog.Root
@@ -123,6 +134,7 @@ export const MessageDialog = ({
       open={isOpen}
       onOpenChange={(e) => onOpenChange(e.open)}
       closeOnInteractOutside={closeOnInteractOutside}
+      placement={placement}
     >
       <Portal>
         <Dialog.Backdrop />
@@ -133,11 +145,11 @@ export const MessageDialog = ({
               overflow={"hidden"}
               borderTopLeftRadius={"3xl"}
               borderTopRightRadius={"3xl"}
-              minHeight={"75px"}
+              minHeight={{ base: "full", sm: "75px" }}
             >
               <HStack p={4} height={"full"} align={"center"} justify={"center"}>
                 <Dialog.Title
-                  fontSize={{ base: "24px", sm: "24px", md: "24px" }}
+                  fontSize={{ base: "20px", sm: "24px", md: "24px" }}
                   fontWeight={400}
                   fontFamily={"var(--font-dm-serif-display)"}
                   color={"#3E3E3E"}
@@ -158,6 +170,13 @@ export const MessageDialog = ({
                 ) : type === "error" ? (
                   <Image
                     src="/failed.gif"
+                    alt="done"
+                    width="155px"
+                    height={"150px"}
+                  />
+                ) : type === "congrats" ? (
+                  <Image
+                    src="/congrats.gif"
                     alt="done"
                     width="155px"
                     height={"150px"}

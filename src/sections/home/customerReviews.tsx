@@ -15,28 +15,57 @@ import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 
 const reviews = [
   {
-    name: "Chuks Designer",
+    name: "Ezekiel Adesanya",
     review:
-      "Jenny's Glow is a wonderful place to find beautiful and affordable glow sticks. The service is exceptional and the staff is friendly. I highly recommend this place to anyone looking for a great glow stick experience.",
+      "Hi Jenny's Glow, just want to say a big `wow` to your product (Baby lotion) which my princess has been making use of... It's so fucking lit! Confirmed, you're the best",
     location: "Lagos",
   },
   {
-    name: "Efosa Jeffery",
+    name: "Dike Adaobi",
     review:
-      "Hi Jenny’s glow, I just want to say a big “wow” to your product (Baby Lotion) which my princess has been using. Its sooooo good and makes her skin so smooth. You’re the best!",
-    location: "Benin",
+      "Cant stop loving my skin.. I just finished using one container of oshaprapra soap and lightening buttered body and face cream. My daily routine products Glow oil and vitamin C in the morning Lightening buttered body and face cream at night French night cream at night Oshaprapra soap morning and night Pink lips more than 20 times a day Jennysglownigeria for life",
+    location: "",
   },
   {
-    name: "Shalom PM",
-    review:
-      "Jenny's Glow has been a loyal customer for years. The service is excellent, and the staff is always friendly. I highly recommend this place to anyone looking for a great glow stick experience.",
-    location: "London",
+    name: "Lydia Lamidi",
+    review: "Wow, i am so happy. All thanks to Jenny's glow",
+    location: "Sweden",
   },
   {
-    name: "Edward Dev",
+    name: "Sharon Peace Felix",
     review:
-      "Jenny's Glow has been a loyal customer for years. The service is excellent, and the staff is always friendly. I highly recommend this place to anyone looking for a great glow stick experience.",
-    location: "Enugu",
+      "To be very honest..Jenny glow is a cream for every body...I keep getting compliment about my face ever since I started using the facial set...God bless you Jenny's glow",
+    location: "Benin City",
+  },
+  {
+    name: "Blessing",
+    review:
+      "I use to have a black knuckles, I got the knuckles set and it work miraculously",
+    location: "Nigeria",
+  },
+  {
+    name: "Itz_chiefdaddy",
+    review:
+      "Skin plug is mad oo..I no longer use filter..all thanks to Jennysglow skin care!",
+    location: "Lekki, Lagos",
+  },
+  {
+    name: "Juliet Ify",
+    review:
+      "Jenny ur product is out of this world!! the lightening face cream is bomb... thank u Jenny may God continue to use u to restore people’s confidence",
+    location: "Awka, Anambra",
+  },
+  {
+    name: "Hormortaryhor_",
+    review:
+      "Consistency is the key when using @jenny’sglow products. Be consistent and you will love your skin. 3months using the oshaprapra soap and lightening scrub and I love my skin. Join the glow gang now!!",
+    location: "Lagos",
+  },
+  {
+    name: "Cindy Jewel",
+    review:
+      "After using your products see my face nah! Tumeric harbel soap, lightening face cream and facial cleanser",
+    location: "",
   },
 ];
 
@@ -193,7 +222,7 @@ const CustomerReviews = () => {
               {reviews.map((_, index) => (
                 <Box
                   key={index}
-                  width={currentIndex === index ? "45px" : "10px"}
+                  width={currentIndex === index ? "35px" : "10px"}
                   height="10px"
                   borderRadius={currentIndex === index ? "20px" : "50%"}
                   bg={currentIndex === index ? "#969696" : "#D9D9D9"}

@@ -1,0 +1,297 @@
+export interface GenericResponse<T> {
+  success: boolean;
+  message: string;
+  data?: T;
+  pagination?: any;
+}
+
+export interface IPagination {
+  total: number;
+  page: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+  limit: number;
+}
+
+export interface DataResponse<T> {
+  data?: T;
+  pagination: IPagination;
+}
+
+export interface ProductApiResponse {
+  data: IProduct[];
+  pagination: IPagination;
+}
+
+export interface ISignup {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+}
+
+export interface ISignin {
+  email: string;
+  password: string;
+}
+
+export interface IForgotPassword {
+  email: string;
+}
+
+export interface IResetPassword {
+  token: string;
+  password: string;
+}
+
+export interface IChangePassword {
+  newPassword: string;
+  password: string;
+}
+
+export interface IVerifyAccount {
+  token: string;
+}
+
+export interface IResendVerificationLink {
+  email: string;
+}
+
+export interface IProduct {
+  id: string;
+  name: string;
+  images: string[];
+  weight: number;
+  status: "AVAILABLE" | "OUT_OF_STOCK" | "LOW_STOCK" | string;
+  quantity: number;
+  currency: string;
+  price: number;
+  unit: string;
+  rating: string;
+  categoryId: string | null;
+  approvedBy: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    username: string;
+    inviter: unknown | null;
+    branch: unknown | null;
+  } | null;
+  branch: {
+    id: string;
+    name: string;
+    createdBy: unknown | null;
+  } | null;
+  category: {
+    id: string;
+    name: string;
+    images: string[];
+    description: string;
+  } | null;
+  totalAmount: number;
+  branchId: string;
+  description: string;
+  reorderLevel: number;
+  approvedById: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IProductCategory {
+  id: string;
+  name: string;
+  type: "SKINCARE" | "BATH & BODY";
+  images: string[];
+  description: string;
+  stockCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IProductQueryParams {
+  page?: number;
+  limit?: number;
+  category?: string;
+  sort?: string;
+  featured?: string;
+  name?: string;
+  start_price?: string;
+  end_price?: string;
+  status?: string;
+  shipping_status?: string;
+  order_number?: string;
+  stock_name?: string;
+  sortDirection?: string;
+  sortBy?: string;
+}
+
+export interface IAddressPayload {
+  country: string;
+  state: string;
+  city: string;
+  address: string;
+  postalCode: string;
+}
+
+interface SocialMedia {
+  facebook: string;
+  twitter: string;
+  instagram: string;
+}
+
+export interface Customer {
+  id: string;
+  firstName: string;
+  lastName: string;
+  country: string;
+  state: string;
+  city: string;
+  address: string;
+  profilePicture: string;
+  email: string;
+  phoneNumber: string;
+  verified: boolean;
+  socialMedia: SocialMedia;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ICustomerAddress {
+  id: string;
+  customerId: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+  default: boolean;
+  createdAt: string;
+  updatedAt: string;
+  customer: Customer;
+}
+
+export interface IDeliveryOption {
+  id: string;
+  amount: number | null;
+  type: string;
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  weight: string;
+  percentageVat?: number;
+  vat?: number;
+  totalAmount?: number;
+}
+
+export type DeliveryType = "ABC_TERMINAL" | "HOME_DELIVERY" | "STORE_PICKUP";
+
+// You could then make a more specific interface
+export interface IDeliveryOptionWithType extends Omit<IDeliveryOption, "type"> {
+  type: DeliveryType;
+}
+
+export interface IDeliveryOptionsResponse {
+  success: boolean;
+  message: string;
+  data: {
+    totalAmount: number;
+    percentageVat: number;
+    vat: number;
+    options: {
+      [key in DeliveryType]?: IDeliveryOption[];
+    };
+  };
+}
+
+export interface ISelectOptions {
+  label: string;
+  value: string;
+}
+
+interface Branch {
+  id: string;
+  name: string;
+  createdBy: string | null;
+}
+
+interface DeliveryAddress {
+  id: string;
+  city: string;
+  state: string;
+  address: string;
+  country: string;
+  postal_code: string | null;
+}
+
+interface Stock {
+  id: string;
+  sale_id: string;
+  stock_id: string;
+  name: string;
+  price: number;
+  images: string[];
+  quantity: number;
+  currency: string;
+  weight: number;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  soldById: string | null;
+  customerId: string;
+  branchId: string;
+  stocks: Stock[];
+  currency: string;
+  amount: number;
+  percentageVat: number;
+  deliveredAt: string | null;
+  deliveryAmount: number;
+  dispatchedAt: string | null;
+  dispatchImageUrl: string | null;
+  deliveryAddress: DeliveryAddress;
+  status: string;
+  deliveryType: string;
+  customerSocialMedia: SocialMedia | null;
+  vat: number;
+  totalAmount: number;
+  type: string;
+  discount: number;
+  dispatchedById: string | null;
+  paymentMethod: string;
+  shippingStatus: string;
+  dispatchedBy: any | null; // Replace 'any' with specific type if known
+  soldBy: any | null; // Replace 'any' with specific type if known
+  branch: Branch;
+  customer: Customer;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IOrderResponse extends GenericResponse<DataResponse<Order[]>> {
+  // Additional order-specific response properties here if needed
+}
+
+export interface IReview {
+  id: string;
+  customerId: string;
+  stockId: string;
+  approvedById: string;
+  rejectedById: string;
+  message: string;
+  rating: number;
+  status: string;
+  imageUrl: string;
+  createdAt: string;
+  updatedAt: string;
+  customer: Customer;
+  stock: Stock;
+}
+
+export interface IReviewResponse
+  extends GenericResponse<DataResponse<IReview[]>> {}

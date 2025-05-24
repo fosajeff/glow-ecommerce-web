@@ -1,9 +1,20 @@
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { Box, Button, Flex, Stack, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Stack, Text, VStack } from "@chakra-ui/react";
+import { getFeaturedProductsFn } from "@/features/product/productApi";
+import { IProduct } from "@/utils/types";
 
-const FeaturedProducts = () => {
+const FeaturedProducts = async () => {
+  let productList: IProduct[] = [];
+
+  try {
+    const products = await getFeaturedProductsFn();
+    productList = products?.data?.data || [];
+  } catch (error) {
+    console.error("❌ Failed to fetch featured products:", error);
+  }
+
   return (
     <SectionWrapper showIcons>
       <Stack
@@ -49,44 +60,9 @@ const FeaturedProducts = () => {
           columnGap={2}
           rowGap={4}
         >
-          <ProductCard
-            productId="1"
-            productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-            price={14000}
-            imageSrc={"/product1.webp"}
-            hasOldPrice
-            oldPrice={20000}
-            percentage={"-30"}
-            rating={"4.8"}
-          />
-          <ProductCard
-            productId="2"
-            productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-            price={14000}
-            imageSrc={"/product2.webp"}
-            rating={"4.8"}
-          />
-          <ProductCard
-            productId="3"
-            productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-            price={14000}
-            imageSrc={"/product3.webp"}
-            hasOldPrice
-            oldPrice={20000}
-            percentage={"-30"}
-            rating={"4.8"}
-          />
-          <ProductCard
-            productId="4"
-            productName={"SMALL BRIGHTENING MILK GLOWING SOAP"}
-            price={14000}
-            imageSrc={"/product4.webp"}
-            hasOldPrice
-            oldPrice={20000}
-            percentage={"-30"}
-            rating={"4.8"}
-            outOfStock
-          />
+          {productList.map((product: IProduct) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </Box>
 
         <VStack>

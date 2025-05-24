@@ -5,6 +5,7 @@ import {
   Spinner,
   Portal,
   Input,
+  FieldRootProps,
 } from "@chakra-ui/react";
 import { useState, useMemo, forwardRef, useEffect } from "react";
 
@@ -14,10 +15,11 @@ interface CustomSelectProps {
   placeholder?: string;
   required?: boolean;
   isLoading?: boolean;
-  errorMessage?: string;
-  fieldRootProps?: any;
+  formErrorMessage?: string;
+  fieldRootProps?: FieldRootProps;
   value?: string;
   onChange?: (value: string) => void;
+  hideSearch?: boolean;
   searchPlaceholder?: string;
 }
 
@@ -29,7 +31,8 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
       placeholder = "Select an option",
       required,
       isLoading,
-      errorMessage,
+      hideSearch = false,
+      formErrorMessage,
       fieldRootProps,
       value,
       onChange,
@@ -38,6 +41,10 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
     },
     ref
   ) => {
+    // Determine border color based on invalid state
+    const borderColor = fieldRootProps?.invalid ? "red.500" : "#5757574D";
+    const focusBorderColor = fieldRootProps?.invalid ? "red.500" : "primary";
+
     const [searchTerm, setSearchTerm] = useState("");
     const [filteredOptions, setFilteredOptions] = useState(options);
 
@@ -80,7 +87,11 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
         >
           <Select.HiddenSelect />
           <Select.Control>
-            <Select.Trigger borderRadius={"20px"}>
+            <Select.Trigger
+              borderRadius={"20px"}
+              focusRingColor={focusBorderColor}
+              borderColor={borderColor}
+            >
               <Select.ValueText
                 placeholder={placeholder}
                 style={{
@@ -102,20 +113,21 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
               <Select.Indicator />
             </Select.IndicatorGroup>
           </Select.Control>
-          <Portal>
-            <Select.Positioner>
-              <Select.Content
-                style={{
-                  borderRadius: "12px",
-                  boxShadow: "md",
-                  backgroundColor: "white",
-                  zIndex: "dropdown",
-                  maxHeight: "300px",
-                  overflowY: "auto",
-                  padding: "8px 4px",
-                }}
-              >
-                {/* Search Input */}
+          {/* <Portal> */}
+          <Select.Positioner>
+            <Select.Content
+              style={{
+                borderRadius: "12px",
+                boxShadow: "md",
+                backgroundColor: "white",
+                zIndex: "dropdown",
+                maxHeight: "300px",
+                overflowY: "auto",
+                padding: "8px 4px",
+              }}
+            >
+              {/* Search Input */}
+              {!hideSearch && (
                 <div style={{ padding: "8px" }}>
                   <Input
                     placeholder={searchPlaceholder}
@@ -131,37 +143,37 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
                     }}
                   />
                 </div>
-
-                {filteredOptions.length > 0 ? (
-                  filteredOptions.map((option) => (
-                    <Select.Item
-                      item={option}
-                      key={option.value}
-                      style={{
-                        padding: "8px 16px",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {option.label}
-                      <Select.ItemIndicator />
-                    </Select.Item>
-                  ))
-                ) : (
-                  <div
+              )}
+              {filteredOptions.length > 0 ? (
+                filteredOptions.map((option) => (
+                  <Select.Item
+                    item={option}
+                    key={option.value}
                     style={{
                       padding: "8px 16px",
-                      color: "gray.500",
-                      textAlign: "center",
+                      cursor: "pointer",
                     }}
                   >
-                    No options found
-                  </div>
-                )}
-              </Select.Content>
-            </Select.Positioner>
-          </Portal>
+                    {option.label}
+                    <Select.ItemIndicator />
+                  </Select.Item>
+                ))
+              ) : (
+                <div
+                  style={{
+                    padding: "8px 16px",
+                    color: "gray.500",
+                    textAlign: "center",
+                  }}
+                >
+                  No options found
+                </div>
+              )}
+            </Select.Content>
+          </Select.Positioner>
+          {/* </Portal> */}
         </Select.Root>
-        <Field.ErrorText>{errorMessage}</Field.ErrorText>
+        <Field.ErrorText>{formErrorMessage}</Field.ErrorText>
       </Field.Root>
     );
   }

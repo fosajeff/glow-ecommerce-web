@@ -22,7 +22,8 @@ const customConfig = defineConfig({
     "html, body": {
       margin: 0,
       padding: 0,
-      bg: "#E8F2E5",
+      // bg: "#E8F2E5",
+      bg: "#fff",
       fontFamily: "var(--font-raleway)",
       scrollbarWidth: "thin",
       scrollbarColor: "#3A6E3D",

@@ -1,0 +1,52 @@
+import API from "@/utils/axios";
+import { GenericResponse, IDeliveryOptionsResponse } from "@/utils/types";
+
+export const getCartsFn = async () => {
+  const response = await API.get<GenericResponse<any>>(`/carts`);
+  return response.data;
+};
+
+export const addToCartFn = async (payload: {
+  stockId: string;
+  quantity: number;
+}) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/carts/add-stock`,
+    payload
+  );
+  return response.data;
+};
+
+export const removeFromCartFn = async (payload: {
+  stockId: string;
+  quantity: number;
+}) => {
+  const response = await API.patch<GenericResponse<any>>(
+    `/carts/remove-stock`,
+    payload
+  );
+  return response.data;
+};
+
+export const clearCartFn = async () => {
+  const response = await API.patch<GenericResponse<any>>(`/carts/clear-cart`);
+  return response.data;
+};
+
+export const getDeliveryOptionsFn = async (state: string) => {
+  const response = await API.get<IDeliveryOptionsResponse>(
+    `/sales/delivery-options?state=${state}`
+  );
+  return response.data;
+};
+
+export const webOrderSaleFn = async (payload: {
+  shippingAddressId: string;
+  deliveryType: string;
+}) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/sales/web-order`,
+    payload
+  );
+  return response.data;
+};
