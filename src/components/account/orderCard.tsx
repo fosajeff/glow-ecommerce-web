@@ -1,19 +1,21 @@
+import { Order } from "@/utils/types";
 import { Button, Flex, Image, Separator, Stack, Text } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
+import moment from "moment";
+import { useDispatch } from "react-redux";
+import { setOrder } from "@/features/orders/orderSlice";
 
 interface Props {
-  order: {
-    orderId: string;
-    date: string;
-    orderItems: string[];
-  };
+  order: Order;
 }
 
 const OrderCard = ({ order }: Props) => {
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const handleViewDetails = () => {
-    router.push(`/order-details?id=${order?.orderId}`);
+    dispatch(setOrder(order));
+    router.push(`/order-details?orderId=${order?.orderNumber}`);
   };
 
   return (
@@ -30,14 +32,14 @@ const OrderCard = ({ order }: Props) => {
             fontWeight={700}
             fontSize={{ base: "12px", sm: "16px" }}
           >
-            Order ID: <Text as={"span"}>{order.orderId}</Text>
+            Order ID: <Text as={"span"}>{order?.orderNumber}</Text>
           </Text>
           <Text
             color={"#575757"}
             fontWeight={400}
             fontSize={{ base: "12px", sm: "14px" }}
           >
-            {order.date}
+            {moment(order?.createdAt).format("MMM D, YYYY")}
           </Text>
         </Stack>
         <Button
@@ -55,22 +57,26 @@ const OrderCard = ({ order }: Props) => {
       </Flex>
       <Separator />
       <Flex gap={6} align={"center"}>
-        {order.orderItems?.map((item, index) => (
+        {order?.stocks?.slice(0, 3)?.map((item, index) => (
           <Image
             key={index}
-            src={item}
+            src={item?.images[0]}
+            alt={item?.name}
             width={"64px"}
             height={"64px"}
             borderRadius={"10px"}
           />
         ))}
-        <Text
-          color={"#575757"}
-          fontWeight={500}
-          fontSize={{ base: "12px", sm: "16px" }}
-        >
-          +5 more
-        </Text>
+
+        {order?.stocks && order.stocks.length > 4 && (
+          <Text
+            color={"#575757"}
+            fontWeight={500}
+            fontSize={{ base: "12px", sm: "16px" }}
+          >
+            +{order.stocks.length - 4} more
+          </Text>
+        )}
       </Flex>
     </Stack>
   );

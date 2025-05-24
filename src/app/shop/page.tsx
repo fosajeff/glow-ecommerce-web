@@ -34,9 +34,11 @@ interface ShopPageProps {
     page?: string;
     category?: string;
     name?: string;
-    minPrice?: string;
-    maxPrice?: string;
+    start_price?: string;
+    end_price?: string;
     sort?: string;
+    sortBy?: string;
+    sortDirection?: string;
   }>;
 }
 
@@ -47,9 +49,12 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
   const limit = 2;
   const category = params?.category || "";
   const name = params?.name || "";
-  const minPrice = parseInt(params?.minPrice || "0");
-  const maxPrice = parseInt(params?.maxPrice || "60000");
+
+  const start_price = params?.start_price || "0";
+  const end_price = params?.end_price || "60000";
   const sort = params?.sort || "default";
+  const sortBy = params?.sortBy || "";
+  const sortDirection = params?.sortDirection || "";
 
   // Fetch data in parallel
   const [categoriesResponse, productsResponse] = await Promise.all([
@@ -59,9 +64,11 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
       limit,
       name,
       category,
-      minPrice,
-      maxPrice,
+      start_price,
+      end_price,
       sort,
+      sortBy,
+      sortDirection,
     }),
   ]);
 
@@ -88,8 +95,8 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
           limit,
           name,
           category,
-          minPrice,
-          maxPrice,
+          start_price,
+          end_price,
           sort,
         }}
       />

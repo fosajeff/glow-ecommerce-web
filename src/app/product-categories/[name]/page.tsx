@@ -42,8 +42,8 @@ interface ProductCategoryProps {
   searchParams: Promise<{
     page?: string;
     category?: string;
-    minPrice?: string;
-    maxPrice?: string;
+    start_price?: string;
+    end_price?: string;
     sort?: string;
   }>;
 }
@@ -61,8 +61,8 @@ const ProductCategory = async ({
   const page = parseInt(searchParam?.page || "1");
   const limit = 2;
   const category = searchParam?.category || "";
-  const minPrice = parseInt(searchParam?.minPrice || "0");
-  const maxPrice = parseInt(searchParam?.maxPrice || "60000");
+  const start_price = searchParam?.start_price || "0";
+  const end_price = searchParam?.end_price || "60000";
   const sort = searchParam?.sort || "default";
 
   // Fetch data in parallel
@@ -72,8 +72,8 @@ const ProductCategory = async ({
       page,
       limit,
       category,
-      minPrice,
-      maxPrice,
+      start_price,
+      end_price,
       sort,
     }),
   ]);
@@ -103,8 +103,8 @@ const ProductCategory = async ({
           page,
           limit,
           category,
-          minPrice,
-          maxPrice,
+          start_price,
+          end_price,
           sort,
         }}
         isProdutCateory

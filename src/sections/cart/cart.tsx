@@ -34,7 +34,7 @@ const CartSection = () => {
   if (isLoading) {
     return (
       <VStack height={"50vh"} justify={"center"}>
-        <LoadingItem>Loading cart...</LoadingItem>;
+        <LoadingItem>Loading cart...</LoadingItem>
       </VStack>
     );
   }

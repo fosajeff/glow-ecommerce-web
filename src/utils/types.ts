@@ -102,6 +102,7 @@ export interface IProduct {
 export interface IProductCategory {
   id: string;
   name: string;
+  type: "SKINCARE" | "BATH & BODY";
   images: string[];
   description: string;
   stockCount: number;
@@ -113,13 +114,17 @@ export interface IProductQueryParams {
   page?: number;
   limit?: number;
   category?: string;
-  minPrice?: number;
-  maxPrice?: number;
   sort?: string;
   featured?: string;
   name?: string;
   start_price?: string;
   end_price?: string;
+  status?: string;
+  shipping_status?: string;
+  order_number?: string;
+  stock_name?: string;
+  sortDirection?: string;
+  sortBy?: string;
 }
 
 export interface IAddressPayload {
@@ -183,7 +188,6 @@ export interface IDeliveryOption {
   totalAmount?: number;
 }
 
-// If you want to be more specific with the delivery types
 export type DeliveryType = "ABC_TERMINAL" | "HOME_DELIVERY" | "STORE_PICKUP";
 
 // You could then make a more specific interface
@@ -191,7 +195,6 @@ export interface IDeliveryOptionWithType extends Omit<IDeliveryOption, "type"> {
   type: DeliveryType;
 }
 
-// Interface for the complete API response
 export interface IDeliveryOptionsResponse {
   success: boolean;
   message: string;
@@ -209,3 +212,86 @@ export interface ISelectOptions {
   label: string;
   value: string;
 }
+
+interface Branch {
+  id: string;
+  name: string;
+  createdBy: string | null;
+}
+
+interface DeliveryAddress {
+  id: string;
+  city: string;
+  state: string;
+  address: string;
+  country: string;
+  postal_code: string | null;
+}
+
+interface Stock {
+  id: string;
+  sale_id: string;
+  stock_id: string;
+  name: string;
+  price: number;
+  images: string[];
+  quantity: number;
+  currency: string;
+  weight: number;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  soldById: string | null;
+  customerId: string;
+  branchId: string;
+  stocks: Stock[];
+  currency: string;
+  amount: number;
+  percentageVat: number;
+  deliveredAt: string | null;
+  deliveryAmount: number;
+  dispatchedAt: string | null;
+  dispatchImageUrl: string | null;
+  deliveryAddress: DeliveryAddress;
+  status: string;
+  deliveryType: string;
+  customerSocialMedia: SocialMedia | null;
+  vat: number;
+  totalAmount: number;
+  type: string;
+  discount: number;
+  dispatchedById: string | null;
+  paymentMethod: string;
+  shippingStatus: string;
+  dispatchedBy: any | null; // Replace 'any' with specific type if known
+  soldBy: any | null; // Replace 'any' with specific type if known
+  branch: Branch;
+  customer: Customer;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IOrderResponse extends GenericResponse<DataResponse<Order[]>> {
+  // Additional order-specific response properties here if needed
+}
+
+export interface IReview {
+  id: string;
+  customerId: string;
+  stockId: string;
+  approvedById: string;
+  rejectedById: string;
+  message: string;
+  rating: number;
+  status: string;
+  imageUrl: string;
+  createdAt: string;
+  updatedAt: string;
+  customer: Customer;
+  stock: Stock;
+}
+
+export interface IReviewResponse
+  extends GenericResponse<DataResponse<IReview[]>> {}

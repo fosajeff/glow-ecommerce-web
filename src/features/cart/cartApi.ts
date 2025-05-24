@@ -1,9 +1,5 @@
 import API from "@/utils/axios";
-import {
-  GenericResponse,
-  IDeliveryOption,
-  IDeliveryOptionsResponse,
-} from "@/utils/types";
+import { GenericResponse, IDeliveryOptionsResponse } from "@/utils/types";
 
 export const getCartsFn = async () => {
   const response = await API.get<GenericResponse<any>>(`/carts`);

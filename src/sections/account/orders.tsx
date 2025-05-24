@@ -3,11 +3,15 @@
 import AccountMenu from "@/components/account/menu";
 import OrderCard from "@/components/account/orderCard";
 import { CustomDialog } from "@/components/shared/dialog";
+import EmptyItem from "@/components/shared/emptyItem";
 import { CustomInput, CustomTextArea } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { CustomSelect } from "@/components/shared/select";
 import { InputGroup } from "@/components/ui/input-group";
+import { getMyOrdersFn } from "@/features/orders/orderApi";
+import { IProductQueryParams } from "@/utils/types";
 import {
+  Box,
   Button,
   ButtonGroup,
   Flex,
@@ -17,8 +21,10 @@ import {
   Pagination,
   Stack,
   Tabs,
+  Text,
   VStack,
 } from "@chakra-ui/react";
+import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
@@ -27,10 +33,38 @@ type Props = {};
 
 const OrdersSection = (props: Props) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<string | null>("ongoing");
+  const [activeTab, setActiveTab] = useState<string | null>("PENDING");
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const [searchQuery, setSearchQuery] = useState("");
+
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
   };
+
+  const {
+    data: myOrders,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["orders", page, limit, activeTab, searchQuery],
+    queryFn: () => {
+      const query: IProductQueryParams = {
+        page,
+        limit,
+        shipping_status: activeTab as string,
+      };
+
+      if (searchQuery?.length >= 3) {
+        query.stock_name = searchQuery;
+      }
+
+      return getMyOrdersFn(query);
+    },
+  });
+
+  const totalOrders = myOrders?.data?.pagination?.total || 0;
 
   const tabTriggerStyles = {
     width: "full",
@@ -52,6 +86,10 @@ const OrdersSection = (props: Props) => {
     },
   };
 
+  const handlePageChange = (page: number) => {
+    setPage(page);
+  };
+
   return (
     <SectionWrapper bg="white">
       <Flex
@@ -64,7 +102,7 @@ const OrdersSection = (props: Props) => {
         <AccountMenu />
         <Stack width={"full"} spaceY={4}>
           <Tabs.Root
-            defaultValue="ongoing"
+            defaultValue="PENDING"
             variant={"subtle"}
             value={activeTab}
             onValueChange={(e) => handleTabChange(e.value)}
@@ -86,14 +124,14 @@ const OrdersSection = (props: Props) => {
                 justifyContent={"space-between"}
                 border={"none"}
               >
-                <Tabs.Trigger value="ongoing" {...tabTriggerStyles}>
+                <Tabs.Trigger value="PENDING" {...tabTriggerStyles}>
                   Ongoing
                 </Tabs.Trigger>
-                <Tabs.Trigger value="completed" {...tabTriggerStyles}>
-                  Completed
+                <Tabs.Trigger value="SHIPPED" {...tabTriggerStyles}>
+                  Processed
                 </Tabs.Trigger>
-                <Tabs.Trigger value="cancelled" {...tabTriggerStyles}>
-                  Cancelled
+                <Tabs.Trigger value="DELIVERED" {...tabTriggerStyles}>
+                  Completed
                 </Tabs.Trigger>
               </Tabs.List>
               {/* SEARCH */}
@@ -124,99 +162,131 @@ const OrdersSection = (props: Props) => {
                     color: "#9A9A9A",
                     fontSize: "14px",
                   }}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </InputGroup>
             </Flex>
-            <Tabs.Content value="ongoing">
-              {/* Ongoing orders */}
-              <Stack spaceY={4} width={"full"} mt={4}>
-                <OrderCard
-                  order={{
-                    orderId: "309478563792858477",
-                    date: "Jan 27, 2025",
-                    orderItems: ["/product1.webp", "/product2.webp"],
-                  }}
-                />
-              </Stack>
-            </Tabs.Content>
-            <Tabs.Content value="completed">
-              {/* Shipping And Checkout */}
-              completed
-            </Tabs.Content>
-            <Tabs.Content value="cancelled">
-              {/* Order Confirmation */}
-              cancelled
-            </Tabs.Content>
+            {/* Orders */}
+            <Stack spaceY={4} width={"full"} mt={4}>
+              {isLoading
+                ? Array.from({ length: 6 }).map((_, index) => (
+                    <Box
+                      key={index}
+                      height="160px"
+                      bg="gray.100"
+                      borderRadius="2xl"
+                      aria-hidden="true"
+                    />
+                  ))
+                : myOrders?.data?.data?.map((order) => (
+                    <OrderCard key={order.id} order={order} />
+                  ))}
+              {isError && (
+                <Stack align={"center"} py={5}>
+                  <Text textAlign="center">
+                    Failed to load orders. Please try again.
+                  </Text>
+                  <Button
+                    borderRadius={"3xl"}
+                    bgColor={"primary"}
+                    width="fit-content"
+                    onClick={() => refetch()}
+                  >
+                    Retry
+                  </Button>
+                </Stack>
+              )}
+            </Stack>
           </Tabs.Root>
 
-          <VStack>
-            <Pagination.Root count={20} pageSize={5} defaultPage={1}>
-              <ButtonGroup variant="ghost" size="xs">
-                <Pagination.Context>
-                  {({ pages }) =>
-                    pages.map((page, index) =>
-                      page.type === "page" ? (
-                        <Pagination.Item key={index} {...page} asChild>
-                          <IconButton
-                            variant={{ base: "ghost", _selected: "outline" }}
-                            borderRadius={"full"}
-                            aria-label={`Page ${page.value}`}
-                            bg={{
-                              base: "transparent",
-                              _selected: "secondary",
-                            }}
-                            borderColor={{
-                              base: "#1E1E1E33",
-                              _selected: "primary",
-                            }}
+          {totalOrders > 0 && (
+            <VStack>
+              <Pagination.Root
+                count={totalOrders}
+                pageSize={limit}
+                page={page}
+                onPageChange={(val) => handlePageChange(val.page)}
+                aria-label="Product pagination"
+              >
+                <ButtonGroup variant="ghost" size="xs">
+                  <Pagination.Context>
+                    {({ pages }) =>
+                      pages.map((page, index) =>
+                        page.type === "page" ? (
+                          <Pagination.Item key={index} {...page} asChild>
+                            <IconButton
+                              variant={{
+                                base: "ghost",
+                                _selected: "outline",
+                              }}
+                              borderRadius={"full"}
+                              aria-label={`Page ${page.value}`}
+                              bg={{
+                                base: "transparent",
+                                _selected: "secondary",
+                              }}
+                              borderColor={{
+                                base: "#1E1E1E33",
+                                _selected: "primary",
+                              }}
+                            >
+                              {page.value}
+                            </IconButton>
+                          </Pagination.Item>
+                        ) : (
+                          <Pagination.Ellipsis
+                            key={index}
+                            index={index}
+                            asChild
                           >
-                            {page.value}
-                          </IconButton>
-                        </Pagination.Item>
-                      ) : (
-                        <Pagination.Ellipsis key={index} index={index} asChild>
-                          <IconButton
-                            borderRadius={"full"}
-                            variant="ghost"
-                            aria-label="More pages"
-                          >
-                            ...
-                          </IconButton>
-                        </Pagination.Ellipsis>
+                            <IconButton
+                              borderRadius={"full"}
+                              variant="ghost"
+                              aria-label="More pages"
+                            >
+                              ...
+                            </IconButton>
+                          </Pagination.Ellipsis>
+                        )
                       )
-                    )
-                  }
-                </Pagination.Context>
+                    }
+                  </Pagination.Context>
 
-                <Pagination.PrevTrigger asChild>
-                  <IconButton
-                    aria-label="Previous page"
-                    variant={"outline"}
-                    size={"md"}
-                    borderRadius={"full"}
-                  >
-                    <LuChevronLeft />
-                  </IconButton>
-                </Pagination.PrevTrigger>
+                  <Pagination.PrevTrigger asChild>
+                    <IconButton
+                      aria-label="Previous page"
+                      variant={"outline"}
+                      size={"md"}
+                      borderRadius={"full"}
+                      // isDisabled={page === 1}
+                    >
+                      <LuChevronLeft />
+                    </IconButton>
+                  </Pagination.PrevTrigger>
 
-                <Pagination.NextTrigger asChild>
-                  <IconButton
-                    aria-label="Next page"
-                    variant={"outline"}
-                    size={"md"}
-                    borderRadius={"full"}
-                    borderColor={"#1E1E1E33"}
-                    bg={{
-                      base: "transparent",
-                      _hover: "secondary",
-                    }}
-                  >
-                    <LuChevronRight />
-                  </IconButton>
-                </Pagination.NextTrigger>
-              </ButtonGroup>
-            </Pagination.Root>
-          </VStack>
+                  <Pagination.NextTrigger asChild>
+                    <IconButton
+                      aria-label="Next page"
+                      variant={"outline"}
+                      size={"md"}
+                      borderRadius={"full"}
+                      borderColor={"#1E1E1E33"}
+                      bg={{
+                        base: "transparent",
+                        _hover: "secondary",
+                      }}
+                      // isDisabled={filters?.page >= pagination.pages}
+                    >
+                      <LuChevronRight />
+                    </IconButton>
+                  </Pagination.NextTrigger>
+                </ButtonGroup>
+              </Pagination.Root>
+            </VStack>
+          )}
+          {!isLoading && totalOrders < 1 && !isError && (
+            <EmptyItem>No order found!</EmptyItem>
+          )}
         </Stack>
       </Flex>
 

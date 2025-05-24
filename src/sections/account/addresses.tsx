@@ -23,6 +23,7 @@ import { toaster } from "@/components/ui/toaster";
 import EmptyItem from "@/components/shared/emptyItem";
 import { ICustomerAddress } from "@/utils/types";
 import LoadingItem from "@/components/shared/loadingItem";
+import { countryOptions, stateOptions } from "@/utils/constants";
 
 type Props = {};
 
@@ -345,11 +346,7 @@ const AddressesSection = (props: Props) => {
                   invalid: formik.touched.country && !!formik.errors.country,
                 }}
                 formErrorMessage={formik.errors.country}
-                options={[
-                  { value: "Nigeria", label: "Nigeria" },
-                  { value: "Ghana", label: "Ghana" },
-                  { value: "southAfrica", label: "South Africa" },
-                ]}
+                options={countryOptions}
                 label="Country"
                 placeholder="Select country"
                 searchPlaceholder="Search country..."
@@ -361,11 +358,11 @@ const AddressesSection = (props: Props) => {
                   invalid: formik.touched.state && !!formik.errors.state,
                 }}
                 formErrorMessage={formik.errors.state}
-                options={[
-                  { value: "lagos", label: "Lagos" },
-                  { value: "accra", label: "Accra" },
-                  { value: "benin", label: "Benin" },
-                ]}
+                options={
+                  formik.values.country == "Nigeria"
+                    ? stateOptions
+                    : [{ label: "Other", value: "other" }]
+                }
                 label="State"
                 placeholder="Select state"
                 searchPlaceholder="Search state..."
