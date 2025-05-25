@@ -68,7 +68,7 @@ const Header = () => {
     ?.filter((cat) => cat.type === "SKINCARE")
     ?.map((cat) => {
       return {
-        path: `product-categories/skin-care?category=${encodeURIComponent(
+        path: `product-categories/SKINCARE?category=${encodeURIComponent(
           cat.name
         )}`,
         label: cat.name,
@@ -78,7 +78,7 @@ const Header = () => {
     ?.filter((cat) => cat.type === "BATH & BODY")
     ?.map((cat) => {
       return {
-        path: `product-categories/bath-and-body?category=${encodeURIComponent(
+        path: `product-categories/BATH & BODY?category=${encodeURIComponent(
           cat.name
         )}`,
         label: cat.name,
@@ -124,33 +124,27 @@ const Header = () => {
   }, []);
 
   const mobileMenuLinks = [
-    { value: "/", title: "Home" },
-    { value: "/shop", title: "Shop" },
+    { path: "/", label: "Home" },
+    { path: "/shop", label: "Shop" },
     {
-      title: "Skin care",
+      label: "Skin care",
       submenu: true,
-      submenuItems: [
-        { value: "/track-order", title: "Track Order" },
-        { value: "/how-to-order", title: "How to Order" },
-      ],
+      submenuItems: skinCareOptions,
     },
     {
-      title: "Bath & body",
+      label: "Bath & body",
       submenu: true,
-      submenuItems: [
-        { value: "/track-order", title: "Track Order" },
-        { value: "/how-to-order", title: "How to Order" },
-      ],
+      submenuItems: bathAndBodyOptions,
     },
     {
-      title: "About Us",
+      label: "About Us",
       submenu: true,
       submenuItems: [
-        { value: "/company", title: "Company" },
-        { value: "/ceo", title: "CEO" },
+        { path: "/company", label: "Company" },
+        { path: "/ceo", label: "CEO" },
       ],
     },
-    { value: "/contact-us", title: "Contact Us" },
+    { path: "/contact-us", label: "Contact Us" },
   ];
 
   return (
@@ -589,10 +583,10 @@ const Header = () => {
                 >
                   {mobileMenuLinks.map((mobileMenu, index) => {
                     const isActiveItem =
-                      mobileMenu.value === pathname ||
+                      mobileMenu.path === pathname ||
                       (mobileMenu.submenu &&
-                        mobileMenu.submenuItems.some(
-                          (subItem) => subItem.value === pathname
+                        mobileMenu.submenuItems.some((subItem) =>
+                          subItem.path?.includes(decodeURIComponent(pathname))
                         ));
 
                     return (
@@ -614,7 +608,7 @@ const Header = () => {
                                   isActiveItem ? "2px solid #3A6E3D" : "none"
                                 }
                               >
-                                {mobileMenu.title}
+                                {mobileMenu.label}
                                 <Icon
                                   as={IoIosArrowDown}
                                   boxSize={6}
@@ -624,11 +618,11 @@ const Header = () => {
                             </Collapsible.Trigger>
                             <Collapsible.Content>
                               {mobileMenu.submenuItems.map((item, subIndex) => {
-                                const isActiveSubItem = item.value === pathname;
+                                const isActiveSubItem = item.path === pathname;
                                 return (
                                   <Box key={subIndex}>
                                     <Link
-                                      href={item.value}
+                                      href={item.path}
                                       style={{
                                         textDecoration: "none",
                                         // border: "none",
@@ -652,7 +646,7 @@ const Header = () => {
                                           : "none"
                                       }
                                     >
-                                      {item.title}
+                                      {item.label}
                                     </Link>
                                   </Box>
                                 );
@@ -661,7 +655,7 @@ const Header = () => {
                           </Collapsible.Root>
                         ) : (
                           <Link
-                            href={mobileMenu.value}
+                            href={mobileMenu.path}
                             style={{
                               textDecoration: "none",
                               // border: "none",
@@ -681,7 +675,7 @@ const Header = () => {
                               isActiveItem ? "2px solid #3A6E3D" : "none"
                             }
                           >
-                            {mobileMenu.title}
+                            {mobileMenu.label}
                           </Link>
                         )}
                       </Box>
@@ -711,7 +705,9 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isActive = links.some((link) => `/${link.path}` === pathname);
+  const isActive = links.some((link) =>
+    `/${link.path}`?.includes(decodeURIComponent(pathname))
+  );
 
   return (
     <MenuRoot>
@@ -759,7 +755,7 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
         {links.map((link, index) => (
           <MenuItem
             key={index}
-            value={link.label}
+            value={link.path}
             onClick={() => router.push(`/${link.path}`)}
             cursor={"pointer"}
             fontSize={"12px"}

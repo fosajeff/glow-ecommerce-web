@@ -5,10 +5,19 @@ import { CustomDialog, MessageDialog } from "@/components/shared/dialog";
 import { CustomInput, CustomTextArea } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { CustomSelect } from "@/components/shared/select";
-import { Button, Flex, HStack, Skeleton, Stack, Text } from "@chakra-ui/react";
+import {
+  Button,
+  Flex,
+  HStack,
+  Menu,
+  Portal,
+  Skeleton,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
 import React, { useState } from "react";
 import { GoPlus } from "react-icons/go";
-import { MdDelete } from "react-icons/md";
+import { MdDelete, MdMoreHoriz } from "react-icons/md";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -64,7 +73,6 @@ const AddressesSection = (props: Props) => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: IAddress) => {
-      // console.log(values);
       if (currentAddress) {
         editAddressMutation.mutate({ id: currentAddress?.id, body: values });
       } else addAddressMutation.mutate(values);
@@ -186,16 +194,16 @@ const AddressesSection = (props: Props) => {
 
         <Stack width={"full"} spaceY={4}>
           {isLoading ? (
-            // Array.from(Array(2))?.map((_, idx) => (
-            //   <Skeleton
-            //     key={idx}
-            //     height={"150px"}
-            //     width={"full"}
-            //     borderRadius={"3xl"}
-            //   />
-            // ))
-            <LoadingItem>Loading addresses...</LoadingItem>
+            Array.from(Array(3)).map((_, i) => (
+              <Skeleton
+                key={i}
+                height={"150px"}
+                width={"full"}
+                borderRadius={"3xl"}
+              />
+            ))
           ) : (
+            // <LoadingItem>Loading addresses...</LoadingItem>
             <>
               {addressesData?.data?.data
                 ?.sort((a, b) => (b.default ? 1 : -1))
@@ -221,49 +229,80 @@ const AddressesSection = (props: Props) => {
                         >
                           {isDefaultAddress ? "Default Address" : "Address"}
                         </Text>
-                        <HStack>
-                          <Button
-                            borderRadius={"3xl"}
-                            px={6}
-                            color={"#1E1E1E"}
-                            fontWeight={600}
-                            variant={"outline"}
-                            fontSize={{ base: "12px", sm: "16px" }}
-                            onClick={() => handleEditAddress(address)}
-                          >
-                            Edit
-                          </Button>
 
-                          {!isDefaultAddress && (
-                            <>
-                              <Button
-                                borderRadius={"3xl"}
-                                px={6}
-                                color={"#1E1E1E"}
-                                fontWeight={600}
-                                variant={"outline"}
-                                fontSize={{ base: "12px", sm: "16px" }}
-                                loading={
-                                  setDefaultAddressMutation.isPending &&
-                                  processingAddressId === address.id
-                                }
-                                onClick={() => handleSetDefault(address.id)}
-                              >
-                                Set Default
-                              </Button>
-                              <Button
-                                borderRadius={"3xl"}
-                                px={6}
-                                color={"#EE3B3B"}
-                                fontWeight={600}
-                                variant={"outline"}
-                                fontSize={{ base: "12px", sm: "16px" }}
-                                onClick={() => handleDeleteAddress(address)}
-                              >
-                                Delete
-                                <MdDelete />
-                              </Button>
-                            </>
+                        <HStack>
+                          {isDefaultAddress && (
+                            <Button
+                              borderRadius={"3xl"}
+                              px={6}
+                              color={"#1E1E1E"}
+                              fontWeight={600}
+                              variant={"outline"}
+                              fontSize={{ base: "12px", sm: "16px" }}
+                              onClick={() => handleEditAddress(address)}
+                            >
+                              Edit
+                            </Button>
+                          )}
+
+                          {isDefaultAddress && (
+                            <Menu.Root closeOnSelect={false}>
+                              <Menu.Trigger asChild>
+                                <Button
+                                  borderRadius={"3xl"}
+                                  px={6}
+                                  color={"#1E1E1E"}
+                                  fontWeight={600}
+                                  variant={"outline"}
+                                  fontSize={{ base: "12px", sm: "16px" }}
+                                >
+                                  <MdMoreHoriz />
+                                </Button>
+                              </Menu.Trigger>
+                              <Portal>
+                                <Menu.Positioner>
+                                  <Menu.Content>
+                                    <Menu.Item value="edit">
+                                      <Button
+                                        border={"none"}
+                                        focusRing={"none"}
+                                        color={"#1E1E1E"}
+                                        fontWeight={600}
+                                        size={"sm"}
+                                        variant={"plain"}
+                                        fontSize={{ base: "12px", sm: "14px" }}
+                                        loading={
+                                          setDefaultAddressMutation.isPending &&
+                                          processingAddressId === address.id
+                                        }
+                                        onClick={() =>
+                                          handleSetDefault(address.id)
+                                        }
+                                      >
+                                        Set Default
+                                      </Button>
+                                    </Menu.Item>
+                                    <Menu.Item value="delete">
+                                      <Button
+                                        border={"none"}
+                                        focusRing={"none"}
+                                        color={"#EE3B3B"}
+                                        fontWeight={600}
+                                        size={"sm"}
+                                        variant={"plain"}
+                                        fontSize={{ base: "12px", sm: "16px" }}
+                                        onClick={() =>
+                                          handleDeleteAddress(address)
+                                        }
+                                      >
+                                        Delete
+                                        <MdDelete />
+                                      </Button>
+                                    </Menu.Item>
+                                  </Menu.Content>
+                                </Menu.Positioner>
+                              </Portal>
+                            </Menu.Root>
                           )}
                         </HStack>
                       </HStack>

@@ -228,7 +228,7 @@ interface DeliveryAddress {
   postal_code: string | null;
 }
 
-interface Stock {
+export interface Stock {
   id: string;
   sale_id: string;
   stock_id: string;

@@ -46,7 +46,7 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
   const params = await searchParams;
   // Parse search params with defaults
   const page = parseInt(params?.page || "1");
-  const limit = 2;
+  const limit = 12;
   const category = params?.category || "";
   const name = params?.name || "";
 
@@ -98,6 +98,8 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
           start_price,
           end_price,
           sort,
+          sortBy,
+          sortDirection,
         }}
       />
       <Footer />

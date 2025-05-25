@@ -1,7 +1,7 @@
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { Box, Button, Stack, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Link, Stack, Text, VStack } from "@chakra-ui/react";
 import { getFeaturedProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
 
@@ -66,15 +66,20 @@ const FeaturedProducts = async () => {
         </Box>
 
         <VStack>
-          <Button
+          <Link
+            href="/shop"
             borderRadius={"full"}
             border={"1px solid #1E1E1E80"}
-            variant={"solid"}
+            px={4}
+            py={2}
+            focusRing={"none"}
             bg={"white"}
             color={"#1E1E1E"}
+            textDecoration={"none"}
+            fontWeight={500}
           >
             See all products
-          </Button>
+          </Link>
         </VStack>
       </Stack>
     </SectionWrapper>

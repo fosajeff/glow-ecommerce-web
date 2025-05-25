@@ -49,7 +49,6 @@ const ResetPasswordSection = () => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: IResetPassword) => {
-      // console.log(values);
       resetPasswordMutation.mutate({
         token: "",
         password: values.password,
