@@ -35,10 +35,13 @@ import { RxHamburgerMenu } from "react-icons/rx";
 import { useCart } from "@/features/cart/useCart";
 import { useAuth } from "@/features/auth/useAuth";
 import HeaderHoverCard from "./headerHoverCard";
-import { IProduct } from "@/utils/types";
+import { IProduct, IProductCategory } from "@/utils/types";
 import { useDebounce } from "use-debounce";
 import { useQuery } from "@tanstack/react-query";
-import { getOnlineStockFn } from "@/features/product/productApi";
+import {
+  getOnlineStockFn,
+  getProductCategoriesFn,
+} from "@/features/product/productApi";
 
 const Header = () => {
   const pathname = usePathname();
@@ -53,6 +56,34 @@ const Header = () => {
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
   const { totalItems } = useCart();
   const { isAuthenticated } = useAuth();
+
+  const { data: categoriesResponse } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getProductCategoriesFn,
+  });
+
+  const categories = categoriesResponse?.data?.data || [];
+
+  const skinCareOptions = categories
+    ?.filter((cat) => cat.type === "SKINCARE")
+    ?.map((cat) => {
+      return {
+        path: `product-categories/skin-care?category=${encodeURIComponent(
+          cat.name
+        )}`,
+        label: cat.name,
+      };
+    });
+  const bathAndBodyOptions = categories
+    ?.filter((cat) => cat.type === "BATH & BODY")
+    ?.map((cat) => {
+      return {
+        path: `product-categories/bath-and-body?category=${encodeURIComponent(
+          cat.name
+        )}`,
+        label: cat.name,
+      };
+    });
 
   const filteredCurrencyList = currencyList.filter((item) => item !== currency);
 
@@ -363,24 +394,8 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              <NavLinkMenu
-                title="Skin care"
-                links={[
-                  {
-                    path: `product-categories/skin-care?category=Baby Oil`,
-                    label: "Baby Oil",
-                  },
-                ]}
-              />{" "}
-              <NavLinkMenu
-                title="Bath & body"
-                links={[
-                  {
-                    path: `product-categories/bath-and-body?category=Creams & Lotions`,
-                    label: "Creams & Lotions",
-                  },
-                ]}
-              />
+              <NavLinkMenu title="Skin care" links={skinCareOptions} />{" "}
+              <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
               <NavLinkMenu
                 title="About us"
                 links={[
@@ -394,26 +409,7 @@ const Header = () => {
             </HStack>
 
             {/* SEARCH */}
-            {/* <InputGroup
-              endElement={<IoSearchOutline size={20} />}
-              zIndex={999}
-              width={{ base: "full", sm: "full", md: "fit-content" }}
-            >
-              <Input
-                type="search"
-                placeholder="Search products"
-                width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
-                height={{ base: "40px", sm: "40px", md: "35px" }}
-                borderRadius={"20px"}
-                focusRingColor={"primary"}
-                borderColor={"#5757574D"}
-                _placeholder={{
-                  color: "#9A9A9A",
-                  fontSize: "14px",
-                }}
-                
-              />
-            </InputGroup> */}
+
             <Box
               position="relative"
               width={{ base: "full", sm: "full", md: "fit-content" }}
@@ -453,6 +449,7 @@ const Header = () => {
                   height={{ base: "40px", sm: "40px", md: "35px" }}
                   borderRadius={"20px"}
                   focusRingColor={"primary"}
+                  _focus={{ fontSize: "16px" }}
                   borderColor={"#5757574D"}
                   _placeholder={{
                     color: "#9A9A9A",
@@ -531,9 +528,8 @@ const Header = () => {
                           textAlign="center"
                           fontWeight="medium"
                           color="primary"
-                          borderTop="1px solid"
-                          borderColor="gray.100"
-                          onClick={clearSearch}
+                          border={"none"}
+                          focusRing={"none"}
                         >
                           View all results
                         </Link>

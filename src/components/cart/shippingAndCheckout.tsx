@@ -34,6 +34,7 @@ import { CustomDialog } from "../shared/dialog";
 import { getAddressesFn } from "@/features/addresses/addressesApi";
 import { CustomInput, CustomTextArea } from "../shared/inputs";
 import { MdCheck } from "react-icons/md";
+import { countryOptions, stateOptions } from "@/utils/constants";
 
 type Props = {};
 
@@ -314,21 +315,18 @@ const ShippingAndCheckout = ({}: Props) => {
                   </Text>
                   <Flex gap={6}>
                     <CustomSelect
-                      options={[
-                        { value: "Nigeria", label: "Nigeria" },
-                        { value: "Ghana", label: "Ghana" },
-                        { value: "southAfrica", label: "South Africa" },
-                      ]}
+                      options={countryOptions}
                       label="Country"
                       placeholder="Select country"
                       searchPlaceholder="Search country..."
                     />
                     <CustomSelect
-                      options={[
-                        { value: "lagos", label: "Lagos" },
-                        { value: "enugu", label: "Enugu" },
-                        { value: "benin", label: "Benin" },
-                      ]}
+                      options={
+                        // formik.values.country == "Nigeria"
+                        //   ?
+                        stateOptions
+                        // : [{ label: "Other", value: "other" }]
+                      }
                       label="State"
                       placeholder="Select state"
                       searchPlaceholder="Search state..."

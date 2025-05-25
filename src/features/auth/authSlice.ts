@@ -26,7 +26,7 @@ const initialState: IAuthState = {
 };
 
 export const authSlice = createSlice({
-  name: "auth",
+  name: "jennysGlowAppAuth",
   initialState,
   reducers: {
     authLogin(state, action: PayloadAction<{ customer: any }>) {

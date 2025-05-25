@@ -3,25 +3,13 @@
 import AccountMenu from "@/components/account/menu";
 import { CartItem } from "@/components/cart/cartItem";
 import { CustomDialog } from "@/components/shared/dialog";
+import EmptyItem from "@/components/shared/emptyItem";
 import { CustomInput, CustomTextArea } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { CustomSelect } from "@/components/shared/select";
 import { useWishlist } from "@/features/wishlist/useWishlist";
-import { IProduct } from "@/utils/types";
-import {
-  Button,
-  ButtonGroup,
-  Flex,
-  HStack,
-  IconButton,
-  Pagination,
-  Skeleton,
-  Stack,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { Button, Flex, HStack, Skeleton, Stack } from "@chakra-ui/react";
 import React, { useState } from "react";
-import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
 const WishlistSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -49,6 +37,10 @@ const WishlistSection = () => {
             : wishlist?.data?.data?.map((wishlist: any) => (
                 <CartItem key={wishlist?.id} product={wishlist} isWishlist />
               ))}
+
+          {!isLoading && wishlist?.data?.pagination?.total < 1 && (
+            <EmptyItem>Your wishlist is empty!</EmptyItem>
+          )}
 
           {/* <VStack>
             <Pagination.Root count={20} pageSize={5} defaultPage={1}>

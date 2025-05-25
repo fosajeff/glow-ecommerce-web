@@ -20,6 +20,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { toaster } from "../ui/toaster";
+import { useAuth } from "@/features/auth/useAuth";
 
 type Props = {
   product: any;
@@ -28,7 +29,6 @@ type Props = {
 
 export const CartItem = ({ product, isWishlist = false }: Props) => {
   const isMobile = useBreakpointValue({ base: true, md: false });
-  console.log(product);
   const productId = product?.stock?.id;
 
   const {
@@ -41,13 +41,14 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
     increaseQuantity,
     decreaseQuantity,
   } = useCart();
+  const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const inWishlist = isInWishlist(productId);
 
   const [localQuantity, setLocalQuantity] = useState<number>(
     getItemQuantity(productId) || 1
   );
-  const [pendingDelta, setPendingDelta] = useState<number>(0); // Track accumulated changes
+  const [pendingDelta, setPendingDelta] = useState<number>(0);
 
   // Debounce the sync operation
   const debouncedSync = useDebouncedCallback(() => {
@@ -60,13 +61,13 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
           quantity: Math.abs(pendingDelta),
         });
       }
-      setPendingDelta(0); // Reset after sync
+      setPendingDelta(0);
     }
-  }, 1000); // 1 second debounce
+  }, 1000);
 
   const syncQuantity = (delta: number) => {
-    setPendingDelta((prev) => prev + delta); // Accumulate changes
-    debouncedSync(); // Trigger debounced sync
+    setPendingDelta((prev) => prev + delta);
+    debouncedSync();
   };
 
   const handleIncrement = () => {
@@ -102,6 +103,12 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
   };
 
   const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to add product to cart!",
+        type: "error",
+      });
+    }
     if (!product?.stock?.quantity) {
       toaster.create({
         title: "Product unavailable",

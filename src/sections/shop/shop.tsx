@@ -4,12 +4,7 @@ import EmptyItem from "@/components/shared/emptyItem";
 import ProductCard from "@/components/shared/productCard";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { getOnlineStockFn } from "@/features/product/productApi";
-import {
-  IPagination,
-  IProduct,
-  IProductCategory,
-  IProductQueryParams,
-} from "@/utils/types";
+import { IProduct, IProductCategory, IProductQueryParams } from "@/utils/types";
 import {
   Box,
   Button,
@@ -33,7 +28,7 @@ import {
 } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
@@ -100,6 +95,31 @@ const ShopSection = ({
     "price-high-to-low": "Sort by price: high to low",
   };
 
+  type GroupedCategories = {
+    [key in "SKINCARE" | "BATH & BODY"]?: Array<{
+      title: string;
+      id: string;
+      count: number;
+    }>;
+  };
+
+  // Then use this type in your reduce function
+  const groupedCategories = categories.reduce<GroupedCategories>(
+    (acc, category) => {
+      const type = category.type as CategoryType;
+      if (!acc[type]) {
+        acc[type] = [];
+      }
+      acc[type]?.push({
+        title: category.name,
+        id: category.id,
+        count: category.stockCount || 0,
+      });
+      return acc;
+    },
+    {}
+  );
+
   // Format categories for the UI with actual counts from API if available
   const formattedCategories = categories.map((category) => ({
     title: category.name,
@@ -112,6 +132,73 @@ const ShopSection = ({
   const pagination = data?.pagination || initialPagination;
   const totalProducts = pagination.total;
 
+  // Type for the filter values
+  type SortFilter = (typeof FilterList)[number];
+
+  // Function to handle sort changes
+  const handleSortChange = (sortValue: SortFilter) => {
+    let sortBy = "";
+    let sortDirection = "";
+
+    switch (sortValue) {
+      case "latest":
+        sortBy = "createdAt";
+        sortDirection = "DESC";
+        break;
+      case "price-low-to-high":
+        sortBy = "price";
+        sortDirection = "ASC";
+        break;
+      case "price-high-to-low":
+        sortBy = "price";
+        sortDirection = "DESC";
+        break;
+      case "popularity":
+        sortBy = "popularity";
+        sortDirection = "DESC";
+        break;
+      case "default":
+      default:
+        sortBy = "";
+        sortDirection = "";
+        break;
+    }
+
+    // Update filters state
+    const updatedFilters = {
+      ...filters,
+      sort: sortValue,
+      sortBy,
+      sortDirection,
+      page: 1, // Reset to first page when changing sort
+    };
+
+    setFilters(updatedFilters);
+
+    // Update URL params
+    const params = new URLSearchParams();
+    if (sortValue !== "default") {
+      params.set("sort", sortValue);
+      if (sortBy) params.set("sortBy", sortBy);
+      if (sortDirection) params.set("sortDirection", sortDirection);
+    }
+
+    // Keep existing filters in URL
+    if (updatedFilters.category)
+      params.set("category", updatedFilters.category);
+    if (updatedFilters.start_price)
+      params.set("start_price", updatedFilters.start_price.toString());
+    if (updatedFilters.end_price)
+      params.set("end_price", updatedFilters.end_price.toString());
+
+    // Update router
+    isProdutCateory
+      ? router.push(`/product-categories/${slug}?${params.toString()}`, {
+          scroll: false,
+        })
+      : router.push(`/shop?${params.toString()}`, { scroll: false });
+  };
+
   const handleFilterChange = (newFilters: Partial<IProductQueryParams>) => {
     const updatedFilters = { ...filters, ...newFilters, page: 1 };
     setFilters(updatedFilters);
@@ -120,12 +207,10 @@ const ShopSection = ({
     const params = new URLSearchParams();
     if (updatedFilters.category)
       params.set("category", updatedFilters.category);
-    if (updatedFilters.minPrice)
-      params.set("minPrice", updatedFilters.minPrice.toString());
-    if (updatedFilters.maxPrice)
-      params.set("maxPrice", updatedFilters.maxPrice.toString());
-    if (updatedFilters.sort && updatedFilters.sort !== "default")
-      params.set("sort", updatedFilters.sort);
+    if (updatedFilters.start_price)
+      params.set("start_price", updatedFilters.start_price.toString());
+    if (updatedFilters.end_price)
+      params.set("end_price", updatedFilters.end_price.toString());
 
     isProdutCateory
       ? router.push(`/product-categories/${slug}?${params.toString()}`, {
@@ -152,12 +237,14 @@ const ShopSection = ({
   const handleResetFilters = () => {
     handleFilterChange({
       category: "",
-      minPrice: 0,
-      maxPrice: 60000,
+      start_price: "0",
+      end_price: "60000",
       sort: "default",
     });
     if (isMobile) setOpenMenu(false);
   };
+
+  type CategoryType = "SKINCARE" | "BATH & BODY";
 
   return (
     <>
@@ -238,7 +325,7 @@ const ShopSection = ({
                         <Menu.Item
                           key={item}
                           value={item}
-                          onClick={() => handleFilterChange({ sort: item })}
+                          onClick={() => handleSortChange(item as SortFilter)}
                           cursor={"pointer"}
                           fontSize={"12px"}
                           textTransform={"uppercase"}
@@ -262,8 +349,219 @@ const ShopSection = ({
             gap={4}
             justify={"space-between"}
           >
-            {/* Filter Card - Desktop */}
             <Flex
+              hideBelow={"md"}
+              width={"300px"}
+              borderRadius={"4xl"}
+              border={"1.5px solid #1E1E1E26"}
+              direction={"column"}
+              overflow={"hidden"}
+              position={"relative"}
+              px={3}
+              py={8}
+              as="aside"
+              aria-label="Product filters"
+            >
+              <Text
+                as="h2"
+                fontSize={"20px"}
+                fontWeight={400}
+                fontFamily={"var(--font-dm-serif-display)"}
+                color={"#3E3E3E"}
+                mb={5}
+              >
+                Product Categories
+              </Text>
+
+              <Box as="nav" aria-label="Product categories">
+                <Box
+                  borderLeft={
+                    filters.category === "" ? "1.5px solid #3A6E3D" : "none"
+                  }
+                  bg={filters.category === "" ? "main.50" : "none"}
+                >
+                  <Button
+                    variant="plain"
+                    width="100%"
+                    height={"30px"}
+                    px={2}
+                    justifyContent={"flex-start"}
+                    fontSize={"14px"}
+                    textTransform={"uppercase"}
+                    fontWeight={500}
+                    color={"#575757"}
+                    onClick={handleResetFilters}
+                    aria-current={filters.category === "" ? "page" : undefined}
+                  >
+                    ALL PRODUCTS
+                  </Button>
+                </Box>
+
+                {(Object.keys(groupedCategories) as CategoryType[]).map(
+                  (type) => (
+                    <Collapsible.Root key={type} defaultOpen={true}>
+                      <Box>
+                        <Collapsible.Trigger asChild>
+                          <Button
+                            variant="plain"
+                            width="100%"
+                            height={"30px"}
+                            px={2}
+                            justifyContent={"space-between"}
+                            fontSize={"14px"}
+                            textTransform={"uppercase"}
+                            fontWeight={500}
+                            color={"#575757"}
+                          >
+                            {type}
+                            <IoIosArrowDown />
+                          </Button>
+                        </Collapsible.Trigger>
+                      </Box>
+
+                      <Collapsible.Content>
+                        <Box pl={4}>
+                          {groupedCategories[type]?.map((category) => (
+                            <Box
+                              key={category.id}
+                              borderLeft={
+                                filters.category === category.title
+                                  ? "1.5px solid #3A6E3D"
+                                  : "none"
+                              }
+                              bg={
+                                filters.category === category.title
+                                  ? "main.50"
+                                  : "none"
+                              }
+                              _hover={{ bg: "gray.100" }}
+                            >
+                              <Button
+                                variant="plain"
+                                width="100%"
+                                height={"30px"}
+                                px={2}
+                                justifyContent={"flex-start"}
+                                fontSize={"14px"}
+                                // textTransform={"uppercase"}
+                                fontWeight={500}
+                                color={"#575757"}
+                                onClick={() =>
+                                  handleFilterChange({
+                                    category: category.title,
+                                  })
+                                }
+                                aria-current={
+                                  filters.category === category.title
+                                    ? "page"
+                                    : undefined
+                                }
+                              >
+                                {`${category.title} (${category.count})`}
+                              </Button>
+                            </Box>
+                          ))}
+                        </Box>
+                      </Collapsible.Content>
+                    </Collapsible.Root>
+                  )
+                )}
+              </Box>
+
+              {/* Price range */}
+              <Text
+                as="h2"
+                fontSize={"20px"}
+                fontWeight={400}
+                fontFamily={"var(--font-dm-serif-display)"}
+                color={"#3E3E3E"}
+                mb={5}
+                mt={8}
+              >
+                Price Range (₦)
+              </Text>
+
+              <Slider.Root
+                size={"sm"}
+                maxW="md"
+                value={[+filters.start_price!, +filters.end_price!]}
+                min={0}
+                max={60000}
+                step={500}
+                onValueChange={(val) =>
+                  handleFilterChange({
+                    start_price: val.value[0]?.toString(),
+                    end_price: val.value[1]?.toString(),
+                  })
+                }
+                minStepsBetweenThumbs={8}
+                aria-label={["Price", "range", "slider"]}
+              >
+                <Slider.Control focusRing={"none"} border={"none"}>
+                  <Slider.Track bg={"secondary"}>
+                    <Slider.Range bg={"primary"} />
+                  </Slider.Track>
+
+                  <Slider.Thumb
+                    index={0}
+                    bg={"primary"}
+                    borderColor={"primary"}
+                    aria-label="Minimum price"
+                  >
+                    <Slider.HiddenInput />
+                  </Slider.Thumb>
+                  <Slider.Thumb
+                    index={1}
+                    bg={"primary"}
+                    borderColor={"primary"}
+                    aria-label="Maximum price"
+                  >
+                    <Slider.HiddenInput />
+                  </Slider.Thumb>
+                </Slider.Control>
+              </Slider.Root>
+
+              <HStack justify={"space-between"}>
+                <Stack spaceY={0} gap={0}>
+                  <Text fontSize={"10px"} fontWeight={400} color={"#575757"}>
+                    Min
+                  </Text>
+                  <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
+                    ₦{filters.start_price?.toLocaleString()}
+                  </Text>
+                </Stack>
+                <Stack spaceY={0} gap={0}>
+                  <Text
+                    textAlign={"right"}
+                    fontSize={"10px"}
+                    fontWeight={400}
+                    color={"#575757"}
+                  >
+                    Max
+                  </Text>
+                  <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
+                    ₦{filters.end_price?.toLocaleString()}
+                  </Text>
+                </Stack>
+              </HStack>
+
+              <HStack gap={4} width="full" mt={5} justify={"center"}>
+                <Button
+                  flex={1}
+                  borderRadius={"20px"}
+                  fontSize={{ base: "14px", sm: "16px" }}
+                  fontWeight={600}
+                  variant="outline"
+                  border={"1px solid #1E1E1E4D"}
+                  onClick={handleResetFilters}
+                  aria-label="Reset all filters"
+                >
+                  Reset filters
+                </Button>
+              </HStack>
+            </Flex>
+            {/* Filter Card - Desktop */}
+            {/* <Flex
               hideBelow={"md"}
               width={"300px"}
               borderRadius={"4xl"}
@@ -359,14 +657,14 @@ const ShopSection = ({
               <Slider.Root
                 size={"sm"}
                 maxW="md"
-                value={[filters.minPrice!, filters.maxPrice!]}
+                value={[filters.start_price !, filters.end_price!]}
                 min={0}
                 max={60000}
                 step={500}
                 onValueChange={(val) =>
                   handleFilterChange({
-                    minPrice: val.value[0],
-                    maxPrice: val.value[1],
+                    start_price : val.value[0],
+                    end_price: val.value[1],
                   })
                 }
                 minStepsBetweenThumbs={8}
@@ -402,7 +700,7 @@ const ShopSection = ({
                     Min
                   </Text>
                   <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{filters.minPrice?.toLocaleString()}
+                    ₦{filters.start_price ?.toLocaleString()}
                   </Text>
                 </Stack>
                 <Stack spaceY={0} gap={0}>
@@ -415,7 +713,7 @@ const ShopSection = ({
                     Max
                   </Text>
                   <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{filters.maxPrice?.toLocaleString()}
+                    ₦{filters.end_price?.toLocaleString()}
                   </Text>
                 </Stack>
               </HStack>
@@ -436,7 +734,7 @@ const ShopSection = ({
                   </Button>
                 </HStack>
               )}
-            </Flex>
+            </Flex> */}
 
             {/* Product Listing */}
             <Stack
@@ -565,7 +863,9 @@ const ShopSection = ({
                       </Pagination.Root>
                     </VStack>
                   )}
-                  {totalProducts < 1 && <EmptyItem>No data found!</EmptyItem>}
+                  {totalProducts < 1 && (
+                    <EmptyItem>No product found!</EmptyItem>
+                  )}
                 </>
               )}
             </Stack>
@@ -707,14 +1007,14 @@ const ShopSection = ({
                   <Slider.Root
                     size={"sm"}
                     maxW="md"
-                    value={[filters?.minPrice!, filters?.maxPrice!]}
+                    value={[+filters?.start_price!, +filters?.end_price!]}
                     min={0}
                     max={60000}
                     step={500}
                     onValueChange={(val) =>
                       handleFilterChange({
-                        minPrice: val.value[0],
-                        maxPrice: val.value[1],
+                        start_price: val.value[0]?.toString(),
+                        end_price: val.value[1]?.toString(),
                       })
                     }
                     minStepsBetweenThumbs={8}
@@ -758,7 +1058,7 @@ const ShopSection = ({
                         fontWeight={400}
                         color={"#1E1E1E"}
                       >
-                        ₦{filters.minPrice?.toLocaleString()}
+                        ₦{filters.start_price?.toLocaleString()}
                       </Text>
                     </Stack>
                     <Stack spaceY={0} gap={0}>
@@ -775,7 +1075,7 @@ const ShopSection = ({
                         fontWeight={400}
                         color={"#1E1E1E"}
                       >
-                        ₦{filters?.maxPrice?.toLocaleString()}
+                        ₦{filters?.end_price?.toLocaleString()}
                       </Text>
                     </Stack>
                   </HStack>

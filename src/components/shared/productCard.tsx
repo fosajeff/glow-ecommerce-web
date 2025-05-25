@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { IProduct } from "@/utils/types";
@@ -17,6 +18,7 @@ import {
 import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
+import { toaster } from "../ui/toaster";
 
 interface Props {
   product: IProduct;
@@ -25,16 +27,25 @@ interface Props {
 const ProductCard = ({ product }: Props) => {
   if (!product) return null;
 
+  console.log(product);
+
   const { id, name, price, images, status } = product;
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
+  const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const inWishlist = isInWishlist(id);
 
   const { addToCart, isInCart, getItemQuantity, isAdding } = useCart();
 
   const handleAddToCart = (e: React.MouseEvent) => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to add product to cart!",
+        type: "error",
+      });
+    }
     e.preventDefault();
     e.stopPropagation();
     addToCart({ stockId: product.id, quantity: 1 });
@@ -103,24 +114,27 @@ const ProductCard = ({ product }: Props) => {
             >
               ₦{price?.toLocaleString()}
             </Text>
-            <HStack gap={1}>
-              <Text
-                fontWeight="600"
-                fontSize={{ base: "12px", sm: "12px", md: "14px" }}
-                lineHeight={"normal"}
-                letterSpacing={"4%"}
-                color={"#57575780"}
-              >
-                {5}
-              </Text>
 
-              <Image
-                width={{ base: "12px", sm: "14px", md: "17px" }}
-                height={{ base: "12px", sm: "12px", md: "16px" }}
-                src="/star-fill.svg"
-                alt={"star"}
-              />
-            </HStack>
+            {Number(product?.rating) > 0 && (
+              <HStack gap={1}>
+                <Text
+                  fontWeight="600"
+                  fontSize={{ base: "12px", sm: "12px", md: "14px" }}
+                  lineHeight={"normal"}
+                  letterSpacing={"4%"}
+                  color={"#57575780"}
+                >
+                  {product?.rating}
+                </Text>
+
+                <Image
+                  width={{ base: "12px", sm: "14px", md: "17px" }}
+                  height={{ base: "12px", sm: "12px", md: "16px" }}
+                  src="/star-fill.svg"
+                  alt={"star"}
+                />
+              </HStack>
+            )}
           </HStack>
 
           {!outOfStock && hasOldPrice && (
