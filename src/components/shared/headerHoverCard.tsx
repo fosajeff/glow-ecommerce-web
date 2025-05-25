@@ -97,6 +97,10 @@ const HeaderHoverCard = ({
                 border: "none",
               }}
               focusRing={"none"}
+              _hover={{
+                color: "primary",
+                textDecoration: "underline",
+              }}
               fontWeight={400}
               color={"#575757"}
             >

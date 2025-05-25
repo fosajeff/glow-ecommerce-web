@@ -6,9 +6,9 @@ type Props = {
 
 const CustomTag = ({ value }: Props) => {
   const getColorPalette = () => {
-    if (value === "COMPLETED") return "green";
-    if (value === "CANCELLED") return "red";
-    if (value === "PENDING") return "blue";
+    if (value === "DELIVERED") return "green";
+    if (value === "SHIPPED") return "blue";
+    if (value === "PENDING") return "orange";
     return "gray";
   };
 
@@ -55,7 +55,7 @@ const CustomTag = ({ value }: Props) => {
       px={3}
       py={1}
     >
-      <Tag.Label textTransform="lowercase">{value}</Tag.Label>
+      <Tag.Label textTransform="capitalize">{value}</Tag.Label>
     </Tag.Root>
   );
 };

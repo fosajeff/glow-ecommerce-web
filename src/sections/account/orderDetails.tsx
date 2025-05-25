@@ -1,7 +1,7 @@
 "use client";
 
 import AccountMenu from "@/components/account/menu";
-import { CustomDialog } from "@/components/shared/dialog";
+import { CustomDialog, MessageDialog } from "@/components/shared/dialog";
 import { CustomInput, CustomTextArea } from "@/components/shared/inputs";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
@@ -25,10 +25,13 @@ import { useFormik } from "formik";
 import { useMutation } from "@tanstack/react-query";
 import { postReviewFn } from "@/features/reviews/reviewApi";
 import { toaster } from "@/components/ui/toaster";
+import { StockSelect } from "@/components/products/selectProduct";
+import { Stock } from "@/utils/types";
 
 const OrderDetailsSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const { order } = useOrder();
 
   const schema = Yup.object().shape({
@@ -40,7 +43,7 @@ const OrderDetailsSection = () => {
 
   const formik = useFormik({
     initialValues: {
-      stockId: order?.id,
+      stockId: order?.stocks[0]?.id,
       rating: 0,
       review: "",
     },
@@ -48,7 +51,6 @@ const OrderDetailsSection = () => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values) => {
-      // console.log(values);
       addReveiwMutation.mutate({
         rating: parseInt(values.rating?.toString()),
         stockId: values.stockId,
@@ -111,7 +113,7 @@ const OrderDetailsSection = () => {
                   <CustomTag value={order?.shippingStatus as string} />
                 </HStack>
               </Stack>
-              {order?.shippingStatus === "PENDING" && (
+              {order?.shippingStatus === "DELIVERED" && (
                 <Button
                   borderRadius={"20px"}
                   color={"white"}
@@ -412,6 +414,11 @@ const OrderDetailsSection = () => {
       >
         <form onSubmit={formik.handleSubmit} noValidate>
           <Stack spaceY={4}>
+            <StockSelect
+              stocks={order?.stocks || []}
+              defaultValue={order?.stocks?.[0]?.id}
+              onStockSelect={setSelectedStock}
+            />
             <Field.Root
               required
               invalid={formik.touched.rating && !!formik.errors.rating}
@@ -481,6 +488,16 @@ const OrderDetailsSection = () => {
           </Stack>
         </form>
       </CustomDialog>
+
+      {/* SUCCESSFUL REVIEW  */}
+      <MessageDialog
+        isOpen={isSuccessful}
+        onOpenChange={() => setIsSuccessful(false)}
+        type="success"
+        title="Review Submitted"
+      >
+        <Text fontSize={"18px"}>Thank you for your feedback!</Text>
+      </MessageDialog>
     </SectionWrapper>
   );
 };

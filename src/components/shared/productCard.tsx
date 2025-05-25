@@ -27,8 +27,6 @@ interface Props {
 const ProductCard = ({ product }: Props) => {
   if (!product) return null;
 
-  console.log(product);
-
   const { id, name, price, images, status } = product;
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
@@ -84,7 +82,7 @@ const ProductCard = ({ product }: Props) => {
           minHeight={"200px"}
           objectFit="contain"
           src={images[0] || "/fallback.png"}
-          alt="Product Image"
+          alt={name}
           onError={(e) => {
             const target = e.currentTarget;
             target.onerror = null;

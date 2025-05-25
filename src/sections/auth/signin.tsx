@@ -52,7 +52,6 @@ const SignInSection = () => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: ISignin) => {
-      // console.log(values);
       signinMutation.mutate(values);
     },
   });

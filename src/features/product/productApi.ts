@@ -10,7 +10,7 @@ import {
 
 export const getFeaturedProductsFn = async () => {
   const response = await API.get<GenericResponse<DataResponse<IProduct[]>>>(
-    `/stocks/online-store?page=1&limit=4`
+    `/stocks/online-store?page=1&limit=8&featured=true`
   );
   return response.data;
 };
@@ -23,9 +23,7 @@ export const getProductCategoriesFn = async () => {
 };
 
 export const getBestSellerProductsFn = async () => {
-  const response = await API.get<GenericResponse<DataResponse<IProduct[]>>>(
-    `/stocks/online-store?page=1&limit=4`
-  );
+  const response = await API.get<any>(`/sales/most-performing`);
   return response.data;
 };
 
