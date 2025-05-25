@@ -12,6 +12,7 @@ const CategoryCard = ({ category }: Props) => {
   const { name } = category;
   return (
     <Link
+      href={`/shop?category=${name}`}
       display={"flex"}
       borderRadius={{ base: "2xl", sm: "2xl", md: "3xl" }}
       p={4}
@@ -21,6 +22,7 @@ const CategoryCard = ({ category }: Props) => {
       justifyContent={"center"}
       textDecoration={"none"}
       bg={"#F4F4F4"}
+      focusRing={"none"}
     >
       <VStack>
         <Image
@@ -34,6 +36,7 @@ const CategoryCard = ({ category }: Props) => {
           fontFamily={"var(--font-dm-serif-display)"}
           letterSpacing={"1px"}
           textAlign={"center"}
+          lineHeight={"24px"}
         >
           {name}
         </Text>

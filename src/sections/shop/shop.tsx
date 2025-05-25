@@ -167,36 +167,36 @@ const ShopSection = ({
     // Update filters state
     const updatedFilters = {
       ...filters,
-      sort: sortValue,
+      // sort: sortValue,
       sortBy,
       sortDirection,
-      page: 1, // Reset to first page when changing sort
+      page: 1,
     };
 
     setFilters(updatedFilters);
 
-    // Update URL params
-    const params = new URLSearchParams();
-    if (sortValue !== "default") {
-      params.set("sort", sortValue);
-      if (sortBy) params.set("sortBy", sortBy);
-      if (sortDirection) params.set("sortDirection", sortDirection);
-    }
+    // // Update URL params
+    // const params = new URLSearchParams();
+    // if (sortValue !== "default") {
+    //   params.set("sort", sortValue);
+    //   if (sortBy) params.set("sortBy", sortBy);
+    //   if (sortDirection) params.set("sortDirection", sortDirection);
+    // }
 
-    // Keep existing filters in URL
-    if (updatedFilters.category)
-      params.set("category", updatedFilters.category);
-    if (updatedFilters.start_price)
-      params.set("start_price", updatedFilters.start_price.toString());
-    if (updatedFilters.end_price)
-      params.set("end_price", updatedFilters.end_price.toString());
+    // // Keep existing filters in URL
+    // if (updatedFilters.category)
+    //   params.set("category", updatedFilters.category);
+    // if (updatedFilters.start_price)
+    //   params.set("start_price", updatedFilters.start_price.toString());
+    // if (updatedFilters.end_price)
+    //   params.set("end_price", updatedFilters.end_price.toString());
 
-    // Update router
-    isProdutCateory
-      ? router.push(`/product-categories/${slug}?${params.toString()}`, {
-          scroll: false,
-        })
-      : router.push(`/shop?${params.toString()}`, { scroll: false });
+    // // Update router
+    // isProdutCateory
+    //   ? router.push(`/product-categories/${slug}?${params.toString()}`, {
+    //       scroll: false,
+    //     })
+    //   : router.push(`/shop?${params.toString()}`, { scroll: false });
   };
 
   const handleFilterChange = (newFilters: Partial<IProductQueryParams>) => {
@@ -236,7 +236,7 @@ const ShopSection = ({
 
   const handleResetFilters = () => {
     handleFilterChange({
-      category: "",
+      category: isProdutCateory ? filters.category : "",
       start_price: "0",
       end_price: "60000",
       sort: "default",
@@ -370,100 +370,152 @@ const ShopSection = ({
                 color={"#3E3E3E"}
                 mb={5}
               >
-                Product Categories
+                {isProdutCateory
+                  ? decodeURIComponent(slug as string)
+                  : "Product Categories"}
               </Text>
-
               <Box as="nav" aria-label="Product categories">
-                <Box
-                  borderLeft={
-                    filters.category === "" ? "1.5px solid #3A6E3D" : "none"
-                  }
-                  bg={filters.category === "" ? "main.50" : "none"}
-                >
-                  <Button
-                    variant="plain"
-                    width="100%"
-                    height={"30px"}
-                    px={2}
-                    justifyContent={"flex-start"}
-                    fontSize={"14px"}
-                    textTransform={"uppercase"}
-                    fontWeight={500}
-                    color={"#575757"}
-                    onClick={handleResetFilters}
-                    aria-current={filters.category === "" ? "page" : undefined}
+                {!isProdutCateory && (
+                  <Box
+                    borderLeft={
+                      filters.category === "" ? "1.5px solid #3A6E3D" : "none"
+                    }
+                    bg={filters.category === "" ? "main.50" : "none"}
                   >
-                    ALL PRODUCTS
-                  </Button>
-                </Box>
+                    <Button
+                      variant="plain"
+                      width="100%"
+                      height={"30px"}
+                      px={2}
+                      justifyContent={"flex-start"}
+                      fontSize={"14px"}
+                      textTransform={"uppercase"}
+                      fontWeight={500}
+                      color={"#575757"}
+                      onClick={handleResetFilters}
+                      aria-current={
+                        filters.category === "" ? "page" : undefined
+                      }
+                    >
+                      ALL PRODUCTS
+                    </Button>
+                  </Box>
+                )}
 
-                {(Object.keys(groupedCategories) as CategoryType[]).map(
-                  (type) => (
-                    <Collapsible.Root key={type} defaultOpen={true}>
-                      <Box>
-                        <Collapsible.Trigger asChild>
-                          <Button
-                            variant="plain"
-                            width="100%"
-                            height={"30px"}
-                            px={2}
-                            justifyContent={"space-between"}
-                            fontSize={"14px"}
-                            textTransform={"uppercase"}
-                            fontWeight={500}
-                            color={"#575757"}
-                          >
-                            {type}
-                            <IoIosArrowDown />
-                          </Button>
-                        </Collapsible.Trigger>
+                {isProdutCateory ? (
+                  <Box>
+                    {groupedCategories[
+                      decodeURIComponent(slug as string) as CategoryType
+                    ]?.map((category) => (
+                      <Box
+                        key={category.id}
+                        borderLeft={
+                          filters.category === category.title
+                            ? "1.5px solid #3A6E3D"
+                            : "none"
+                        }
+                        bg={
+                          filters.category === category.title
+                            ? "main.50"
+                            : "none"
+                        }
+                        _hover={{ bg: "gray.100" }}
+                      >
+                        <Button
+                          variant="plain"
+                          width="100%"
+                          height={"30px"}
+                          px={2}
+                          justifyContent={"flex-start"}
+                          fontSize={"14px"}
+                          // textTransform={"uppercase"}
+                          fontWeight={500}
+                          color={"#575757"}
+                          onClick={() =>
+                            handleFilterChange({
+                              category: category.title,
+                            })
+                          }
+                          aria-current={
+                            filters.category === category.title
+                              ? "page"
+                              : undefined
+                          }
+                        >
+                          {`${category.title} (${category.count})`}
+                        </Button>
                       </Box>
-
-                      <Collapsible.Content>
-                        <Box pl={4}>
-                          {groupedCategories[type]?.map((category) => (
-                            <Box
-                              key={category.id}
-                              borderLeft={
-                                filters.category === category.title
-                                  ? "1.5px solid #3A6E3D"
-                                  : "none"
-                              }
-                              bg={
-                                filters.category === category.title
-                                  ? "main.50"
-                                  : "none"
-                              }
-                              _hover={{ bg: "gray.100" }}
+                    ))}
+                  </Box>
+                ) : (
+                  (Object.keys(groupedCategories) as CategoryType[]).map(
+                    (type) => (
+                      <Collapsible.Root key={type} defaultOpen={true}>
+                        <Box>
+                          <Collapsible.Trigger asChild>
+                            <Button
+                              variant="plain"
+                              width="100%"
+                              height={"30px"}
+                              px={2}
+                              justifyContent={"space-between"}
+                              fontSize={"14px"}
+                              textTransform={"uppercase"}
+                              fontWeight={500}
+                              color={"#575757"}
                             >
-                              <Button
-                                variant="plain"
-                                width="100%"
-                                height={"30px"}
-                                px={2}
-                                justifyContent={"flex-start"}
-                                fontSize={"14px"}
-                                // textTransform={"uppercase"}
-                                fontWeight={500}
-                                color={"#575757"}
-                                onClick={() =>
-                                  handleFilterChange({
-                                    category: category.title,
-                                  })
-                                }
-                                aria-current={
-                                  filters.category === category.title
-                                    ? "page"
-                                    : undefined
-                                }
-                              >
-                                {`${category.title} (${category.count})`}
-                              </Button>
-                            </Box>
-                          ))}
+                              {type}
+                              <IoIosArrowDown />
+                            </Button>
+                          </Collapsible.Trigger>
                         </Box>
-                      </Collapsible.Content>
-                    </Collapsible.Root>
+
+                        <Collapsible.Content>
+                          <Box pl={4}>
+                            {groupedCategories[type]?.map((category) => (
+                              <Box
+                                key={category.id}
+                                borderLeft={
+                                  filters.category === category.title
+                                    ? "1.5px solid #3A6E3D"
+                                    : "none"
+                                }
+                                bg={
+                                  filters.category === category.title
+                                    ? "main.50"
+                                    : "none"
+                                }
+                                _hover={{ bg: "gray.100" }}
+                              >
+                                <Button
+                                  variant="plain"
+                                  width="100%"
+                                  height={"30px"}
+                                  px={2}
+                                  justifyContent={"flex-start"}
+                                  fontSize={"14px"}
+                                  // textTransform={"uppercase"}
+                                  fontWeight={500}
+                                  color={"#575757"}
+                                  onClick={() =>
+                                    handleFilterChange({
+                                      category: category.title,
+                                    })
+                                  }
+                                  aria-current={
+                                    filters.category === category.title
+                                      ? "page"
+                                      : undefined
+                                  }
+                                >
+                                  {`${category.title} (${category.count})`}
+                                </Button>
+                              </Box>
+                            ))}
+                          </Box>
+                        </Collapsible.Content>
+                      </Collapsible.Root>
+                    )
                   )
                 )}
               </Box>
@@ -480,7 +532,6 @@ const ShopSection = ({
               >
                 Price Range (₦)
               </Text>
-
               <Slider.Root
                 size={"sm"}
                 maxW="md"
@@ -520,7 +571,6 @@ const ShopSection = ({
                   </Slider.Thumb>
                 </Slider.Control>
               </Slider.Root>
-
               <HStack justify={"space-between"}>
                 <Stack spaceY={0} gap={0}>
                   <Text fontSize={"10px"} fontWeight={400} color={"#575757"}>
@@ -544,7 +594,6 @@ const ShopSection = ({
                   </Text>
                 </Stack>
               </HStack>
-
               <HStack gap={4} width="full" mt={5} justify={"center"}>
                 <Button
                   flex={1}
@@ -560,181 +609,6 @@ const ShopSection = ({
                 </Button>
               </HStack>
             </Flex>
-            {/* Filter Card - Desktop */}
-            {/* <Flex
-              hideBelow={"md"}
-              width={"300px"}
-              borderRadius={"4xl"}
-              border={"1.5px solid #1E1E1E26"}
-              direction={"column"}
-              overflow={"hidden"}
-              position={"relative"}
-              px={3}
-              py={8}
-              as="aside"
-              aria-label="Product filters"
-            >
-              <Text
-                as="h2"
-                fontSize={"20px"}
-                fontWeight={400}
-                fontFamily={"var(--font-dm-serif-display)"}
-                color={"#3E3E3E"}
-                mb={5}
-              >
-                Product Categories
-              </Text>
-
-              <Box as="nav" aria-label="Product categories">
-                <Box
-                  borderLeft={
-                    filters.category === "" ? "1.5px solid #3A6E3D" : "none"
-                  }
-                >
-                  <Button
-                    variant="plain"
-                    width="100%"
-                    height={"30px"}
-                    px={2}
-                    justifyContent={"flex-start"}
-                    fontSize={"14px"}
-                    textTransform={"uppercase"}
-                    fontWeight={500}
-                    color={"#575757"}
-                    onClick={handleResetFilters}
-                    aria-current={filters.category === "" ? "page" : undefined}
-                  >
-                    ALL PRODUCTS
-                  </Button>
-                </Box>
-                {formattedCategories.map((category) => (
-                  <Box key={category.id}>
-                    <Box
-                      borderLeft={
-                        filters.category === category.title
-                          ? "1.5px solid #3A6E3D"
-                          : "none"
-                      }
-                    >
-                      <Button
-                        variant="plain"
-                        width="100%"
-                        height={"30px"}
-                        px={2}
-                        justifyContent={"flex-start"}
-                        fontSize={"14px"}
-                        textTransform={"uppercase"}
-                        fontWeight={500}
-                        color={"#575757"}
-                        onClick={() =>
-                          handleFilterChange({ category: category.title })
-                        }
-                        aria-current={
-                          filters.category === category.title
-                            ? "page"
-                            : undefined
-                        }
-                      >
-                        {`${category.title} (${category.count})`}
-                      </Button>
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-
-              <Text
-                as="h2"
-                fontSize={"20px"}
-                fontWeight={400}
-                fontFamily={"var(--font-dm-serif-display)"}
-                color={"#3E3E3E"}
-                mb={5}
-                mt={8}
-              >
-                Price Range (₦)
-              </Text>
-
-              <Slider.Root
-                size={"sm"}
-                maxW="md"
-                value={[filters.start_price !, filters.end_price!]}
-                min={0}
-                max={60000}
-                step={500}
-                onValueChange={(val) =>
-                  handleFilterChange({
-                    start_price : val.value[0],
-                    end_price: val.value[1],
-                  })
-                }
-                minStepsBetweenThumbs={8}
-                aria-label={["Price", "range", "slider"]}
-              >
-                <Slider.Control focusRing={"none"} border={"none"}>
-                  <Slider.Track bg={"secondary"}>
-                    <Slider.Range bg={"primary"} />
-                  </Slider.Track>
-
-                  <Slider.Thumb
-                    index={0}
-                    bg={"primary"}
-                    borderColor={"primary"}
-                    aria-label="Minimum price"
-                  >
-                    <Slider.HiddenInput />
-                  </Slider.Thumb>
-                  <Slider.Thumb
-                    index={1}
-                    bg={"primary"}
-                    borderColor={"primary"}
-                    aria-label="Maximum price"
-                  >
-                    <Slider.HiddenInput />
-                  </Slider.Thumb>
-                </Slider.Control>
-              </Slider.Root>
-
-              <HStack justify={"space-between"}>
-                <Stack spaceY={0} gap={0}>
-                  <Text fontSize={"10px"} fontWeight={400} color={"#575757"}>
-                    Min
-                  </Text>
-                  <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{filters.start_price ?.toLocaleString()}
-                  </Text>
-                </Stack>
-                <Stack spaceY={0} gap={0}>
-                  <Text
-                    textAlign={"right"}
-                    fontSize={"10px"}
-                    fontWeight={400}
-                    color={"#575757"}
-                  >
-                    Max
-                  </Text>
-                  <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{filters.end_price?.toLocaleString()}
-                  </Text>
-                </Stack>
-              </HStack>
-
-              {filters.category && (
-                <HStack gap={4} width="full" mt={8} justify={"center"}>
-                  <Button
-                    flex={1}
-                    borderRadius={"20px"}
-                    fontSize={{ base: "14px", sm: "16px" }}
-                    fontWeight={600}
-                    variant="outline"
-                    border={"1px solid #1E1E1E4D"}
-                    onClick={handleResetFilters}
-                    aria-label="Reset all filters"
-                  >
-                    Reset filters
-                  </Button>
-                </HStack>
-              )}
-            </Flex> */}
 
             {/* Product Listing */}
             <Stack
@@ -910,7 +784,7 @@ const ShopSection = ({
                 </Drawer.CloseTrigger>
               </HStack>
               <Drawer.Body px={2}>
-                <Flex
+                {/* <Flex
                   width={"full"}
                   borderRadius={"4xl"}
                   border={"1.5px solid #1E1E1E26"}
@@ -1105,6 +979,279 @@ const ShopSection = ({
                       aria-label="Apply filters"
                     >
                       Apply filters
+                    </Button>
+                  </HStack>
+                </Flex> */}
+                <Flex
+                  width={"full"}
+                  borderRadius={"4xl"}
+                  border={"1.5px solid #1E1E1E26"}
+                  direction={"column"}
+                  overflow={"hidden"}
+                  position={"relative"}
+                  px={3}
+                  py={8}
+                  as="nav"
+                  aria-label="Mobile filters"
+                >
+                  <Text
+                    as="h2"
+                    fontSize={"20px"}
+                    fontWeight={400}
+                    fontFamily={"var(--font-dm-serif-display)"}
+                    color={"#3E3E3E"}
+                    mb={5}
+                  >
+                    {isProdutCateory
+                      ? decodeURIComponent(slug as string)
+                      : "Product Categories"}
+                  </Text>
+                  <Box as="nav" aria-label="Product categories">
+                    {!isProdutCateory && (
+                      <Box
+                        borderLeft={
+                          filters.category === ""
+                            ? "1.5px solid #3A6E3D"
+                            : "none"
+                        }
+                        bg={filters.category === "" ? "main.50" : "none"}
+                      >
+                        <Button
+                          variant="plain"
+                          width="100%"
+                          height={"30px"}
+                          px={2}
+                          justifyContent={"flex-start"}
+                          fontSize={"14px"}
+                          textTransform={"uppercase"}
+                          fontWeight={500}
+                          color={"#575757"}
+                          onClick={handleResetFilters}
+                          aria-current={
+                            filters.category === "" ? "page" : undefined
+                          }
+                        >
+                          ALL PRODUCTS
+                        </Button>
+                      </Box>
+                    )}
+
+                    {isProdutCateory ? (
+                      <Box>
+                        {groupedCategories[
+                          decodeURIComponent(slug as string) as CategoryType
+                        ]?.map((category) => (
+                          <Box
+                            key={category.id}
+                            borderLeft={
+                              filters.category === category.title
+                                ? "1.5px solid #3A6E3D"
+                                : "none"
+                            }
+                            bg={
+                              filters.category === category.title
+                                ? "main.50"
+                                : "none"
+                            }
+                            _hover={{ bg: "gray.100" }}
+                          >
+                            <Button
+                              variant="plain"
+                              width="100%"
+                              height={"30px"}
+                              px={2}
+                              justifyContent={"flex-start"}
+                              fontSize={"14px"}
+                              // textTransform={"uppercase"}
+                              fontWeight={500}
+                              color={"#575757"}
+                              onClick={() =>
+                                handleFilterChange({
+                                  category: category.title,
+                                })
+                              }
+                              aria-current={
+                                filters.category === category.title
+                                  ? "page"
+                                  : undefined
+                              }
+                            >
+                              {`${category.title} (${category.count})`}
+                            </Button>
+                          </Box>
+                        ))}
+                      </Box>
+                    ) : (
+                      (Object.keys(groupedCategories) as CategoryType[]).map(
+                        (type) => (
+                          <Collapsible.Root key={type} defaultOpen={true}>
+                            <Box>
+                              <Collapsible.Trigger asChild>
+                                <Button
+                                  variant="plain"
+                                  width="100%"
+                                  height={"30px"}
+                                  px={2}
+                                  justifyContent={"space-between"}
+                                  fontSize={"14px"}
+                                  textTransform={"uppercase"}
+                                  fontWeight={500}
+                                  color={"#575757"}
+                                >
+                                  {type}
+                                  <IoIosArrowDown />
+                                </Button>
+                              </Collapsible.Trigger>
+                            </Box>
+
+                            <Collapsible.Content>
+                              <Box pl={4}>
+                                {groupedCategories[type]?.map((category) => (
+                                  <Box
+                                    key={category.id}
+                                    borderLeft={
+                                      filters.category === category.title
+                                        ? "1.5px solid #3A6E3D"
+                                        : "none"
+                                    }
+                                    bg={
+                                      filters.category === category.title
+                                        ? "main.50"
+                                        : "none"
+                                    }
+                                    _hover={{ bg: "gray.100" }}
+                                  >
+                                    <Button
+                                      variant="plain"
+                                      width="100%"
+                                      height={"30px"}
+                                      px={2}
+                                      justifyContent={"flex-start"}
+                                      fontSize={"14px"}
+                                      // textTransform={"uppercase"}
+                                      fontWeight={500}
+                                      color={"#575757"}
+                                      onClick={() =>
+                                        handleFilterChange({
+                                          category: category.title,
+                                        })
+                                      }
+                                      aria-current={
+                                        filters.category === category.title
+                                          ? "page"
+                                          : undefined
+                                      }
+                                    >
+                                      {`${category.title} (${category.count})`}
+                                    </Button>
+                                  </Box>
+                                ))}
+                              </Box>
+                            </Collapsible.Content>
+                          </Collapsible.Root>
+                        )
+                      )
+                    )}
+                  </Box>
+
+                  {/* Price range */}
+                  <Text
+                    as="h2"
+                    fontSize={"20px"}
+                    fontWeight={400}
+                    fontFamily={"var(--font-dm-serif-display)"}
+                    color={"#3E3E3E"}
+                    mb={5}
+                    mt={8}
+                  >
+                    Price Range (₦)
+                  </Text>
+                  <Slider.Root
+                    size={"sm"}
+                    maxW="md"
+                    value={[+filters.start_price!, +filters.end_price!]}
+                    min={0}
+                    max={60000}
+                    step={500}
+                    onValueChange={(val) =>
+                      handleFilterChange({
+                        start_price: val.value[0]?.toString(),
+                        end_price: val.value[1]?.toString(),
+                      })
+                    }
+                    minStepsBetweenThumbs={8}
+                    aria-label={["Price", "range", "slider"]}
+                  >
+                    <Slider.Control focusRing={"none"} border={"none"}>
+                      <Slider.Track bg={"secondary"}>
+                        <Slider.Range bg={"primary"} />
+                      </Slider.Track>
+
+                      <Slider.Thumb
+                        index={0}
+                        bg={"primary"}
+                        borderColor={"primary"}
+                        aria-label="Minimum price"
+                      >
+                        <Slider.HiddenInput />
+                      </Slider.Thumb>
+                      <Slider.Thumb
+                        index={1}
+                        bg={"primary"}
+                        borderColor={"primary"}
+                        aria-label="Maximum price"
+                      >
+                        <Slider.HiddenInput />
+                      </Slider.Thumb>
+                    </Slider.Control>
+                  </Slider.Root>
+                  <HStack justify={"space-between"}>
+                    <Stack spaceY={0} gap={0}>
+                      <Text
+                        fontSize={"10px"}
+                        fontWeight={400}
+                        color={"#575757"}
+                      >
+                        Min
+                      </Text>
+                      <Text
+                        fontSize={"12px"}
+                        fontWeight={400}
+                        color={"#1E1E1E"}
+                      >
+                        ₦{filters.start_price?.toLocaleString()}
+                      </Text>
+                    </Stack>
+                    <Stack spaceY={0} gap={0}>
+                      <Text
+                        textAlign={"right"}
+                        fontSize={"10px"}
+                        fontWeight={400}
+                        color={"#575757"}
+                      >
+                        Max
+                      </Text>
+                      <Text
+                        fontSize={"12px"}
+                        fontWeight={400}
+                        color={"#1E1E1E"}
+                      >
+                        ₦{filters.end_price?.toLocaleString()}
+                      </Text>
+                    </Stack>
+                  </HStack>
+                  <HStack gap={4} width="full" mt={5} justify={"center"}>
+                    <Button
+                      flex={1}
+                      borderRadius={"20px"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                      fontWeight={600}
+                      variant="outline"
+                      border={"1px solid #1E1E1E4D"}
+                      onClick={handleResetFilters}
+                      aria-label="Reset all filters"
+                    >
+                      Reset filters
                     </Button>
                   </HStack>
                 </Flex>

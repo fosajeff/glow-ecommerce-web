@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Flex,
+  Link,
   Separator,
   Stack,
   Text,
@@ -74,15 +75,20 @@ const BestSellingProducts = async () => {
           </Box>
 
           <VStack>
-            <Button
+            <Link
+              href="/shop"
               borderRadius={"full"}
               border={"1px solid #1E1E1E80"}
-              variant={"solid"}
+              px={4}
+              py={2}
+              focusRing={"none"}
               bg={"white"}
               color={"#1E1E1E"}
+              textDecoration={"none"}
+              fontWeight={500}
             >
               See all products
-            </Button>
+            </Link>
           </VStack>
         </Stack>
       </SectionWrapper>

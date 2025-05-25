@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Flex, Stack, Text, VStack } from "@chakra-ui/react";
+import { Button, Flex, Link, Stack, Text, VStack } from "@chakra-ui/react";
 import CategoryCard from "@/components/home/categoryCard";
 import { getProductCategoriesFn } from "@/features/product/productApi";
 import { IProductCategory } from "@/utils/types";
@@ -71,15 +71,20 @@ const ProductCategories = async () => {
       </Flex>
 
       <VStack>
-        <Button
+        <Link
+          href="/shop"
           borderRadius={"full"}
           border={"1px solid #1E1E1E80"}
-          variant={"solid"}
+          px={4}
+          py={2}
+          focusRing={"none"}
           bg={"white"}
           color={"#1E1E1E"}
+          textDecoration={"none"}
+          fontWeight={500}
         >
           Visit shop
-        </Button>
+        </Link>
       </VStack>
     </Stack>
   );

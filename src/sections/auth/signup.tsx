@@ -63,7 +63,6 @@ const SignupSection = () => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: ISignup) => {
-      // console.log(values);
       signupMutation.mutate(values);
     },
   });

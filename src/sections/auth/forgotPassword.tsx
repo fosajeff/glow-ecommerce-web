@@ -42,7 +42,6 @@ const ForgotPasswordSection = () => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: IForgotPassword) => {
-      // console.log(values);
       router.push("/reset-password");
       // forgotPasswordMutation.mutate(values);
     },

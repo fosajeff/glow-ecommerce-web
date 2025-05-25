@@ -11,6 +11,7 @@ import {
   Flex,
   HStack,
   Separator,
+  Skeleton,
   Stack,
   Text,
   VStack,
@@ -24,6 +25,7 @@ import { useFormik } from "formik";
 import { passwordChecklist } from "@/utils/constants";
 import { toaster } from "@/components/ui/toaster";
 import PasswordChecklist from "@/components/shared/passwordChecklist";
+import { getBestSellerProductsFn } from "@/features/product/productApi";
 
 type Props = {};
 
@@ -62,7 +64,6 @@ const AccountSection = (props: Props) => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: IChangePassword) => {
-      // console.log(values);
       changePasswordMutation.mutate(values);
     },
   });
@@ -98,43 +99,46 @@ const AccountSection = (props: Props) => {
       >
         <AccountMenu />
 
-        {isLoading ? (
-          <VStack width={"full"}>
-            <LoadingItem>Loading profile...</LoadingItem>
-          </VStack>
-        ) : (
-          <Stack width={"full"} spaceY={{ base: 2, sm: 4 }}>
-            <Stack
-              border={"1px solid #1E1E1E4D"}
-              borderRadius={"3xl"}
-              gap={6}
-              px={{ base: 3, sm: 5 }}
-              py={{ base: 4, sm: 8 }}
-              spaceY={4}
-              width={"full"}
-            >
-              <Flex align={"center"} justify={"space-between"}>
-                <Text
-                  fontSize={{ base: "16px", sm: "20px" }}
-                  lineHeight={{ base: "16px", sm: "24px" }}
-                  color={"#1E1E1E"}
-                  fontWeight={700}
-                >
-                  Personal Information
-                </Text>
-                <Button
-                  borderRadius={"3xl"}
-                  px={6}
-                  color={"#1E1E1E"}
-                  fontWeight={600}
-                  variant={"outline"}
-                  fontSize={{ base: "12px", sm: "16px" }}
-                  onClick={() => setIsDialogOpen(true)}
-                >
-                  Edit
-                </Button>
-              </Flex>
+        <Stack width={"full"} spaceY={{ base: 2, sm: 4 }}>
+          <Stack
+            border={"1px solid #1E1E1E4D"}
+            borderRadius={"3xl"}
+            gap={6}
+            px={{ base: 3, sm: 5 }}
+            py={{ base: 4, sm: 8 }}
+            spaceY={4}
+            width={"full"}
+          >
+            <Flex align={"center"} justify={"space-between"}>
+              <Text
+                fontSize={{ base: "16px", sm: "20px" }}
+                lineHeight={{ base: "16px", sm: "24px" }}
+                color={"#1E1E1E"}
+                fontWeight={700}
+              >
+                Personal Information
+              </Text>
+              <Button
+                borderRadius={"3xl"}
+                px={6}
+                color={"#1E1E1E"}
+                fontWeight={600}
+                variant={"outline"}
+                fontSize={{ base: "12px", sm: "16px" }}
+                onClick={() => setIsDialogOpen(true)}
+              >
+                Edit
+              </Button>
+            </Flex>
 
+            {isLoading ? (
+              <VStack width={"full"} gap={4}>
+                <Skeleton height={"20px"} width={"full"} borderRadius={"lg"} />
+                <Skeleton height={"20px"} width={"full"} borderRadius={"lg"} />
+                <Skeleton height={"20px"} width={"full"} borderRadius={"lg"} />
+                <Skeleton height={"20px"} width={"full"} borderRadius={"lg"} />
+              </VStack>
+            ) : (
               <Stack spaceY={3} separator={<Separator />}>
                 <HStack justify={"space-between"}>
                   <Text
@@ -213,37 +217,37 @@ const AccountSection = (props: Props) => {
                   </Text>
                 </HStack>
               </Stack>
-            </Stack>
-            <HStack gap={4} width="full">
-              <Button
-                flex={1}
-                borderRadius={"20px"}
-                border={"1px solid #1E1E1E4D"}
-                fontSize={{ base: "12px", sm: "16px" }}
-                fontWeight={600}
-                variant="outline"
-                onClick={() => setIsChangePasswordOpen(true)}
-                color={"primary"}
-              >
-                Change Password
-                <IoMdSettings />
-              </Button>
-              <Button
-                flex={1}
-                borderRadius={"20px"}
-                fontSize={{ base: "12px", sm: "16px" }}
-                fontWeight={600}
-                variant="outline"
-                border={"1px solid #1E1E1E4D"}
-                color={"#EE3B3B"}
-                onClick={() => setIsDeleteAccountOpen(true)}
-              >
-                Delete Account
-                <MdDelete />
-              </Button>
-            </HStack>
+            )}
           </Stack>
-        )}
+          <HStack gap={4} width="full">
+            <Button
+              flex={1}
+              borderRadius={"20px"}
+              border={"1px solid #1E1E1E4D"}
+              fontSize={{ base: "12px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+              onClick={() => setIsChangePasswordOpen(true)}
+              color={"primary"}
+            >
+              Change Password
+              <IoMdSettings />
+            </Button>
+            <Button
+              flex={1}
+              borderRadius={"20px"}
+              fontSize={{ base: "12px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+              border={"1px solid #1E1E1E4D"}
+              color={"#EE3B3B"}
+              onClick={() => setIsDeleteAccountOpen(true)}
+            >
+              Delete Account
+              <MdDelete />
+            </Button>
+          </HStack>
+        </Stack>
       </Flex>
 
       {/* EDIT PERSONAL INFO */}
