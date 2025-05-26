@@ -22,11 +22,11 @@ import {
   Spinner,
   Separator,
 } from "@chakra-ui/react";
-import React, { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, Suspense, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
 import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
 import HeaderWrapper from "../home/headerWrapper";
@@ -388,15 +388,21 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              <NavLinkMenu title="Skin care" links={skinCareOptions} />{" "}
-              <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
-              <NavLinkMenu
-                title="About us"
-                links={[
-                  { path: "company", label: "Company" },
-                  { path: "ceo", label: "CEO" },
-                ]}
-              />
+              <Suspense>
+                <NavLinkMenu title="Skin care" links={skinCareOptions} />
+              </Suspense>
+              <Suspense>
+                <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
+              </Suspense>
+              <Suspense>
+                <NavLinkMenu
+                  title="About us"
+                  links={[
+                    { path: "company", label: "Company" },
+                    { path: "ceo", label: "CEO" },
+                  ]}
+                />
+              </Suspense>
               <NavLink title="Contact us" href="/contact-us" />
               {/* <NavLink title="Blog" href="/blog" />
               <NavLink title="Disclaimer" href="/disclaimer" /> */}
@@ -705,9 +711,23 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isActive = links.some((link) =>
-    `/${link.path}`?.includes(decodeURIComponent(pathname))
-  );
+  const searchParams = useSearchParams();
+
+  // Get the current category from URL params if it exists
+  const currentCategory = searchParams.get("category");
+
+  const isActive = links.some((link) => {
+    if (link.path.includes("category=")) {
+      // Extract the category from the link path (assuming format is consistent)
+      const linkCategory = link.path.split("category=")[1];
+      return currentCategory && linkCategory
+        ? decodeURIComponent(currentCategory) ===
+            decodeURIComponent(linkCategory)
+        : false;
+    } else {
+      return pathname === `/${link.path}`;
+    }
+  });
 
   return (
     <MenuRoot>

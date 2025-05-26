@@ -51,7 +51,7 @@ const ProductCard = ({ product }: Props) => {
 
   return (
     <Flex
-      maxHeight={"500px"}
+      maxHeight={{ base: "400px", sm: "500px" }}
       maxWidth={"300px"}
       width={"full"}
       borderRadius={"16px"}
@@ -73,14 +73,12 @@ const ProductCard = ({ product }: Props) => {
       >
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      {/* <Link href={`/product/${id}`} textDecoration={"none"}> */}
       <Link href={`/shop/${name}`} textDecoration={"none"}>
-        {/* Favourite icon */}
-
         <Image
           width={"full"}
-          minHeight={"200px"}
-          objectFit="contain"
+          height={{ base: "170px", md: "240px" }}
+          // minHeight={{ base: "150px", md: "180px" }}
+          objectFit="cover"
           src={images[0] || "/fallback.png"}
           alt={name}
           onError={(e) => {
