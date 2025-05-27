@@ -4,6 +4,7 @@ import PageHeader from "@/components/shared/pageHeader";
 import ProductDetails from "@/sections/productDetails/productDetails";
 import { getProductByNameFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
+import RelatedProducts from "@/sections/relatedProducts";
 
 export default async function ShopProductPage({
   params,
@@ -33,6 +34,7 @@ export default async function ShopProductPage({
         ]}
       />
       <ProductDetails product={product} />
+      <RelatedProducts title="Related Products" />
       <Footer />
     </>
   );

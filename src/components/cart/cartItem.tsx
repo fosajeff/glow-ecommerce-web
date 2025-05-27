@@ -153,7 +153,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
       p={{ base: 3, sm: 5 }}
     >
       <Image
-        src={product?.stock?.images[0]}
+        src={product?.stock?.images?.[0]}
         alt={product?.name}
         width={{ base: "82px", sm: "104px" }}
         height={{ base: "80px", sm: "100px" }}

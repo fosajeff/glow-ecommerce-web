@@ -588,7 +588,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                     <Text
                                       color={"#575757"}
                                       fontWeight={600}
-                                      fontSize={{ base: "14px", sm: "16px" }}
+                                      fontSize={{ base: "16px", sm: "18px" }}
                                     >
                                       {item?.name ||
                                         item?.type?.split("_").join(" ")}
@@ -596,7 +596,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                     <Text
                                       color={"#575757"}
                                       fontWeight={400}
-                                      fontSize={{ base: "10px", sm: "12px" }}
+                                      fontSize={{ base: "12px", sm: "14px" }}
                                     >
                                       {item?.address}
                                     </Text>
@@ -605,7 +605,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                     <Text
                                       color={"#575757"}
                                       fontWeight={400}
-                                      fontSize={{ base: "14px", sm: "16px" }}
+                                      fontSize={{ base: "16px", sm: "18px" }}
                                       maxWidth={"560px"}
                                     >
                                       {item?.city}, {item?.state},{" "}
@@ -614,7 +614,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                     <Text
                                       color={"#575757"}
                                       fontWeight={600}
-                                      fontSize={{ base: "14px", sm: "16px" }}
+                                      fontSize={{ base: "16px", sm: "18px" }}
                                     >
                                       ₦{item?.amount?.toLocaleString() || 0}
                                     </Text>
@@ -781,7 +781,7 @@ const ShippingAndCheckout = ({}: Props) => {
                 {cart?.map((cart: any) => (
                   <Flex gap={4} key={cart?.id}>
                     <Image
-                      src={cart?.stock?.images[0]}
+                      src={cart?.stock?.images?.[0]}
                       alt={cart?.stockName}
                       width={"62px"}
                       height={"60px"}
@@ -877,23 +877,25 @@ const ShippingAndCheckout = ({}: Props) => {
                     </Text>
                   </HStack>
 
-                  <HStack justify={"space-between"}>
-                    <Text
-                      fontWeight={400}
-                      color={"#575757"}
-                      fontSize={{ base: "12px", sm: "14px" }}
-                    >
-                      VAT
-                    </Text>
+                  {deliveryOptionsData?.data?.vat && (
+                    <HStack justify={"space-between"}>
+                      <Text
+                        fontWeight={400}
+                        color={"#575757"}
+                        fontSize={{ base: "12px", sm: "14px" }}
+                      >
+                        VAT
+                      </Text>
 
-                    <Text
-                      fontWeight={600}
-                      color={"#1E1E1E"}
-                      fontSize={{ base: "14px", sm: "16px" }}
-                    >
-                      ₦{deliveryOptionsData?.data?.vat?.toLocaleString()}
-                    </Text>
-                  </HStack>
+                      <Text
+                        fontWeight={600}
+                        color={"#1E1E1E"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        ₦{deliveryOptionsData?.data?.vat?.toLocaleString()}
+                      </Text>
+                    </HStack>
+                  )}
                   <HStack justify={"space-between"}>
                     <Text
                       fontWeight={400}
