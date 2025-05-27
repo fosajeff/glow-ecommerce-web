@@ -9,6 +9,7 @@ import {
   IResendVerificationLink,
   Customer,
   IChangePassword,
+  IPersonalProfile,
 } from "@/utils/types";
 
 export const signupFn = async (payload: ISignup) => {
@@ -48,6 +49,11 @@ export const changePasswordFn = async (payload: IChangePassword) => {
     `/auth/customers/change-password`,
     payload
   );
+  return response.data;
+};
+
+export const personalProfileFn = async (payload: IPersonalProfile) => {
+  const response = await API.patch<GenericResponse<any>>(`/customers`, payload);
   return response.data;
 };
 

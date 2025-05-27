@@ -5,7 +5,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 
-const images = ["/hero1.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
+// const images = ["/hero1.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
+const images = [
+  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero1.webp`,
+  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero2.webp`,
+  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero3.webp`,
+  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero4.webp`,
+];
 
 const HeroSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);

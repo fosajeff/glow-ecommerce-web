@@ -25,7 +25,7 @@ const HeaderHoverCard = ({
 }) => {
   const router = useRouter();
 
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
 
   const hoverCardLinks = [
     {
@@ -43,7 +43,7 @@ const HeaderHoverCard = ({
   ];
 
   const handleLogout = () => {
-    removeAccessToken();
+    logout();
     setIsHoverCardOpen(false);
   };
 

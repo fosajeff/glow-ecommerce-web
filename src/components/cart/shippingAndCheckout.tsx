@@ -781,7 +781,7 @@ const ShippingAndCheckout = ({}: Props) => {
                 {cart?.map((cart: any) => (
                   <Flex gap={4} key={cart?.id}>
                     <Image
-                      src={cart?.stock?.images[0]}
+                      src={cart?.stock?.images?.[0]}
                       alt={cart?.stockName}
                       width={"62px"}
                       height={"60px"}

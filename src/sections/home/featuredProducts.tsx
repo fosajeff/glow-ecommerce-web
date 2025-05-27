@@ -1,7 +1,7 @@
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { Box, Button, Link, Stack, Text, VStack } from "@chakra-ui/react";
+import { Box, Link, Stack, Text, VStack } from "@chakra-ui/react";
 import { getFeaturedProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
 

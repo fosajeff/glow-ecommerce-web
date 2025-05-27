@@ -14,6 +14,7 @@ import React, { useState } from "react";
 const WishlistSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { wishlist, isLoading } = useWishlist();
+
   return (
     <SectionWrapper bg="white">
       <Flex
