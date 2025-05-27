@@ -1,7 +1,10 @@
 "use client";
 
+import OrderStatusTracker from "@/components/account/orderStatus";
 import { CustomInput } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import { getMyOrdersFn } from "@/features/orders/orderApi";
+import { IProductQueryParams } from "@/utils/types";
 import {
   Box,
   Button,
@@ -11,11 +14,35 @@ import {
   Stack,
   VStack,
 } from "@chakra-ui/react";
-import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import React, { useState } from "react";
 
 type Props = {};
 
+type OrderStatus = "PENDING" | "SHIPPED" | "DELIVERED";
+
 const TrackOrderSection = (props: Props) => {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const {
+    data: myOrders,
+    isLoading,
+    refetch,
+  } = useQuery({
+    queryKey: ["order", searchQuery],
+    queryFn: () => {
+      const query: IProductQueryParams = {
+        page: 1,
+        limit: 1,
+        order_number: searchQuery,
+      };
+      return getMyOrdersFn(query);
+    },
+    enabled: false,
+  });
+
+  console.log(myOrders?.data?.data?.[0]!?.shippingStatus);
+
   return (
     <SectionWrapper bg={"white"}>
       <Stack width={"full"} justify={"center"} align={"center"} my={12}>
@@ -30,11 +57,27 @@ const TrackOrderSection = (props: Props) => {
           </Box>
 
           <HStack>
-            <CustomInput inputProps={{ placeholder: "Enter order number" }} />
-            <Button bg={"primary"} color={"white"} borderRadius={"3xl"}>
+            <CustomInput
+              inputProps={{
+                placeholder: "Enter order number",
+                onChange: (e) => setSearchQuery(e.target.value),
+              }}
+            />
+            <Button
+              onClick={() => refetch()}
+              loading={isLoading}
+              bg={"primary"}
+              color={"white"}
+              borderRadius={"3xl"}
+            >
               Track Order
             </Button>
           </HStack>
+          {myOrders?.data?.pagination.total! > 0 && (
+            <OrderStatusTracker
+              status={myOrders?.data?.data?.[0]!?.shippingStatus as OrderStatus}
+            />
+          )}
         </Stack>
       </Stack>
     </SectionWrapper>

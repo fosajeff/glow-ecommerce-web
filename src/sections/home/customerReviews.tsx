@@ -173,7 +173,7 @@ const CustomerReviews = () => {
           >
             <VStack>
               <Image
-                src="/stars.svg"
+                src="/Stars.svg"
                 width={{ base: "110px", sm: "110px", md: "180px" }}
                 height={{ base: "20px", sm: "20px", md: "32px" }}
               />

@@ -50,6 +50,16 @@ export interface IChangePassword {
   password: string;
 }
 
+export interface IPersonalProfile {
+  firstName: string;
+  lastName: string;
+  profilePicture: string;
+  phoneNumber: string;
+  facebook: string;
+  twitter: string;
+  instagram: string;
+}
+
 export interface IVerifyAccount {
   token: string;
 }
@@ -68,7 +78,8 @@ export interface IProduct {
   currency: string;
   price: number;
   unit: string;
-  rating: string;
+  note: string;
+  rating: number;
   categoryId: string | null;
   approvedBy: {
     id: string;

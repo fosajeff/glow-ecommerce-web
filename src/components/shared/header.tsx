@@ -21,21 +21,21 @@ import {
   Center,
   Spinner,
   Separator,
+  useBreakpointValue,
 } from "@chakra-ui/react";
-import React, { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, Suspense, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
 import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
 
 import { useCart } from "@/features/cart/useCart";
-import { useAuth } from "@/features/auth/useAuth";
 import HeaderHoverCard from "./headerHoverCard";
-import { IProduct, IProductCategory } from "@/utils/types";
+import { IProduct } from "@/utils/types";
 import { useDebounce } from "use-debounce";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -47,15 +47,14 @@ const Header = () => {
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery] = useDebounce(searchQuery, 500);
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
+  const isMobile = useBreakpointValue({ base: true, md: false });
 
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
   const { totalItems } = useCart();
-  const { isAuthenticated } = useAuth();
 
   const { data: categoriesResponse } = useQuery({
     queryKey: ["categories"],
@@ -74,6 +73,7 @@ const Header = () => {
         label: cat.name,
       };
     });
+
   const bathAndBodyOptions = categories
     ?.filter((cat) => cat.type === "BATH & BODY")
     ?.map((cat) => {
@@ -170,10 +170,10 @@ const Header = () => {
         >
           <motion.div
             animate={{
-              x: ["-200%", "250%"],
+              x: [isMobile ? "120%" : "200%", isMobile ? "-180%" : "-250%"],
             }}
             transition={{
-              duration: 10,
+              duration: 20,
               repeat: Infinity,
               ease: "linear",
             }}
@@ -251,7 +251,7 @@ const Header = () => {
             </HStack>
 
             {/* ICONS */}
-            <HStack align={"center"} gap={{ base: 4, sm: 4, md: 4, lg: 8 }}>
+            <HStack align={"center"} gap={{ base: 6, sm: 4, md: 4, lg: 8 }}>
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
@@ -388,15 +388,21 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              <NavLinkMenu title="Skin care" links={skinCareOptions} />{" "}
-              <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
-              <NavLinkMenu
-                title="About us"
-                links={[
-                  { path: "company", label: "Company" },
-                  { path: "ceo", label: "CEO" },
-                ]}
-              />
+              <Suspense>
+                <NavLinkMenu title="Skin care" links={skinCareOptions} />
+              </Suspense>
+              <Suspense>
+                <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
+              </Suspense>
+              <Suspense>
+                <NavLinkMenu
+                  title="About us"
+                  links={[
+                    { path: "company", label: "Company" },
+                    { path: "ceo", label: "CEO" },
+                  ]}
+                />
+              </Suspense>
               <NavLink title="Contact us" href="/contact-us" />
               {/* <NavLink title="Blog" href="/blog" />
               <NavLink title="Disclaimer" href="/disclaimer" /> */}
@@ -435,10 +441,6 @@ const Header = () => {
                   placeholder="Search products"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onBlur={() =>
-                    setTimeout(() => setIsSearchFocused(false), 200)
-                  }
                   width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
                   height={{ base: "40px", sm: "40px", md: "35px" }}
                   borderRadius={"20px"}
@@ -705,9 +707,23 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isActive = links.some((link) =>
-    `/${link.path}`?.includes(decodeURIComponent(pathname))
-  );
+  const searchParams = useSearchParams();
+
+  // Get the current category from URL params if it exists
+  const currentCategory = searchParams.get("category");
+
+  const isActive = links.some((link) => {
+    if (link.path.includes("category=")) {
+      // Extract the category from the link path (assuming format is consistent)
+      const linkCategory = link.path.split("category=")[1];
+      return currentCategory && linkCategory
+        ? decodeURIComponent(currentCategory) ===
+            decodeURIComponent(linkCategory)
+        : false;
+    } else {
+      return pathname === `/${link.path}`;
+    }
+  });
 
   return (
     <MenuRoot>

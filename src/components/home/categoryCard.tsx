@@ -16,8 +16,8 @@ const CategoryCard = ({ category }: Props) => {
       display={"flex"}
       borderRadius={{ base: "2xl", sm: "2xl", md: "3xl" }}
       p={4}
-      minWidth={{ base: "120px", sm: "120px", md: "210px" }}
-      height={{ base: "100px", sm: "100px", md: "170px" }}
+      minWidth={{ base: "160px", md: "210px" }}
+      height={{ base: "130px", md: "170px" }}
       alignItems={"center"}
       justifyContent={"center"}
       textDecoration={"none"}
@@ -31,12 +31,12 @@ const CategoryCard = ({ category }: Props) => {
           height={{ base: "36px", sm: "36px", md: "65px" }}
         />
         <Text
-          fontSize={{ base: "12px", sm: "12px", md: "22px" }}
+          fontSize={{ base: "16px", md: "22px" }}
           fontWeight={"400"}
           fontFamily={"var(--font-dm-serif-display)"}
           letterSpacing={"1px"}
           textAlign={"center"}
-          lineHeight={"24px"}
+          lineHeight={{ base: "18px", md: "24px" }}
         >
           {name}
         </Text>
