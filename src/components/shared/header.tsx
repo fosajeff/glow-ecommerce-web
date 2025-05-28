@@ -21,21 +21,21 @@ import {
   Center,
   Spinner,
   Separator,
+  useBreakpointValue,
 } from "@chakra-ui/react";
-import React, { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, Suspense, useEffect, useState } from "react";
 import { InputGroup } from "../ui/input-group";
 import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
 import { motion } from "framer-motion";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
 
 import { useCart } from "@/features/cart/useCart";
-import { useAuth } from "@/features/auth/useAuth";
 import HeaderHoverCard from "./headerHoverCard";
-import { IProduct, IProductCategory } from "@/utils/types";
+import { IProduct } from "@/utils/types";
 import { useDebounce } from "use-debounce";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -47,15 +47,14 @@ const Header = () => {
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery] = useDebounce(searchQuery, 500);
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isHoverCardOpen, setIsHoverCardOpen] = useState(false);
+  const isMobile = useBreakpointValue({ base: true, md: false });
 
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
   const { totalItems } = useCart();
-  const { isAuthenticated } = useAuth();
 
   const { data: categoriesResponse } = useQuery({
     queryKey: ["categories"],
@@ -74,6 +73,7 @@ const Header = () => {
         label: cat.name,
       };
     });
+
   const bathAndBodyOptions = categories
     ?.filter((cat) => cat.type === "BATH & BODY")
     ?.map((cat) => {
@@ -152,12 +152,12 @@ const Header = () => {
       as="header"
       spaceY={0}
       gap={0}
-      position="fixed"
+      // position="fixed"
       top={0}
       left={0}
       width="full"
       zIndex={999}
-      mb={"500px"}
+      // mb={"500px"}
     >
       {/* DISCOUNT NOTICE */}
       {isBannerOpen && (
@@ -170,10 +170,10 @@ const Header = () => {
         >
           <motion.div
             animate={{
-              x: ["-200%", "250%"],
+              x: [isMobile ? "120%" : "200%", isMobile ? "-180%" : "-250%"],
             }}
             transition={{
-              duration: 10,
+              duration: 20,
               repeat: Infinity,
               ease: "linear",
             }}
@@ -251,7 +251,7 @@ const Header = () => {
             </HStack>
 
             {/* ICONS */}
-            <HStack align={"center"} gap={{ base: 4, sm: 4, md: 4, lg: 8 }}>
+            <HStack align={"center"} gap={{ base: 6, sm: 4, md: 4, lg: 8 }}>
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
@@ -388,15 +388,21 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              <NavLinkMenu title="Skin care" links={skinCareOptions} />{" "}
-              <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
-              <NavLinkMenu
-                title="About us"
-                links={[
-                  { path: "company", label: "Company" },
-                  { path: "ceo", label: "CEO" },
-                ]}
-              />
+              <Suspense>
+                <NavLinkMenu title="Skin care" links={skinCareOptions} />
+              </Suspense>
+              <Suspense>
+                <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
+              </Suspense>
+              <Suspense>
+                <NavLinkMenu
+                  title="About us"
+                  links={[
+                    { path: "company", label: "Company" },
+                    { path: "ceo", label: "CEO" },
+                  ]}
+                />
+              </Suspense>
               <NavLink title="Contact us" href="/contact-us" />
               {/* <NavLink title="Blog" href="/blog" />
               <NavLink title="Disclaimer" href="/disclaimer" /> */}
@@ -435,10 +441,6 @@ const Header = () => {
                   placeholder="Search products"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onBlur={() =>
-                    setTimeout(() => setIsSearchFocused(false), 200)
-                  }
                   width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
                   height={{ base: "40px", sm: "40px", md: "35px" }}
                   borderRadius={"20px"}
@@ -561,7 +563,7 @@ const Header = () => {
                 align={"center"}
                 justify={"space-between"}
               >
-                <Image src="logo.svg" width={"163px"} height={"28px"} />
+                <Image src="/logo.svg" width={"163px"} height={"28px"} />
                 <Drawer.CloseTrigger asChild width={"fit-content"}>
                   <CloseButton
                     p={0}
@@ -581,106 +583,14 @@ const Header = () => {
                   px={4}
                   py={6}
                 >
-                  {mobileMenuLinks.map((mobileMenu, index) => {
-                    const isActiveItem =
-                      mobileMenu.path === pathname ||
-                      (mobileMenu.submenu &&
-                        mobileMenu.submenuItems.some((subItem) =>
-                          subItem.path?.includes(decodeURIComponent(pathname))
-                        ));
-
-                    return (
-                      <Box key={index}>
-                        {mobileMenu.submenu ? (
-                          <Collapsible.Root>
-                            <Collapsible.Trigger asChild>
-                              <Button
-                                variant="plain"
-                                width="100%"
-                                height={"30px"}
-                                px={2}
-                                justifyContent="space-between"
-                                fontSize={"16px"}
-                                textTransform={"uppercase"}
-                                fontWeight={500}
-                                color={"#575757"}
-                                borderLeft={
-                                  isActiveItem ? "2px solid #3A6E3D" : "none"
-                                }
-                              >
-                                {mobileMenu.label}
-                                <Icon
-                                  as={IoIosArrowDown}
-                                  boxSize={6}
-                                  color={"#575757"}
-                                />
-                              </Button>
-                            </Collapsible.Trigger>
-                            <Collapsible.Content>
-                              {mobileMenu.submenuItems.map((item, subIndex) => {
-                                const isActiveSubItem = item.path === pathname;
-                                return (
-                                  <Box key={subIndex}>
-                                    <Link
-                                      href={item.path}
-                                      style={{
-                                        textDecoration: "none",
-                                        // border: "none",
-                                      }}
-                                      focusRing={"none"}
-                                      pl="6"
-                                      height={"30px"}
-                                      _hover={{ bgColor: "gray.100" }}
-                                      variant="plain"
-                                      textAlign={"start"}
-                                      justifyContent={"flex-start"}
-                                      width="100%"
-                                      fontSize={"16px"}
-                                      fontWeight={500}
-                                      color={
-                                        isActiveSubItem ? "primary" : "#575757"
-                                      }
-                                      borderLeft={
-                                        isActiveSubItem
-                                          ? "2px solid #3A6E3D"
-                                          : "none"
-                                      }
-                                    >
-                                      {item.label}
-                                    </Link>
-                                  </Box>
-                                );
-                              })}
-                            </Collapsible.Content>
-                          </Collapsible.Root>
-                        ) : (
-                          <Link
-                            href={mobileMenu.path}
-                            style={{
-                              textDecoration: "none",
-                              // border: "none",
-                            }}
-                            focusRing={"none"}
-                            variant="plain"
-                            width="100%"
-                            height={"30px"}
-                            px={2}
-                            justifyContent={"flex-start"}
-                            fontSize={"16px"}
-                            textTransform={"uppercase"}
-                            fontWeight={500}
-                            borderRadius={"none"}
-                            color={"#575757"}
-                            borderLeft={
-                              isActiveItem ? "2px solid #3A6E3D" : "none"
-                            }
-                          >
-                            {mobileMenu.label}
-                          </Link>
-                        )}
-                      </Box>
-                    );
-                  })}
+                  {mobileMenuLinks.map((mobileMenu, index) => (
+                    <Box key={index}>
+                      <MobileMenuItem
+                        mobileMenu={mobileMenu}
+                        pathname={pathname}
+                      />
+                    </Box>
+                  ))}
                 </Stack>
               </Drawer.Body>
             </Drawer.Content>
@@ -701,13 +611,142 @@ interface NavProps {
   title: string;
 }
 
+// First, extract the mobile menu item into its own component to properly use hooks
+const MobileMenuItem = ({
+  mobileMenu,
+  pathname,
+}: {
+  mobileMenu: any;
+  pathname: string;
+}) => {
+  const [isActiveItem, setIsActiveItem] = useState(false);
+  const [isSubItemActive, setIsSubItemActive] = useState(false);
+
+  useEffect(() => {
+    // Check if main menu item is active
+    const active = mobileMenu.path === pathname;
+    setIsActiveItem(active);
+
+    // Check if any submenu items are active
+    if (mobileMenu.submenu) {
+      const subActive = mobileMenu.submenuItems.some((subItem: any) =>
+        pathname.includes(subItem.path?.split("?")[0] || "")
+      );
+      setIsSubItemActive(subActive);
+    }
+  }, [pathname, mobileMenu]);
+
+  if (mobileMenu.submenu) {
+    return (
+      <Collapsible.Root>
+        <Collapsible.Trigger asChild>
+          <Button
+            variant="plain"
+            width="100%"
+            height={"30px"}
+            px={2}
+            justifyContent="space-between"
+            fontSize={"16px"}
+            textTransform={"uppercase"}
+            fontWeight={500}
+            borderRadius={"none"}
+            color={isActiveItem || isSubItemActive ? "primary" : "#575757"}
+            borderLeft={
+              isActiveItem || isSubItemActive ? "2px solid #3A6E3D" : "none"
+            }
+          >
+            {mobileMenu.label}
+            <Icon
+              as={IoIosArrowDown}
+              boxSize={6}
+              color={isActiveItem || isSubItemActive ? "primary" : "#575757"}
+            />
+          </Button>
+        </Collapsible.Trigger>
+        <Collapsible.Content>
+          {mobileMenu.submenuItems.map((item: any, subIndex: number) => (
+            <SubMenuItem key={subIndex} item={item} pathname={pathname} />
+          ))}
+        </Collapsible.Content>
+      </Collapsible.Root>
+    );
+  }
+
+  return (
+    <Link
+      href={mobileMenu.path}
+      style={{ textDecoration: "none" }}
+      focusRing={"none"}
+      variant="plain"
+      width="100%"
+      height={"30px"}
+      px={2}
+      justifyContent={"flex-start"}
+      fontSize={"16px"}
+      textTransform={"uppercase"}
+      fontWeight={500}
+      borderRadius={"none"}
+      color={isActiveItem ? "primary" : "#575757"}
+      borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
+    >
+      {mobileMenu.label}
+    </Link>
+  );
+};
+
+const SubMenuItem = ({ item, pathname }: { item: any; pathname: string }) => {
+  const [isActiveSubItem, setIsActiveSubItem] = useState(false);
+
+  useEffect(() => {
+    setIsActiveSubItem(pathname.includes(item.path?.split("=")[1] || ""));
+  }, [pathname, item.path]);
+
+  return (
+    <Box>
+      <Link
+        href={item.path}
+        style={{ textDecoration: "none" }}
+        focusRing={"none"}
+        pl="6"
+        height={"30px"}
+        _hover={{ bgColor: "gray.100" }}
+        variant="plain"
+        textAlign={"start"}
+        justifyContent={"flex-start"}
+        width="100%"
+        fontSize={"16px"}
+        fontWeight={500}
+        color={isActiveSubItem ? "primary" : "#575757"}
+        borderLeft={isActiveSubItem ? "2px solid #3A6E3D" : "none"}
+      >
+        {item.label}
+      </Link>
+    </Box>
+  );
+};
+
 const NavLinkMenu = ({ title, links }: NavProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const isActive = links.some((link) =>
-    `/${link.path}`?.includes(decodeURIComponent(pathname))
-  );
+  const searchParams = useSearchParams();
+  const [isActive, setIsActive] = useState(false);
+
+  useEffect(() => {
+    const currentCategory = searchParams.get("category");
+    const active = links.some((link) => {
+      if (link.path.includes("category=")) {
+        const linkCategory = link.path.split("category=")[1];
+        return currentCategory && linkCategory
+          ? decodeURIComponent(currentCategory) ===
+              decodeURIComponent(linkCategory)
+          : false;
+      } else {
+        return pathname === `/${link.path}`;
+      }
+    });
+    setIsActive(active);
+  }, [pathname, searchParams, links]);
 
   return (
     <MenuRoot>

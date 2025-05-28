@@ -13,6 +13,7 @@ const ProductCategories = async () => {
   } catch (error) {
     console.error("❌ Failed to fetch product categories:", error);
   }
+
   return (
     <Stack
       bg={"white"}

@@ -15,7 +15,7 @@ const PageHeader = ({ title, pages, styles }: Props) => {
       bg={"secondary"}
       py={4}
       minHeight={{ base: "60px", sm: "75px" }}
-      mt={"170px"}
+      // mt={"170px"}
       align={"center"}
       justify={"center"}
       {...styles}
@@ -54,10 +54,11 @@ const PageHeader = ({ title, pages, styles }: Props) => {
             <Text
               key={index}
               letterSpacing={"1.5px"}
-              fontSize={{ base: "10px", sm: "12px" }}
+              fontSize={{ base: "12px", sm: "12px" }}
               fontWeight={400}
               color={pages?.length == index + 1 ? "primary" : "#414141"}
               textDecoration={pages?.length == index + 1 ? "underline" : "none"}
+              maxWidth={{ base: "150px", sm: "190px", md: "full" }}
             >
               {page}
             </Text>

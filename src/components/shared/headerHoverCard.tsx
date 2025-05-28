@@ -1,22 +1,21 @@
 "use client";
 
 import { useAuth } from "@/features/auth/useAuth";
-import { removeAccessToken } from "@/utils/token";
 import {
   Avatar,
   Button,
   HoverCard,
   HStack,
-  Image,
   Link,
   Portal,
   Separator,
   Stack,
   Strong,
   Text,
+  useDisclosure,
 } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
-import React, { ReactNode } from "react";
+import React, { useEffect, useState } from "react";
 
 const HeaderHoverCard = ({
   setIsHoverCardOpen,
@@ -24,8 +23,13 @@ const HeaderHoverCard = ({
   setIsHoverCardOpen: (val: boolean) => void;
 }) => {
   const router = useRouter();
+  const { isAuthenticated, logout, user } = useAuth();
+  const [mounted, setMounted] = useState(false);
 
-  const { isAuthenticated, user } = useAuth();
+  // Wait until after client-side hydration to show
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const hoverCardLinks = [
     {
@@ -43,14 +47,19 @@ const HeaderHoverCard = ({
   ];
 
   const handleLogout = () => {
-    removeAccessToken();
+    logout();
     setIsHoverCardOpen(false);
   };
 
+  if (!mounted) {
+    // Return null or a loading state on initial render to avoid hydration mismatch
+    return null;
+  }
+
   return (
-    <>
+    <Stack spaceY={0} width={"full"}>
       {isAuthenticated ? (
-        <Stack spaceY={0} width={"full"}>
+        <>
           <HStack align={"flex-start"} gap={3} width={"full"}>
             <Avatar.Root variant={"subtle"}>
               <Avatar.Fallback name="" />
@@ -107,7 +116,7 @@ const HeaderHoverCard = ({
               {item.label}
             </Link>
           ))}
-        </Stack>
+        </>
       ) : (
         <Button
           onClick={() => router.push("/signin")}
@@ -122,7 +131,7 @@ const HeaderHoverCard = ({
           Sign in
         </Button>
       )}
-    </>
+    </Stack>
   );
 };
 

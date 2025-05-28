@@ -51,11 +51,11 @@ const ProductCard = ({ product }: Props) => {
 
   return (
     <Flex
-      maxHeight={"500px"}
+      maxHeight={{ base: "400px", sm: "500px" }}
       maxWidth={"300px"}
       width={"full"}
       borderRadius={"16px"}
-      border={"2px solid #1E1E1E26"}
+      border={"1px solid #1E1E1E26"}
       direction={"column"}
       overflow={"hidden"}
       position={"relative"}
@@ -73,15 +73,13 @@ const ProductCard = ({ product }: Props) => {
       >
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      {/* <Link href={`/product/${id}`} textDecoration={"none"}> */}
       <Link href={`/shop/${name}`} textDecoration={"none"}>
-        {/* Favourite icon */}
-
         <Image
           width={"full"}
-          minHeight={"200px"}
-          objectFit="contain"
-          src={images[0] || "/fallback.png"}
+          height={{ base: "170px", sm: "200px", md: "240px" }}
+          // minHeight={{ base: "150px", md: "180px" }}
+          objectFit="cover"
+          src={images?.[0] || "/fallback.png"}
           alt={name}
           onError={(e) => {
             const target = e.currentTarget;
@@ -91,13 +89,19 @@ const ProductCard = ({ product }: Props) => {
         />
       </Link>
 
-      <Stack py={4} px={3} height={"full"} bg={"white"}>
+      <Stack
+        py={{ base: 2, sm: 4 }}
+        px={{ base: 2, sm: 3 }}
+        height={"full"}
+        bg={"white"}
+      >
         <Stack spaceY={0}>
           <Text
-            fontSize={{ base: "12px", sm: "16px", md: "16px" }}
+            fontSize={{ base: "14px", sm: "16px" }}
             lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
             textTransform={"uppercase"}
             letterSpacing={"0.5px"}
+            fontWeight={500}
             color={"#575757"}
           >
             {name}

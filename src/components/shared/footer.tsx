@@ -92,7 +92,7 @@ const Footer = () => {
                   Info@jennysglowng.com
                 </Link>
                 <HStack gap={2} justify={"space-between"}>
-                  <Link>
+                  <Link href="https://www.facebook.com/jennysglownigeria">
                     <Image
                       src="/facebook.svg"
                       alt="Logo"
@@ -100,7 +100,7 @@ const Footer = () => {
                       height={"24px"}
                     />
                   </Link>
-                  <Link>
+                  <Link href="https://www.instagram.com/Jennysglownigeria_bu">
                     <Image
                       src="/instagram.svg"
                       alt="Logo"
@@ -108,7 +108,7 @@ const Footer = () => {
                       height={"24px"}
                     />
                   </Link>
-                  <Link>
+                  <Link href="https://www.youtube.com/c/JennysGlowSkincare">
                     <Image
                       src="/youtube.svg"
                       alt="Logo"

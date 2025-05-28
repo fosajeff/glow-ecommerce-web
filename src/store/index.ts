@@ -20,8 +20,8 @@ const persistConfig = {
 };
 
 const reducers = combineReducers({
-  auth: authReducer,
-  order: orderReducer,
+  jennysGlowAuth: authReducer,
+  jennysGlowOrder: orderReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, reducers);

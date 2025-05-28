@@ -7,32 +7,27 @@ import SectionWrapper from "@/components/shared/sectionWrapper";
 import { toaster } from "@/components/ui/toaster";
 import { addToCartFn } from "@/features/cart/cartApi";
 import { useCart } from "@/features/cart/useCart";
+import { getStockReviewsFn } from "@/features/reviews/reviewApi";
 import { IProduct } from "@/utils/types";
 import {
   Box,
   Button,
   Flex,
   HStack,
-  Icon,
   IconButton,
   Image,
-  List,
-  Menu,
   NumberInput,
-  Portal,
-  RatingGroup,
   Separator,
   Stack,
   Tabs,
   Text,
 } from "@chakra-ui/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import moment from "moment";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { FiMinus, FiPlus } from "react-icons/fi";
+import { FiMinus } from "react-icons/fi";
 import { GoPlus } from "react-icons/go";
-import { IoIosArrowDown } from "react-icons/io";
-import { useDebouncedCallback } from "use-debounce";
 
 interface Props {
   product: IProduct | null;
@@ -43,6 +38,7 @@ const renderHTMLString = (htmlString: string) => {
 };
 
 const ProductDetails = ({ product }: Props) => {
+  console.log(product);
   const [mainImage, setMainImage] = useState(product?.images[0]);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -128,6 +124,13 @@ const ProductDetails = ({ product }: Props) => {
     }
   };
 
+  const { data: reviewData } = useQuery({
+    queryKey: ["review", product?.id],
+    queryFn: () => getStockReviewsFn({ stockId: product?.id as string }),
+  });
+
+  const reviewTotal = reviewData?.data?.pagination?.total;
+
   return (
     <SectionWrapper bg={"white"}>
       <Stack mb={14}>
@@ -195,12 +198,14 @@ const ProductDetails = ({ product }: Props) => {
               >
                 {product?.name}
               </Text>
-              <HStack gap={4}>
-                <Rating defaultValue={4} readOnly size="lg" />
-                <Text fontWeight={500} fontSize={"14px"} color={"#575757"}>
-                  12 Reviews
-                </Text>
-              </HStack>
+              {product?.rating! > 0 && (
+                <HStack gap={4}>
+                  <Rating defaultValue={product?.rating} readOnly size="lg" />
+                  <Text fontWeight={500} fontSize={"14px"} color={"#575757"}>
+                    {reviewTotal} Reviews
+                  </Text>
+                </HStack>
+              )}
             </Stack>
 
             <Separator color="#000" />
@@ -278,7 +283,7 @@ const ProductDetails = ({ product }: Props) => {
                 loading={isAdding}
                 loadingText="Adding..."
                 onClick={handleAddToCart}
-                // disabled={product?.status === "OUT_OF_STOCK"}
+                disabled={product?.status === "OUT_OF_STOCK"}
               >
                 Add to cart
               </Button>
@@ -287,7 +292,7 @@ const ProductDetails = ({ product }: Props) => {
                 py={2}
                 borderRadius={"full"}
                 bg={"primary"}
-                // disabled={product?.status === "OUT_OF_STOCK"}
+                disabled={product?.status === "OUT_OF_STOCK"}
                 onClick={handleBuyNow}
               >
                 Buy now
@@ -303,11 +308,21 @@ const ProductDetails = ({ product }: Props) => {
                 <Tabs.Trigger value="additional">
                   Additional Informations
                 </Tabs.Trigger>
-                <Tabs.Trigger value="reviews">Reviews(12)</Tabs.Trigger>
+                {reviewTotal! > 0 && (
+                  <Tabs.Trigger value="reviews">
+                    Reviews({reviewTotal})
+                  </Tabs.Trigger>
+                )}
               </Tabs.List>
               <Tabs.Content value="additional">
                 {/* ADDITIONAL INFO */}
-                <Stack separator={<Separator />}>
+                <div
+                  dangerouslySetInnerHTML={renderHTMLString(
+                    (product?.note as string) ||
+                      "No additional infomation for this product."
+                  )}
+                />
+                {/* <Stack separator={<Separator />}>
                   <Stack>
                     <Text
                       fontWeight={500}
@@ -426,19 +441,18 @@ const ProductDetails = ({ product }: Props) => {
                       </List.Item>
                     </List.Root>
                   </Stack>
-                </Stack>
+                </Stack> */}
               </Tabs.Content>
               <Tabs.Content value="reviews">
                 {/* VIEW PRODUCT REVIEWS */}
                 <Stack spaceY={4}>
-                  <HStack gap={{ base: 4, md: 6 }}>
+                  <HStack gap={{ base: 4, md: 6 }} align={"stretch"}>
                     <Stack
                       bg={"#F4F4F4"}
                       borderRadius={{ base: "xl", md: "3xl" }}
                       py={4}
                       px={{ base: 4, md: 6 }}
                       spaceY={{ base: 0, sm: 2 }}
-                      // width={{ base: "108px", md: "full" }}
                       maxWidth={{ base: "full", md: "200px" }}
                     >
                       <Stack gap={0} spaceY={0}>
@@ -448,10 +462,10 @@ const ProductDetails = ({ product }: Props) => {
                           color={"#313131"}
                           lineHeight={{ base: "32px", md: "65px" }}
                         >
-                          4.7
+                          {product?.rating}
                         </Text>
                         <Rating
-                          defaultValue={4.5}
+                          defaultValue={product?.rating}
                           allowHalf
                           readOnly
                           size={{ base: "md", md: "lg" }}
@@ -462,18 +476,8 @@ const ProductDetails = ({ product }: Props) => {
                         fontSize={{ base: "10px", md: "14px" }}
                         color={"#313131"}
                       >
-                        Based on 204 reviews
+                        Based on {reviewTotal} reviews
                       </Text>
-                      <Button
-                        variant={"outline"}
-                        color={"#313131"}
-                        borderColor={"#1E1E1E80"}
-                        bg={"white"}
-                        borderRadius={"full"}
-                        fontSize={{ base: "10px", md: "14px" }}
-                      >
-                        Add review <FiPlus />
-                      </Button>
                     </Stack>
 
                     <Stack
@@ -482,7 +486,7 @@ const ProductDetails = ({ product }: Props) => {
                       maxWidth={"470px"}
                       bg={"#F4F4F4"}
                       borderRadius={{ base: "xl", md: "3xl" }}
-                      py={{ base: 4, md: 8 }}
+                      py={{ base: 4, md: 6 }}
                       px={{ base: 4, md: 6 }}
                       spaceY={2}
                       gap={0}
@@ -600,7 +604,7 @@ const ProductDetails = ({ product }: Props) => {
                     </Stack>
                   </HStack>
 
-                  <Menu.Root positioning={{ placement: "bottom-start" }}>
+                  {/* <Menu.Root positioning={{ placement: "bottom-start" }}>
                     <Menu.Trigger asChild>
                       <Button
                         variant="plain"
@@ -638,25 +642,23 @@ const ProductDetails = ({ product }: Props) => {
                         </Menu.Content>
                       </Menu.Positioner>
                     </Portal>
-                  </Menu.Root>
+                  </Menu.Root> */}
 
-                  <ReviewCard
-                    reviewer={"Blessing Ayo"}
-                    rating={5}
-                    comment={
-                      "I love it so much, it gives me a perfect skin tone."
-                    }
-                    date={"January, 4 2025"}
-                    reviewImages={["/hero1.webp", "/hero2.webp", "/hero3.webp"]}
-                  />
-                  <ReviewCard
-                    reviewer={"Blessing Ayo"}
-                    rating={4}
-                    comment={
-                      "Is really what I expected... I will buy more than in bulk so I can have a collection .. highly recommended."
-                    }
-                    date={"January, 4 2025"}
-                  />
+                  {reviewData?.data?.data?.map((review) => {
+                    const customer =
+                      review?.customer?.firstName +
+                      " " +
+                      review?.customer?.lastName;
+                    return (
+                      <ReviewCard
+                        reviewer={customer}
+                        rating={review?.rating}
+                        comment={review?.message}
+                        date={moment(review.createdAt).format("MMM, dd YYYY")}
+                        reviewImages={[review.imageUrl]}
+                      />
+                    );
+                  })}
                 </Stack>
               </Tabs.Content>
             </Tabs.Root>

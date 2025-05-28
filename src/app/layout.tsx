@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
+import ScrollToTop from "@/components/shared/scrollToTop";
 
 const dm_serif_display = DM_Serif_Display({
   variable: "--font-dm-serif-display",
@@ -43,6 +44,7 @@ export default function RootLayout({
         <AppProvider>
           {children}
           <Toaster />
+          <ScrollToTop />
         </AppProvider>
       </body>
     </html>

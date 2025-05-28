@@ -2,7 +2,9 @@ import API from "@/utils/axios";
 import { IReviewResponse } from "@/utils/types";
 
 export const getStockReviewsFn = async (params: { stockId: string }) => {
-  const response = await API.get<IReviewResponse>(`/reviews=${params.stockId}`);
+  const response = await API.get<IReviewResponse>(
+    `/reviews/stocks/${params.stockId}`
+  );
   return response.data;
 };
 

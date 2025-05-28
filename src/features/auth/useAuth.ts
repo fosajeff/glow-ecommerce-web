@@ -1,16 +1,19 @@
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store";
 import { authLogout } from "./authSlice";
-import { getAccessToken } from "@/utils/token";
+import { getAccessToken, removeAccessToken } from "@/utils/token";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
   const accessToken = getAccessToken();
   const isAuthenticated = !!accessToken;
 
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.jennysGlowAuth);
 
-  const logout = () => dispatch(authLogout());
+  const logout = () => {
+    removeAccessToken();
+    dispatch(authLogout());
+  };
 
   return { isAuthenticated, user, logout };
 };
