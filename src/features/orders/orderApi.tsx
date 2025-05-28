@@ -18,3 +18,8 @@ export const getMyOrdersFn = async (params: IProductQueryParams) => {
   );
   return response.data;
 };
+
+export const verifyPayment = async (payload: { reference: string }) => {
+  const response = await API.post<any>(`/sales/verify-payment`, payload);
+  return response.data;
+};

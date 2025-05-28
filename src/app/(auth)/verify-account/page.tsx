@@ -58,10 +58,11 @@ const VerifyAccountContent = () => {
   return (
     <>
       <VStack color="primary" height={"100vh"} justify={"center"}>
-        <Spinner borderWidth="4px" color="primary" size={"xl"} />
+        {/* <Spinner borderWidth="4px" color="primary" size={"xl"} />
         <Text color="primary" fontWeight={600} fontSize={"24px"}>
           Verifying account, please wait...
-        </Text>
+        </Text> */}
+        <LoadingItem>Verifying account, please wait...</LoadingItem>
       </VStack>
 
       {/* Success dialog */}
@@ -168,7 +169,7 @@ const VerifyAccountPage = () => {
     <Suspense
       fallback={
         <VStack color="primary" height={"100vh"} justify={"center"}>
-          <LoadingItem>Loading verification...</LoadingItem>
+          <LoadingItem>Verifying account, please wait...</LoadingItem>
         </VStack>
       }
     >

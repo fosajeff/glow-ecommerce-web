@@ -8,7 +8,7 @@ export const useAuth = () => {
   const accessToken = getAccessToken();
   const isAuthenticated = !!accessToken;
 
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user } = useSelector((state: RootState) => state.jennysGlowAuth);
 
   const logout = () => {
     removeAccessToken();

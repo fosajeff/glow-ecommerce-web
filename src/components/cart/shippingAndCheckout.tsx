@@ -269,32 +269,21 @@ const ShippingAndCheckout = ({}: Props) => {
                     </Stack>
                   </Flex>
                   {addressesData?.data?.data?.length! > 0 && (
-                    <Checkbox.Root
-                      checked={useNewAddress}
-                      onCheckedChange={(e) => {
-                        setNewAddress(!!e.checked);
+                    <Button
+                      textDecoration={"underline"}
+                      p={0}
+                      alignSelf={"flex-start"}
+                      height={"fit-content"}
+                      variant={"plain"}
+                      color={"primary"}
+                      onClick={() => {
+                        setNewAddress(!useNewAddress);
                         setShippingMethod(undefined);
                         setSelectedDeliveryType(null);
                       }}
                     >
-                      <Checkbox.HiddenInput />
-                      <Checkbox.Control
-                        borderColor={{
-                          base: "#5757574D",
-                          _checked: "transparent",
-                        }}
-                        _checked={{
-                          bg: "primary",
-                          borderColor: "primary",
-                          color: "white",
-                        }}
-                      >
-                        <MdCheck />
-                      </Checkbox.Control>
-                      <Checkbox.Label color={"#1e1e1e"}>
-                        New Address
-                      </Checkbox.Label>
-                    </Checkbox.Root>
+                      Use new address
+                    </Button>
                   )}
                 </Stack>
               ) : (
@@ -359,157 +348,24 @@ const ShippingAndCheckout = ({}: Props) => {
                   />
 
                   {addressesData?.data?.data?.length! > 0 && (
-                    <Checkbox.Root
-                      checked={!useNewAddress}
-                      onCheckedChange={(e) => {
-                        setNewAddress(!e.checked);
+                    <Button
+                      textDecoration={"underline"}
+                      p={0}
+                      alignSelf={"flex-start"}
+                      height={"fit-content"}
+                      variant={"plain"}
+                      color={"primary"}
+                      onClick={() => {
+                        setNewAddress(!useNewAddress);
                         setState(defaultAddress?.state as string);
                       }}
                     >
-                      <Checkbox.HiddenInput />
-                      <Checkbox.Control
-                        borderColor={{
-                          base: "#5757574D",
-                          _checked: "transparent",
-                        }}
-                        _checked={{
-                          bg: "primary",
-                          borderColor: "primary",
-                          color: "white",
-                        }}
-                      >
-                        <MdCheck />
-                      </Checkbox.Control>
-                      <Checkbox.Label color={"#1e1e1e"}>
-                        Use existing address
-                      </Checkbox.Label>
-                    </Checkbox.Root>
+                      Use existing address
+                    </Button>
                   )}
                 </Stack>
               )}
 
-              {/* Shipping method */}
-              {/* <Stack
-                border={"1px solid #1E1E1E4D"}
-                borderRadius={"3xl"}
-                gap={6}
-                p={5}
-              >
-                <Text
-                  color={"#1E1E1E"}
-                  fontWeight={700}
-                  fontSize={{ base: "18px", sm: "20px" }}
-                >
-                  Shipping method
-                </Text>
-
-                <CustomSelect
-                  label="Delivery Type"
-                  placeholder="Select delivery type"
-                  options={deliveryTypes?.map((type) => ({
-                    value: type,
-                    label: type.split("_").join(" "), 
-                  }))}
-                  value={selectedDeliveryType as DeliveryType}
-                  onChange={(value) => {
-                    setSelectedDeliveryType(value as DeliveryType);
-                    setShippingMethod(undefined); 
-                  }}
-                  hideSearch
-                />
-
-                {selectedDeliveryType && (
-                  <RadioGroup.Root
-                    value={selectedShippingMethod?.id}
-                    onValueChange={(selectedValue) => {
-                      const method = currentDeliveryOptions?.find(
-                        (m: any) => m.id == selectedValue.value
-                      );
-
-                      setShippingMethod(method);
-                    }}
-                    colorPalette={"green"}
-                  >
-                    <Stack separator={<Separator />} spaceY={4} width={"full"}>
-                      {deliveryOptionsLoading
-                        ? Array.from(Array(3)).map((_, i) => (
-                            <HStack key={i} align={"flex-start"} gap="5">
-                              <Skeleton
-                                height={5}
-                                width={5}
-                                borderRadius={"full"}
-                              />
-                              <Stack flex="1" gap={4}>
-                                <Skeleton height="4" width="40%" />
-                                <Skeleton height="4" />
-                              </Stack>
-                            </HStack>
-                          ))
-                        : currentDeliveryOptions?.map((item: any) => (
-                            <RadioGroup.Item
-                              key={item?.id}
-                              value={item.id}
-                              width={"full"}
-                              alignItems={"flex-start"}
-                              gap={4}
-                            >
-                              <RadioGroup.ItemHiddenInput />
-                              <RadioGroup.ItemIndicator
-                                borderColor={{
-                                  base: "#5757574D",
-                                  _checked: "transparent",
-                                }}
-                                _checked={{
-                                  bg: "primary",
-                                  borderColor: "primary",
-                                  color: "white",
-                                }}
-                              />
-                              <RadioGroup.ItemText width={"full"}>
-                                <Stack width={"full"} spaceY={4}>
-                                  <Stack gap="0" justify={"space-between"}>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={600}
-                                      fontSize={{ base: "14px", sm: "16px" }}
-                                    >
-                                      {item?.name ||
-                                        item?.type?.split("_").join(" ")}
-                                    </Text>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={400}
-                                      fontSize={{ base: "10px", sm: "12px" }}
-                                    >
-                                      {item?.address}
-                                    </Text>
-                                  </Stack>
-                                  <HStack gap="6" justify={"space-between"}>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={400}
-                                      fontSize={{ base: "14px", sm: "16px" }}
-                                      maxWidth={"560px"}
-                                    >
-                                      {item?.city}, {item?.state},{" "}
-                                      {item?.country}
-                                    </Text>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={600}
-                                      fontSize={{ base: "14px", sm: "16px" }}
-                                    >
-                                      ₦{item?.amount?.toLocaleString() || 0}
-                                    </Text>
-                                  </HStack>
-                                </Stack>
-                              </RadioGroup.ItemText>
-                            </RadioGroup.Item>
-                          ))}
-                    </Stack>
-                  </RadioGroup.Root>
-                )}
-              </Stack> */}
               <Stack
                 border={"1px solid #1E1E1E4D"}
                 borderRadius={"3xl"}
@@ -524,8 +380,7 @@ const ShippingAndCheckout = ({}: Props) => {
                   Shipping method
                 </Text>
 
-                {/* Delivery Options Radio Group (All methods shown directly) */}
-                <RadioGroup.Root
+                {/* <RadioGroup.Root
                   value={selectedShippingMethod?.id}
                   onValueChange={(selectedValue) => {
                     const method =
@@ -627,6 +482,222 @@ const ShippingAndCheckout = ({}: Props) => {
                           Object.values(
                             deliveryOptionsData?.data?.options
                           )?.flat()?.length > 5 && (
+                            <Link
+                              color="primary"
+                              onClick={() => setShowAllMethods(true)}
+                              alignSelf="flex-end"
+                              fontSize="sm"
+                              fontWeight="medium"
+                              focusRing={"none"}
+                              border={"none"}
+                            >
+                              See all{" "}
+                              {
+                                Object.values(
+                                  deliveryOptionsData.data.options
+                                ).flat().length
+                              }{" "}
+                              options
+                            </Link>
+                          )}
+                      </Stack>
+                    ) : (
+                      <HStack justify={"center"} width={"full"}>
+                        <Text
+                          color={"#575757"}
+                          fontSize={{ base: "14px", md: "16px" }}
+                          textAlign={"center"}
+                        >
+                          No shipping method available for the current address,
+                          Please change address and try again!
+                        </Text>
+                      </HStack>
+                    )}
+                  </Stack>
+                </RadioGroup.Root> */}
+
+                {/* Delivery Options Radio Group with Store Pickup First */}
+                <RadioGroup.Root
+                  value={selectedShippingMethod?.id}
+                  onValueChange={(selectedValue) => {
+                    const method =
+                      deliveryOptionsData?.data?.options &&
+                      Object.values(deliveryOptionsData.data.options)
+                        .flat()
+                        .find((m: any) => m.id == selectedValue.value);
+
+                    setShippingMethod(method);
+                  }}
+                  colorPalette={"green"}
+                >
+                  <Stack separator={<Separator />} spaceY={4} width={"full"}>
+                    {deliveryOptionsLoading ? (
+                      Array.from(Array(3)).map((_, i) => (
+                        <HStack key={i} align={"flex-start"} gap="5">
+                          <Skeleton
+                            height={5}
+                            width={5}
+                            borderRadius={"full"}
+                          />
+                          <Stack flex="1" gap={4}>
+                            <Skeleton height="4" width="40%" />
+                            <Skeleton height="4" />
+                          </Stack>
+                        </HStack>
+                      ))
+                    ) : deliveryOptionsData?.data?.options ? (
+                      <Stack
+                        separator={<Separator />}
+                        spaceY={4}
+                        width={"full"}
+                      >
+                        {/* Show STORE_PICKUP options first */}
+                        {deliveryOptionsData.data.options.STORE_PICKUP?.map(
+                          (item: any) => (
+                            <RadioGroup.Item
+                              key={item?.id}
+                              value={item.id}
+                              width={"full"}
+                              alignItems={"flex-start"}
+                              gap={4}
+                            >
+                              <RadioGroup.ItemHiddenInput />
+                              <RadioGroup.ItemIndicator
+                                borderColor={{
+                                  base: "#5757574D",
+                                  _checked: "transparent",
+                                }}
+                                _checked={{
+                                  bg: "primary",
+                                  borderColor: "primary",
+                                  color: "white",
+                                }}
+                              />
+                              <RadioGroup.ItemText width={"full"}>
+                                <Stack width={"full"} spaceY={4}>
+                                  <Stack gap="0" justify={"space-between"}>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={600}
+                                      fontSize={{ base: "16px", sm: "18px" }}
+                                    >
+                                      {item?.name ||
+                                        item?.type?.split("_").join(" ")}
+                                    </Text>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={400}
+                                      fontSize={{ base: "12px", sm: "14px" }}
+                                    >
+                                      {item?.address}
+                                    </Text>
+                                  </Stack>
+                                  <HStack gap="6" justify={"space-between"}>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={400}
+                                      fontSize={{ base: "16px", sm: "18px" }}
+                                      maxWidth={"560px"}
+                                    >
+                                      {item?.city}, {item?.state},{" "}
+                                      {item?.country}
+                                    </Text>
+                                    <Text
+                                      color={"#575757"}
+                                      fontWeight={600}
+                                      fontSize={{ base: "16px", sm: "18px" }}
+                                    >
+                                      ₦{item?.amount?.toLocaleString() || 0}
+                                    </Text>
+                                  </HStack>
+                                </Stack>
+                              </RadioGroup.ItemText>
+                            </RadioGroup.Item>
+                          )
+                        )}
+
+                        {/* Show other delivery options (excluding STORE_PICKUP) */}
+                        {Object.entries(deliveryOptionsData.data.options)
+                          .filter(([type]) => type !== "STORE_PICKUP")
+                          .flatMap(([_, items]) =>
+                            items.map((item: any) => (
+                              <RadioGroup.Item
+                                key={item?.id}
+                                value={item.id}
+                                width={"full"}
+                                alignItems={"flex-start"}
+                                gap={4}
+                              >
+                                <RadioGroup.ItemHiddenInput />
+                                <RadioGroup.ItemIndicator
+                                  borderColor={{
+                                    base: "#5757574D",
+                                    _checked: "transparent",
+                                  }}
+                                  _checked={{
+                                    bg: "primary",
+                                    borderColor: "primary",
+                                    color: "white",
+                                  }}
+                                />
+                                <RadioGroup.ItemText width={"full"}>
+                                  <Stack width={"full"} spaceY={4}>
+                                    <Stack gap="0" justify={"space-between"}>
+                                      <Text
+                                        color={"#575757"}
+                                        fontWeight={600}
+                                        fontSize={{ base: "16px", sm: "18px" }}
+                                      >
+                                        {item?.name ||
+                                          item?.type?.split("_").join(" ")}
+                                      </Text>
+                                      <Text
+                                        color={"#575757"}
+                                        fontWeight={400}
+                                        fontSize={{ base: "12px", sm: "14px" }}
+                                      >
+                                        {item?.address}
+                                      </Text>
+                                    </Stack>
+                                    <HStack gap="6" justify={"space-between"}>
+                                      <Text
+                                        color={"#575757"}
+                                        fontWeight={400}
+                                        fontSize={{ base: "16px", sm: "18px" }}
+                                        maxWidth={"560px"}
+                                      >
+                                        {item?.city}, {item?.state},{" "}
+                                        {item?.country}
+                                      </Text>
+                                      <Text
+                                        color={"#575757"}
+                                        fontWeight={600}
+                                        fontSize={{ base: "16px", sm: "18px" }}
+                                      >
+                                        ₦{item?.amount?.toLocaleString() || 0}
+                                      </Text>
+                                    </HStack>
+                                  </Stack>
+                                </RadioGroup.ItemText>
+                              </RadioGroup.Item>
+                            ))
+                          )
+                          .slice(
+                            0,
+                            showAllMethods
+                              ? undefined
+                              : Math.max(
+                                  0,
+                                  5 -
+                                    (deliveryOptionsData.data.options
+                                      .STORE_PICKUP?.length || 0)
+                                )
+                          )}
+
+                        {/* Show "See all" link if needed */}
+                        {!showAllMethods &&
+                          Object.values(deliveryOptionsData.data.options).flat()
+                            .length > 5 && (
                             <Link
                               color="primary"
                               onClick={() => setShowAllMethods(true)}

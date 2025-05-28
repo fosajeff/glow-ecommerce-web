@@ -4,14 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
+import Image from "next/image";
 
-// const images = ["/hero1.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
-const images = [
-  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero1.webp`,
-  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero2.webp`,
-  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero3.webp`,
-  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero4.webp`,
-];
+const images = ["/hero1.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
 
 const HeroSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -59,27 +54,23 @@ const HeroSection = () => {
 
   return (
     <Box
+      id="hero-section"
       position="relative"
       width="100%"
       height={{ base: "350px", sm: "400px", md: "450px", lg: "600px" }}
       overflow="hidden"
-      mt={"120px"}
+      // mt={"120px"}
     >
-      {/* Initial static image (shown before animation starts) */}
       {isInitialLoad && (
-        <Box
-          position="absolute"
-          top={0}
-          left={0}
-          width="100%"
-          height="100%"
-          backgroundImage={`url(${images[0]})`}
-          backgroundSize="cover"
-          backgroundPosition="center"
+        <Image
+          src={images[0]}
+          alt="Initial hero image"
+          fill
+          style={{ objectFit: "cover", position: "absolute" }}
+          priority
         />
       )}
 
-      {/* Animated slideshow */}
       <AnimatePresence mode="sync">
         {!isInitialLoad && (
           <motion.div
@@ -94,11 +85,16 @@ const HeroSection = () => {
               left: 0,
               width: "100%",
               height: "100%",
-              backgroundImage: `url(${images[currentIndex]})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
             }}
-          />
+          >
+            <Image
+              src={images[currentIndex]}
+              alt={`Hero image ${currentIndex + 1}`}
+              fill
+              style={{ objectFit: "cover" }}
+              priority={currentIndex === 0}
+            />
+          </motion.div>
         )}
       </AnimatePresence>
 
