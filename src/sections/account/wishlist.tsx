@@ -13,7 +13,7 @@ import React, { useState } from "react";
 
 const WishlistSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { wishlist, isLoading } = useWishlist();
+  const { wishlist, isLoading, totalItems } = useWishlist();
 
   return (
     <SectionWrapper bg="white">
@@ -35,11 +35,11 @@ const WishlistSection = () => {
                   borderRadius={"3xl"}
                 />
               ))
-            : wishlist?.data?.data?.map((wishlist: any) => (
+            : wishlist?.map((wishlist: any) => (
                 <CartItem key={wishlist?.id} product={wishlist} isWishlist />
               ))}
 
-          {!isLoading && wishlist?.data?.pagination?.total < 1 && (
+          {!isLoading && totalItems < 1 && (
             <EmptyItem>Your wishlist is empty!</EmptyItem>
           )}
 

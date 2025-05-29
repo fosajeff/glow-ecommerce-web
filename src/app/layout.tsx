@@ -1,10 +1,8 @@
 import { AppProvider } from "@/components/ui/provider";
 import type { Metadata } from "next";
-import { DM_Serif_Display, Geist, Geist_Mono, Raleway } from "next/font/google";
+import { DM_Serif_Display, Raleway } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import Header from "@/components/shared/header";
-import Footer from "@/components/shared/footer";
 import ScrollToTop from "@/components/shared/scrollToTop";
 
 const dm_serif_display = DM_Serif_Display({

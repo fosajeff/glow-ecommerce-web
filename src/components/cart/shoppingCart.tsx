@@ -159,9 +159,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               onClick={() =>
                 isAuthenticated
                   ? handleTabChange("Shipping")
-                  : router.push(
-                      `/login?redirect=${encodeURIComponent("/cart")}`
-                    )
+                  : router.push(`/signin`)
               }
             >
               Checkout ({totalItems})
