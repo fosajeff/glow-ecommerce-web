@@ -138,6 +138,11 @@ export interface IProductQueryParams {
   sortBy?: string;
 }
 
+export interface IContactUsPayload {
+  email: string;
+  name: string;
+  message: string;
+}
 export interface IAddressPayload {
   country: string;
   state: string;

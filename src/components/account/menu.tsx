@@ -8,13 +8,14 @@ import {
   Heading,
   Text,
 } from "@chakra-ui/react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 
 type Props = {};
 
 const AccountMenu = (props: Props) => {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
 
   const mobileMenuLinks = [
@@ -24,12 +25,14 @@ const AccountMenu = (props: Props) => {
     {
       title: "My Orders",
       value: "/orders",
-      //   submenuItems: [
-      //     { value: "/track-order", title: "Track Order" },
-      //     { value: "/how-to-order", title: "How to Order" },
-      //   ],
     },
   ];
+
+  const handleLogout = () => {
+    logout();
+    router.push("/");
+  };
+
   return (
     <Stack
       borderRadius={"3xl"}
@@ -86,7 +89,7 @@ const AccountMenu = (props: Props) => {
         variant={"plain"}
         fontSize={"14px"}
         color={"#EE3B3B"}
-        onClick={logout}
+        onClick={handleLogout}
       >
         Logout
       </Button>

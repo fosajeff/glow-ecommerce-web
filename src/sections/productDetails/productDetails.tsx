@@ -5,6 +5,7 @@ import StockStatus from "@/components/products/stockStatus";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { toaster } from "@/components/ui/toaster";
+import { useAuth } from "@/features/auth/useAuth";
 import { addToCartFn } from "@/features/cart/cartApi";
 import { useCart } from "@/features/cart/useCart";
 import { getStockReviewsFn } from "@/features/reviews/reviewApi";
@@ -38,7 +39,6 @@ const renderHTMLString = (htmlString: string) => {
 };
 
 const ProductDetails = ({ product }: Props) => {
-  console.log(product);
   const [mainImage, setMainImage] = useState(product?.images[0]);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -46,17 +46,30 @@ const ProductDetails = ({ product }: Props) => {
   const productId = product?.id!;
 
   const { getItemQuantity, isAdding, addToCart } = useCart();
+  const { isAuthenticated } = useAuth();
 
   const [localQuantity, setLocalQuantity] = useState<number>(
     getItemQuantity(productId) || 1
   );
 
   const handleIncrement = () => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to perform action!",
+        type: "warning",
+      });
+    }
     const newQuantity = localQuantity + 1;
     setLocalQuantity(newQuantity);
   };
 
   const handleDecrement = () => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to perform action!",
+        type: "warning",
+      });
+    }
     const newQuantity = Math.max(1, localQuantity - 1);
     if (newQuantity !== localQuantity) {
       setLocalQuantity(newQuantity);
@@ -64,11 +77,18 @@ const ProductDetails = ({ product }: Props) => {
   };
 
   const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to add item to cart!",
+        type: "warning",
+      });
+    }
+
     if (!product?.quantity) {
       toaster.create({
         title: "Product unavailable",
         description: "This product is currently out of stock",
-        type: "error",
+        type: "warning",
       });
       return;
     }
@@ -77,7 +97,7 @@ const ProductDetails = ({ product }: Props) => {
       toaster.create({
         title: "Insufficient stock",
         description: `Only ${product?.quantity} items available`,
-        type: "info",
+        type: "warning",
       });
       return;
     }
@@ -95,11 +115,18 @@ const ProductDetails = ({ product }: Props) => {
   });
 
   const handleBuyNow = async () => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to buy item!",
+        type: "warning",
+      });
+    }
+
     if (!product?.quantity) {
       toaster.create({
         title: "Product unavailable",
         description: "This product is currently out of stock",
-        type: "error",
+        type: "warning",
       });
       return;
     }
@@ -116,6 +143,12 @@ const ProductDetails = ({ product }: Props) => {
   };
 
   const handleQuantityChange = (newQuantity: number) => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to perform action!",
+        type: "warning",
+      });
+    }
     const clampedQuantity = Math.max(1, newQuantity);
     const delta = clampedQuantity - localQuantity;
 
@@ -249,7 +282,9 @@ const ProductDetails = ({ product }: Props) => {
                 p={0}
                 min={1}
                 value={localQuantity?.toString()}
-                onValueChange={(e) => handleQuantityChange(parseInt(e.value))}
+                onValueChange={(e) =>
+                  handleQuantityChange(parseInt(e.value) || 0)
+                }
               >
                 <NumberInput.Input
                   p={0}

@@ -4,15 +4,12 @@ import { useAuth } from "@/features/auth/useAuth";
 import {
   Avatar,
   Button,
-  HoverCard,
   HStack,
   Link,
-  Portal,
   Separator,
   Stack,
   Strong,
   Text,
-  useDisclosure,
 } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -49,6 +46,7 @@ const HeaderHoverCard = ({
   const handleLogout = () => {
     logout();
     setIsHoverCardOpen(false);
+    router.push("/");
   };
 
   if (!mounted) {
