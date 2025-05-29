@@ -1,3 +1,4 @@
+import { toaster } from "@/components/ui/toaster";
 import { addWishlistFn, getWishlistsFn, removeWishlistFn } from "./wishlistApi";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +46,13 @@ export const useWishlist = () => {
             data: updated,
           },
         };
+      });
+      // Show different toast messages based on action
+      toaster.create({
+        title: inWishlist
+          ? "Item removed from wishlist"
+          : "Item added to wishlist",
+        type: inWishlist ? "info" : "success",
       });
 
       return { previousWishlist };

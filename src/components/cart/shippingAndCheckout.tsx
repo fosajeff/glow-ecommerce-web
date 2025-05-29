@@ -157,14 +157,14 @@ const ShippingAndCheckout = ({}: Props) => {
     mutationFn: (data: any) => webOrderSaleFn(data),
     onSuccess: (response) => {
       const accessCode = response?.data?.accessCode;
-      const paymentLink = response?.data?.paymentLink;
+      // const paymentLink = response?.data?.paymentLink;
 
-      if (paymentLink) {
-        window.open(paymentLink, "_blank");
-      }
+      // if (paymentLink) {
+      //   window.open(paymentLink, "_blank");
+      // }
 
       // @ts-ignore
-      // popup.resumeTransaction(accessCode);
+      popup.resumeTransaction(accessCode);
 
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },

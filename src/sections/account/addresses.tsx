@@ -31,7 +31,6 @@ import {
 import { toaster } from "@/components/ui/toaster";
 import EmptyItem from "@/components/shared/emptyItem";
 import { ICustomerAddress } from "@/utils/types";
-import LoadingItem from "@/components/shared/loadingItem";
 import { countryOptions, stateOptions } from "@/utils/constants";
 
 type Props = {};
