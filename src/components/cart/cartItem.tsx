@@ -75,7 +75,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
       toaster.create({
         title: "Product unavailable",
         description: "This product is currently out of stock",
-        type: "error",
+        type: "warning",
       });
       return;
     }
@@ -84,7 +84,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
       toaster.create({
         title: "Insufficient stock",
         description: `Only ${product?.stock?.quantity} items available`,
-        type: "info",
+        type: "warning",
       });
       return;
     }
@@ -106,14 +106,14 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
     if (!isAuthenticated) {
       return toaster.create({
         title: "Login to add product to cart!",
-        type: "error",
+        type: "warning",
       });
     }
     if (!product?.stock?.quantity) {
       toaster.create({
         title: "Product unavailable",
         description: "This product is currently out of stock",
-        type: "error",
+        type: "warning",
       });
       return;
     }
@@ -122,7 +122,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
       toaster.create({
         title: "Insufficient stock",
         description: `Only ${product?.stock?.quantity} items available`,
-        type: "info",
+        type: "warning",
       });
       return;
     }

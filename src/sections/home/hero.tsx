@@ -57,7 +57,13 @@ const HeroSection = () => {
       id="hero-section"
       position="relative"
       width="100%"
-      height={{ base: "350px", sm: "400px", md: "450px", lg: "600px" }}
+      height={{
+        base: "350px",
+        sm: "400px",
+        md: "450px",
+        lg: "500px",
+        "2xl": "600px",
+      }}
       overflow="hidden"
       // mt={"120px"}
     >

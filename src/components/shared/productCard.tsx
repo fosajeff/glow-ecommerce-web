@@ -40,13 +40,28 @@ const ProductCard = ({ product }: Props) => {
   const handleAddToCart = (e: React.MouseEvent) => {
     if (!isAuthenticated) {
       return toaster.create({
-        title: "Login to add product to cart!",
-        type: "error",
+        title: "Login to add item to cart!",
+        type: "warning",
       });
     }
     e.preventDefault();
     e.stopPropagation();
     addToCart({ stockId: product.id, quantity: 1 });
+  };
+
+  const handleToggleWishlist = (
+    e: React.MouseEvent,
+    id: string,
+    inWishlist: boolean
+  ) => {
+    if (!isAuthenticated) {
+      return toaster.create({
+        title: "Login to add item to wishlist!",
+        type: "warning",
+      });
+    }
+    e.preventDefault();
+    toggleWishlist({ productId: id, inWishlist });
   };
 
   return (
@@ -66,10 +81,7 @@ const ProductCard = ({ product }: Props) => {
         left={2}
         cursor={"pointer"}
         size="xl"
-        onClick={(e) => {
-          e.preventDefault();
-          toggleWishlist({ productId: id, inWishlist });
-        }}
+        onClick={(e) => handleToggleWishlist(e, id, inWishlist)}
       >
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
@@ -77,7 +89,6 @@ const ProductCard = ({ product }: Props) => {
         <Image
           width={"full"}
           height={{ base: "170px", sm: "200px", md: "240px" }}
-          // minHeight={{ base: "150px", md: "180px" }}
           objectFit="cover"
           src={images?.[0] || "/fallback.png"}
           alt={name}

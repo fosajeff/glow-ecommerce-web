@@ -42,6 +42,8 @@ import {
   getOnlineStockFn,
   getProductCategoriesFn,
 } from "@/features/product/productApi";
+import { useAuth } from "@/features/auth/useAuth";
+import { toaster } from "../ui/toaster";
 
 const Header = () => {
   const pathname = usePathname();
@@ -242,12 +244,19 @@ const Header = () => {
               >
                 <RxHamburgerMenu />
               </IconButton>
-              <Image
-                src="/logo.svg"
-                alt="Logo"
-                width={{ base: "123px", sm: "123px", md: "190px" }}
-                height={{ base: "21px", sm: "21px", md: "35px" }}
-              />
+              <Link
+                href="/"
+                border={"none"}
+                focusRing={"none"}
+                textDecoration={"none"}
+              >
+                <Image
+                  src="/logo.svg"
+                  alt="Logo"
+                  width={{ base: "123px", sm: "123px", md: "190px" }}
+                  height={{ base: "21px", sm: "21px", md: "35px" }}
+                />
+              </Link>
             </HStack>
 
             {/* ICONS */}
@@ -280,7 +289,7 @@ const Header = () => {
                     />
                   </Button>
                 </MenuTrigger>
-                <MenuContent borderRadius={"lg"} mt={-2} zIndex={9999}>
+                {/* <MenuContent borderRadius={"lg"} mt={-2} zIndex={9999}>
                   {filteredCurrencyList.map((item, index) => (
                     <MenuItem
                       key={index}
@@ -301,7 +310,7 @@ const Header = () => {
                       {item}
                     </MenuItem>
                   ))}
-                </MenuContent>
+                </MenuContent> */}
               </MenuRoot>
 
               <CustomLink
@@ -860,9 +869,21 @@ const CustomLink = ({
   children: ReactNode;
   customProp?: any;
 }) => {
+  const { isAuthenticated } = useAuth();
+
+  const handleClick = () => {
+    if (!isAuthenticated) {
+      toaster.create({
+        title: "Login to view page!",
+        type: "warning",
+      });
+    }
+  };
+
   return (
     <Link
-      href={href}
+      href={isAuthenticated ? href : "#"}
+      onClick={handleClick}
       style={{
         textDecoration: "none",
         border: "none",
