@@ -154,24 +154,35 @@ const ShippingAndCheckout = ({}: Props) => {
     : [];
 
   const webOrderSaleMutation = useMutation({
-    mutationFn: (data: any) => webOrderSaleFn(data),
-    onSuccess: (response) => {
-      const accessCode = response?.data?.accessCode;
-      // const paymentLink = response?.data?.paymentLink;
+    mutationFn: async (data: any) => {
+      const response = await webOrderSaleFn(data);
+      console.log("web order response: ", response);
+      return response; // Return the response to access it in onSuccess
+    },
+    onSuccess: async (response) => {
+      try {
+        const accessCode = response?.data?.accessCode;
 
-      // if (paymentLink) {
-      //   window.open(paymentLink, "_blank");
-      // }
+        if (accessCode) {
+          // @ts-ignore
+          const popupResponse = await popup.resumeTransaction(accessCode);
+          // Handle popup response here
+          console.log("Popup response:", popupResponse);
+        }
 
-      // @ts-ignore
-      popup.resumeTransaction(accessCode);
-
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+        queryClient.invalidateQueries({ queryKey: ["cart"] });
+      } catch (error) {
+        console.error("Error in onSuccess:", error);
+        toaster.create({
+          type: "error",
+          title: "Error processing transaction",
+        });
+      }
     },
     onError: (error: any) => {
       toaster.create({
         type: "error",
-        title: error?.response?.data?.message,
+        title: error?.response?.data?.message || "Transaction failed",
       });
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },

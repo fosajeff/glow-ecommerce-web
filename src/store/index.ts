@@ -12,6 +12,8 @@ import storage from "redux-persist/lib/storage";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import authReducer from "@/features/auth/authSlice";
 import orderReducer from "@/features/orders/orderSlice";
+import cartReducer from "@/features/cart/cartSlice";
+import wishlistReducer from "@/features/wishlist/wishlistSlice";
 
 const persistConfig = {
   key: "root",
@@ -22,6 +24,8 @@ const persistConfig = {
 const reducers = combineReducers({
   jennysGlowAuth: authReducer,
   jennysGlowOrder: orderReducer,
+  jennysGlowCart: cartReducer,
+  jennysGlowWishlist: wishlistReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, reducers);

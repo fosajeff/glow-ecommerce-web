@@ -31,22 +31,16 @@ const ProductCard = ({ product }: Props) => {
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
-  const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const inWishlist = isInWishlist(id);
 
-  const { addToCart, isInCart, getItemQuantity, isAdding } = useCart();
+  const { updateQuantityToCart, isInCart, getItemQuantity, isAdding } =
+    useCart();
 
   const handleAddToCart = (e: React.MouseEvent) => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to add item to cart!",
-        type: "warning",
-      });
-    }
     e.preventDefault();
     e.stopPropagation();
-    addToCart({ stockId: product.id, quantity: 1 });
+    updateQuantityToCart({ stockId: product.id, quantity: 1 }, product);
   };
 
   const handleToggleWishlist = (
@@ -54,14 +48,8 @@ const ProductCard = ({ product }: Props) => {
     id: string,
     inWishlist: boolean
   ) => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to add item to wishlist!",
-        type: "warning",
-      });
-    }
     e.preventDefault();
-    toggleWishlist({ productId: id, inWishlist });
+    toggleWishlist({ productId: id, inWishlist }, product);
   };
 
   return (

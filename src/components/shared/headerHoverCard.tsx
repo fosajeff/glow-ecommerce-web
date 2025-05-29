@@ -1,6 +1,8 @@
 "use client";
 
 import { useAuth } from "@/features/auth/useAuth";
+import { useCart } from "@/features/cart/useCart";
+import { useWishlist } from "@/features/wishlist/useWishlist";
 import {
   Avatar,
   Button,
@@ -21,6 +23,8 @@ const HeaderHoverCard = ({
 }) => {
   const router = useRouter();
   const { isAuthenticated, logout, user } = useAuth();
+  const { items } = useCart();
+  const { wishlist } = useWishlist();
   const [mounted, setMounted] = useState(false);
 
   // Wait until after client-side hydration to show
@@ -44,7 +48,7 @@ const HeaderHoverCard = ({
   ];
 
   const handleLogout = () => {
-    logout();
+    logout(items, wishlist);
     setIsHoverCardOpen(false);
     router.push("/");
   };
