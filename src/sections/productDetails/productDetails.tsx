@@ -39,13 +39,13 @@ const renderHTMLString = (htmlString: string) => {
 };
 
 const ProductDetails = ({ product }: Props) => {
-  const [mainImage, setMainImage] = useState(product?.images[0]);
+  const [mainImage, setMainImage] = useState(product?.images?.[0]);
   const router = useRouter();
   const queryClient = useQueryClient();
 
   const productId = product?.id!;
 
-  const { getItemQuantity, isAdding, addToCart } = useCart();
+  const { getItemQuantity, isAdding, updateQuantityToCart } = useCart();
   const { isAuthenticated } = useAuth();
 
   const [localQuantity, setLocalQuantity] = useState<number>(
@@ -53,37 +53,14 @@ const ProductDetails = ({ product }: Props) => {
   );
 
   const handleIncrement = () => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to perform action!",
-        type: "warning",
-      });
-    }
-    const newQuantity = localQuantity + 1;
-    setLocalQuantity(newQuantity);
+    setLocalQuantity((prev) => prev + 1);
   };
 
   const handleDecrement = () => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to perform action!",
-        type: "warning",
-      });
-    }
-    const newQuantity = Math.max(1, localQuantity - 1);
-    if (newQuantity !== localQuantity) {
-      setLocalQuantity(newQuantity);
-    }
+    setLocalQuantity((prev) => Math.max(1, prev - 1));
   };
 
   const handleAddToCart = () => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to add item to cart!",
-        type: "warning",
-      });
-    }
-
     if (!product?.quantity) {
       toaster.create({
         title: "Product unavailable",
@@ -102,7 +79,10 @@ const ProductDetails = ({ product }: Props) => {
       return;
     }
 
-    addToCart({ stockId: product?.id!, quantity: localQuantity });
+    updateQuantityToCart(
+      { stockId: product?.id!, quantity: localQuantity },
+      product
+    );
   };
 
   // Add to cart and naviage to cart
@@ -115,13 +95,6 @@ const ProductDetails = ({ product }: Props) => {
   });
 
   const handleBuyNow = async () => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to buy item!",
-        type: "warning",
-      });
-    }
-
     if (!product?.quantity) {
       toaster.create({
         title: "Product unavailable",
@@ -139,16 +112,18 @@ const ProductDetails = ({ product }: Props) => {
       });
       return;
     }
-    buyNowMutation.mutate({ stockId: product?.id!, quantity: localQuantity });
+    if (isAuthenticated) {
+      buyNowMutation.mutate({ stockId: product?.id!, quantity: localQuantity });
+    } else {
+      updateQuantityToCart(
+        { stockId: product?.id!, quantity: localQuantity },
+        product
+      );
+      router.push("/cart");
+    }
   };
 
   const handleQuantityChange = (newQuantity: number) => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to perform action!",
-        type: "warning",
-      });
-    }
     const clampedQuantity = Math.max(1, newQuantity);
     const delta = clampedQuantity - localQuantity;
 

@@ -1,4 +1,6 @@
 import { useAuth } from "@/features/auth/useAuth";
+import { useCart } from "@/features/cart/useCart";
+import { useWishlist } from "@/features/wishlist/useWishlist";
 import {
   Stack,
   Link,
@@ -17,6 +19,8 @@ const AccountMenu = (props: Props) => {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
+  const { items } = useCart();
+  const { wishlist } = useWishlist();
 
   const mobileMenuLinks = [
     { value: "/account", title: "My Account" },
@@ -29,7 +33,7 @@ const AccountMenu = (props: Props) => {
   ];
 
   const handleLogout = () => {
-    logout();
+    logout(items, wishlist);
     router.push("/");
   };
 

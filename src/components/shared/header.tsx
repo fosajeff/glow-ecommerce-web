@@ -44,6 +44,7 @@ import {
 } from "@/features/product/productApi";
 import { useAuth } from "@/features/auth/useAuth";
 import { toaster } from "../ui/toaster";
+import { useWishlist } from "@/features/wishlist/useWishlist";
 
 const Header = () => {
   const pathname = usePathname();
@@ -56,7 +57,17 @@ const Header = () => {
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
-  const { totalItems } = useCart();
+  const { totalItems, syncLocalCartToServer } = useCart();
+  const { syncLocalWishlist } = useWishlist();
+  const { isAuthenticated, user } = useAuth();
+
+  // Sync cart & wishlist data
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      syncLocalCartToServer();
+      syncLocalWishlist();
+    }
+  }, [isAuthenticated, user]);
 
   const { data: categoriesResponse } = useQuery({
     queryKey: ["categories"],
@@ -869,21 +880,9 @@ const CustomLink = ({
   children: ReactNode;
   customProp?: any;
 }) => {
-  const { isAuthenticated } = useAuth();
-
-  const handleClick = () => {
-    if (!isAuthenticated) {
-      toaster.create({
-        title: "Login to view page!",
-        type: "warning",
-      });
-    }
-  };
-
   return (
     <Link
-      href={isAuthenticated ? href : "#"}
-      onClick={handleClick}
+      href={href}
       style={{
         textDecoration: "none",
         border: "none",

@@ -54,7 +54,13 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
   const debouncedSync = useDebouncedCallback(() => {
     if (pendingDelta !== 0) {
       if (pendingDelta > 0) {
-        increaseQuantity({ stockId: productId, quantity: pendingDelta });
+        increaseQuantity(
+          {
+            stockId: productId,
+            quantity: pendingDelta,
+          },
+          product
+        ); // Pass product for local cart
       } else {
         decreaseQuantity({
           stockId: productId,
@@ -66,6 +72,17 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
   }, 1000);
 
   const syncQuantity = (delta: number) => {
+    if (!isAuthenticated) {
+      // For local cart, update immediately without debouncing
+      if (delta > 0) {
+        increaseQuantity({ stockId: productId, quantity: delta }, product);
+      } else {
+        decreaseQuantity({ stockId: productId, quantity: Math.abs(delta) });
+      }
+      return;
+    }
+
+    // For authenticated users, use debounced sync
     setPendingDelta((prev) => prev + delta);
     debouncedSync();
   };
@@ -80,7 +97,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
       return;
     }
 
-    if (localQuantity > product?.stock?.quantity) {
+    if (localQuantity >= product?.stock?.quantity) {
       toaster.create({
         title: "Insufficient stock",
         description: `Only ${product?.stock?.quantity} items available`,
@@ -91,24 +108,18 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
 
     const newQuantity = localQuantity + 1;
     setLocalQuantity(newQuantity);
-    syncQuantity(1); // Queue a +1 delta
+    syncQuantity(1);
   };
 
   const handleDecrement = () => {
     const newQuantity = Math.max(1, localQuantity - 1);
     if (newQuantity !== localQuantity) {
       setLocalQuantity(newQuantity);
-      syncQuantity(-1); // Queue a -1 delta
+      syncQuantity(-1);
     }
   };
 
   const handleAddToCart = () => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to add product to cart!",
-        type: "warning",
-      });
-    }
     if (!product?.stock?.quantity) {
       toaster.create({
         title: "Product unavailable",
@@ -126,7 +137,19 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
       });
       return;
     }
-    addToCart({ stockId: product.stock.id, quantity: 1 });
+
+    if (isAuthenticated) {
+      addToCart({ stockId: product.stock.id, quantity: localQuantity });
+    } else {
+      addToCart(
+        { stockId: product.stock.id, quantity: localQuantity },
+        product
+      );
+      toaster.create({
+        title: "Item added to cart",
+        type: "success",
+      });
+    }
   };
 
   const handleRemoveItem = () => {
@@ -134,7 +157,12 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
   };
 
   const handleQuantityChange = (newQuantity: number) => {
-    const clampedQuantity = Math.max(1, newQuantity);
+    if (!product?.stock?.quantity) return;
+
+    const clampedQuantity = Math.max(
+      1,
+      Math.min(newQuantity, product.stock.quantity)
+    );
     const delta = clampedQuantity - localQuantity;
 
     if (delta !== 0) {
@@ -246,6 +274,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
                 variant={"outline"}
                 borderRadius={"full"}
                 size={"xs"}
+                disabled={isAdding || isRemoving}
               >
                 <FiMinus />
               </IconButton>
@@ -273,6 +302,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
                 variant={"outline"}
                 borderRadius={"full"}
                 size={"xs"}
+                disabled={isAdding || isRemoving}
               >
                 <GoPlus />
               </IconButton>
