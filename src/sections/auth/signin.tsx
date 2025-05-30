@@ -8,7 +8,6 @@ import {
   Checkbox,
   Heading,
   HStack,
-  Link,
   Separator,
   Stack,
   Text,
@@ -24,6 +23,7 @@ import { signinFn } from "@/features/auth/authApi";
 import { setAccessToken } from "@/utils/token";
 import { useDispatch } from "react-redux";
 import { authLogin } from "@/features/auth/authSlice";
+import Link from "next/link";
 
 interface ISignin {
   email: string;
@@ -149,13 +149,11 @@ const SignInSection = () => {
                     Remember me
                   </Checkbox.Label>
                 </Checkbox.Root>
-                <Link
-                  href="/forgot-password"
-                  focusRing={"none"}
-                  border={"none"}
-                  color={"primary"}
-                >
-                  Forgot Password?
+
+                <Link href="/forgot-password">
+                  <Text focusRing={"none"} border={"none"} color={"primary"}>
+                    Forgot Password?
+                  </Text>
                 </Link>
               </HStack>
               <Button
@@ -179,13 +177,10 @@ const SignInSection = () => {
             <Text fontSize={"14px"} color={"#575757"}>
               Don't have an account?
             </Text>
-            <Link
-              href="/signup"
-              focusRing={"none"}
-              border={"none"}
-              color={"primary"}
-            >
-              Sign up
+            <Link href="/signup">
+              <Text focusRing={"none"} border={"none"} color={"primary"}>
+                Sign up
+              </Text>
             </Link>
           </HStack>
         </Stack>

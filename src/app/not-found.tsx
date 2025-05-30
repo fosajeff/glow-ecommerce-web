@@ -1,4 +1,5 @@
-import { Link, Stack, Text } from "@chakra-ui/react";
+import { Stack, Text } from "@chakra-ui/react";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
@@ -15,22 +16,24 @@ export default function NotFound() {
       <Text as={"h2"} fontSize={"20px"}>
         Page Not Found
       </Text>
-      <Link
-        py={2}
-        px={6}
-        bg={"primary"}
-        color={"#f1f1f1"}
-        fontWeight={600}
-        fontSize={"18px"}
-        borderRadius={"2xl"}
-        href="/"
-        style={{
-          textDecoration: "none",
-          border: "none",
-        }}
-        focusRing={"none"}
-      >
-        Return Home
+
+      <Link href="/">
+        <Text
+          py={2}
+          px={6}
+          bg={"primary"}
+          color={"#f1f1f1"}
+          fontWeight={600}
+          fontSize={"18px"}
+          borderRadius={"2xl"}
+          style={{
+            textDecoration: "none",
+            border: "none",
+          }}
+          focusRing={"none"}
+        >
+          Return Home
+        </Text>
       </Link>
     </Stack>
   );

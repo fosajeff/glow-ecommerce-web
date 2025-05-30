@@ -26,7 +26,7 @@ const CartSection = () => {
         width={"full"}
       >
         <VStack width={"full"}>
-          <EmptyItem>Your cart is empty</EmptyItem>
+          <EmptyItem>Your cart is empty!</EmptyItem>
         </VStack>
       </Flex>
     );
