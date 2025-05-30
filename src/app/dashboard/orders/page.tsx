@@ -8,6 +8,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 import LoadingItem from "@/components/shared/loadingItem";
 import { verifyPayment } from "@/features/orders/orderApi";
+import Link from "next/link";
 
 // Wrap the main component in Suspense
 const DashboardOrdersContent = () => {
@@ -61,16 +62,17 @@ const DashboardOrdersContent = () => {
             Your payment was successful... Continue to track your order
             processes!
           </Text>
-          <Button
-            borderRadius={"20px"}
-            fontSize={{ base: "14px", sm: "16px" }}
-            fontWeight={600}
-            variant="outline"
-            focusRing={"none"}
-            onClick={() => router.push("/orders")}
-          >
-            View Orders
-          </Button>
+          <Link href={"/orders"}>
+            <Button
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+              focusRing={"none"}
+            >
+              View Orders
+            </Button>
+          </Link>
         </Stack>
       </MessageDialog>
 
@@ -94,16 +96,18 @@ const DashboardOrdersContent = () => {
             Payment failed! Please please go to your cart and complete your
             checkout.
           </Text>
-          <Button
-            borderRadius={"20px"}
-            fontSize={{ base: "14px", sm: "16px" }}
-            fontWeight={600}
-            variant="outline"
-            focusRing={"none"}
-            onClick={() => router.push("/cart")}
-          >
-            Cart
-          </Button>
+
+          <Link href={"/cart"}>
+            <Button
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+              focusRing={"none"}
+            >
+              Cart
+            </Button>
+          </Link>
         </Stack>
       </MessageDialog>
     </>

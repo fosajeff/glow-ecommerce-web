@@ -20,6 +20,7 @@ import { subscribeNewsletterFn } from "@/features/others/otherApi";
 import { toaster } from "../ui/toaster";
 import * as Yup from "yup";
 import { useFormik } from "formik";
+import NextLink from "next/link";
 
 const Footer = () => {
   const schema = Yup.object().shape({
@@ -221,21 +222,22 @@ const FooterLink = ({
   children: React.ReactNode;
 }) => {
   return (
-    <Link
-      href={href}
-      color={"#1E1E1E"}
-      textTransform={"uppercase"}
-      textDecoration={"none"}
-      fontSize={{ base: "12px", sm: "14px" }}
-      fontWeight={500}
-      letterSpacing={"1.5px"}
-      lineHeight={{ base: "16px", sm: "24px" }}
-      _hover={{ color: "primary" }}
-      focusRing={"none"}
-      border={"none"}
-      width={"fit-content"}
-    >
-      {children}
-    </Link>
+    <NextLink href={href}>
+      <Text
+        color={"#1E1E1E"}
+        textTransform={"uppercase"}
+        textDecoration={"none"}
+        fontSize={{ base: "12px", sm: "14px" }}
+        fontWeight={500}
+        letterSpacing={"1.5px"}
+        lineHeight={{ base: "16px", sm: "24px" }}
+        _hover={{ color: "primary" }}
+        focusRing={"none"}
+        border={"none"}
+        width={"fit-content"}
+      >
+        {children}
+      </Text>
+    </NextLink>
   );
 };

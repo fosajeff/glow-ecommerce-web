@@ -1,18 +1,10 @@
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import {
-  Box,
-  Button,
-  Flex,
-  Link,
-  Separator,
-  Stack,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Separator, Stack, Text, VStack } from "@chakra-ui/react";
 import { getBestSellerProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
+import Link from "next/link";
 
 const BestSellingProducts = async () => {
   let productList: IProduct[] = [];
@@ -75,19 +67,20 @@ const BestSellingProducts = async () => {
           </Box>
 
           <VStack>
-            <Link
-              href="/shop"
-              borderRadius={"full"}
-              border={"1px solid #1E1E1E80"}
-              px={4}
-              py={2}
-              focusRing={"none"}
-              bg={"white"}
-              color={"#1E1E1E"}
-              textDecoration={"none"}
-              fontWeight={500}
-            >
-              See all products
+            <Link href="/shop">
+              <Text
+                borderRadius={"full"}
+                border={"1px solid #1E1E1E80"}
+                px={4}
+                py={2}
+                focusRing={"none"}
+                bg={"white"}
+                color={"#1E1E1E"}
+                textDecoration={"none"}
+                fontWeight={500}
+              >
+                See all products
+              </Text>
             </Link>
           </VStack>
         </Stack>

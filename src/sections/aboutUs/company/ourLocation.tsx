@@ -2,6 +2,7 @@
 
 import CompanyLayout from "@/components/company/layout";
 import { Button, Stack, Text } from "@chakra-ui/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
@@ -26,13 +27,11 @@ const OurLocation = () => {
           experience beauty, redefined.
         </Text>
 
-        <Button
-          onClick={() => router.push("/stores")}
-          borderRadius={"3xl"}
-          bgColor={"primary"}
-        >
-          See Locations
-        </Button>
+        <Link href={"/stores"}>
+          <Button borderRadius={"3xl"} bgColor={"primary"}>
+            See Locations
+          </Button>
+        </Link>
       </Stack>
     </CompanyLayout>
   );
