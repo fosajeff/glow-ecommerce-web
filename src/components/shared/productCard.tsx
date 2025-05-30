@@ -26,6 +26,8 @@ const ProductCard = ({ product }: Props) => {
   if (!product) return null;
 
   const { id, name, price, images, status } = product;
+
+  const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
@@ -76,7 +78,7 @@ const ProductCard = ({ product }: Props) => {
           width={"full"}
           height={{ base: "170px", sm: "200px", md: "240px" }}
           objectFit="cover"
-          src={images?.[0] || "/fallback.png"}
+          src={imageUrl}
           alt={name}
           onError={(e) => {
             const target = e.currentTarget;
