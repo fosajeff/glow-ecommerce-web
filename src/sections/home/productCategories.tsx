@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import React from "react";
 import { Flex, Stack, Text, VStack } from "@chakra-ui/react";
 import CategoryCard from "@/components/home/categoryCard";
