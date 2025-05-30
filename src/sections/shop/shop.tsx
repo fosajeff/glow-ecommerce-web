@@ -768,7 +768,7 @@ const ShopSection = ({
                 justify={"space-between"}
               >
                 <Image
-                  src="logo.svg"
+                  src="/logo.svg"
                   width={"163px"}
                   height={"28px"}
                   alt="Store Logo"

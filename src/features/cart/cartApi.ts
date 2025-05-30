@@ -33,9 +33,9 @@ export const clearCartFn = async () => {
   return response.data;
 };
 
-export const getDeliveryOptionsFn = async (state: string) => {
+export const getDeliveryOptionsFn = async (state: string, country: string) => {
   const response = await API.get<IDeliveryOptionsResponse>(
-    `/sales/delivery-options?state=${state}`
+    `/sales/delivery-options?state=${state}&country=${country}`
   );
   return response.data;
 };
