@@ -11,6 +11,7 @@ import { MessageDialog } from "@/components/shared/dialog";
 import { useSearchParams, useRouter } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 import LoadingItem from "@/components/shared/loadingItem";
+import Link from "next/link";
 
 // Wrap the main component in Suspense
 const VerifyAccountContent = () => {
@@ -85,16 +86,17 @@ const VerifyAccountContent = () => {
             Congratulations! Your account has been verified... Sign in to
             continue
           </Text>
-          <Button
-            borderRadius={"20px"}
-            fontSize={{ base: "14px", sm: "16px" }}
-            fontWeight={600}
-            variant="outline"
-            focusRing={"none"}
-            onClick={() => router.push("/signin")}
-          >
-            Sign in
-          </Button>
+          <Link href={"/signin"}>
+            <Button
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+              focusRing={"none"}
+            >
+              Sign in
+            </Button>
+          </Link>
         </Stack>
       </MessageDialog>
 

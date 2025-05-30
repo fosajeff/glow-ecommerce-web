@@ -231,7 +231,9 @@ const ShopSection = ({
       ? router.push(`/product-categories/${slug}?${params.toString()}`, {
           scroll: false,
         })
-      : router.push(`/shop?${params.toString()}`, { scroll: false });
+      : router.push(`/shop?${params.toString()}`, {
+          scroll: false,
+        });
   };
 
   const handleResetFilters = () => {

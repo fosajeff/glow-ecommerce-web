@@ -9,7 +9,6 @@ import {
   Flex,
   Heading,
   HStack,
-  Link,
   Separator,
   Stack,
   Text,
@@ -23,6 +22,7 @@ import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
 import { useRouter } from "next/navigation";
 import { signupFn } from "@/features/auth/authApi";
+import Link from "next/link";
 
 interface ISignup {
   email: string;
@@ -229,13 +229,10 @@ const SignupSection = () => {
               <Text fontSize={"14px"} color={"#575757"}>
                 Already have an account?
               </Text>
-              <Link
-                href="/signin"
-                focusRing={"none"}
-                border={"none"}
-                color={"primary"}
-              >
-                Sign in
+              <Link href="/signin">
+                <Text focusRing={"none"} border={"none"} color={"primary"}>
+                  Sign in
+                </Text>
               </Link>
             </HStack>
           </Stack>
@@ -264,15 +261,17 @@ const SignupSection = () => {
             </Text>
             . Please click on the link to complete signup
           </Text>
-          <Button
-            borderRadius={"20px"}
-            fontSize={{ base: "14px", sm: "16px" }}
-            fontWeight={600}
-            variant="outline"
-            onClick={() => router.push("/signin")}
-          >
-            Sign in
-          </Button>
+
+          <Link href={"/signin"}>
+            <Button
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+            >
+              Sign in
+            </Button>
+          </Link>
         </Stack>
       </MessageDialog>
     </>

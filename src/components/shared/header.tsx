@@ -43,7 +43,7 @@ import {
   getProductCategoriesFn,
 } from "@/features/product/productApi";
 import { useAuth } from "@/features/auth/useAuth";
-import { toaster } from "../ui/toaster";
+import NextLink from "next/link";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 
 const Header = () => {
@@ -408,13 +408,15 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              <Suspense>
+              <Suspense fallback={<NavLink title="Skin care" href="#" />}>
                 <NavLinkMenu title="Skin care" links={skinCareOptions} />
               </Suspense>
-              <Suspense>
+
+              <Suspense fallback={<NavLink title="Bath & body" href="#" />}>
                 <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
               </Suspense>
-              <Suspense>
+
+              <Suspense fallback={<NavLink title="About us" href="#" />}>
                 <NavLinkMenu
                   title="About us"
                   links={[
@@ -424,8 +426,6 @@ const Header = () => {
                 />
               </Suspense>
               <NavLink title="Contact us" href="/contact-us" />
-              {/* <NavLink title="Blog" href="/blog" />
-              <NavLink title="Disclaimer" href="/disclaimer" /> */}
             </HStack>
 
             {/* SEARCH */}
@@ -745,8 +745,7 @@ const SubMenuItem = ({ item, pathname }: { item: any; pathname: string }) => {
   );
 };
 
-const NavLinkMenu = ({ title, links }: NavProps) => {
-  const router = useRouter();
+const NavLinkMenu = React.memo(({ title, links }: NavProps) => {
   const pathname = usePathname();
 
   const searchParams = useSearchParams();
@@ -812,45 +811,35 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
       </MenuTrigger>
       <MenuContent borderRadius={"lg"} mt={-2}>
         {links.map((link, index) => (
-          <MenuItem
-            key={index}
-            value={link.path}
-            onClick={() => router.push(`/${link.path}`)}
-            cursor={"pointer"}
-            fontSize={"12px"}
-            textTransform={"uppercase"}
-            fontWeight={400}
-            color={"#575757"}
-            _hover={{ bg: "#f0f0f0" }}
-          >
-            {link.label}
-          </MenuItem>
+          <NextLink href={`/${link.path}`} key={index}>
+            <MenuItem
+              value={link.path}
+              cursor={"pointer"}
+              fontSize={"12px"}
+              textTransform={"uppercase"}
+              fontWeight={400}
+              color={"#575757"}
+              _hover={{ bg: "#f0f0f0" }}
+            >
+              {link.label}
+            </MenuItem>
+          </NextLink>
         ))}
       </MenuContent>
     </MenuRoot>
   );
-};
+});
 
 const NavLink = ({ href, title }: { href: string; title: string }) => {
   const pathname = usePathname();
   const isActive = pathname === href;
 
   return (
-    <Link
-      href={href}
-      style={{ textDecoration: "none", border: "none" }}
-      focusRing={"none"}
-    >
+    <NextLink href={href}>
       <Box position="relative" display="inline-block">
         <Text
-          fontSize={{
-            base: "12px",
-            sm: "12px",
-            md: "12px",
-            lg: "14px",
-            "2xl": "16px",
-          }}
-          textTransform={"uppercase"}
+          fontSize={{ base: "12px", lg: "14px", "2xl": "16px" }}
+          textTransform="uppercase"
           fontWeight={isActive ? 500 : 400}
           color={isActive ? "primary" : "#575757"}
         >
@@ -867,7 +856,7 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
           />
         )}
       </Box>
-    </Link>
+    </NextLink>
   );
 };
 
@@ -881,16 +870,10 @@ const CustomLink = ({
   customProp?: any;
 }) => {
   return (
-    <Link
-      href={href}
-      style={{
-        textDecoration: "none",
-        border: "none",
-      }}
-      focusRing={"none"}
-      {...customProp}
-    >
-      {children}
-    </Link>
+    <NextLink href={href}>
+      <Box style={{ textDecoration: "none", border: "none" }} {...customProp}>
+        {children}
+      </Box>
+    </NextLink>
   );
 };

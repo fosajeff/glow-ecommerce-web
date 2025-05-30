@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { IProduct } from "@/utils/types";
@@ -10,15 +9,14 @@ import {
   HStack,
   Icon,
   Image,
-  Link,
   Separator,
   Stack,
   Text,
 } from "@chakra-ui/react";
+import Link from "next/link";
 import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
-import { toaster } from "../ui/toaster";
 
 interface Props {
   product: IProduct;
@@ -73,7 +71,7 @@ const ProductCard = ({ product }: Props) => {
       >
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      <Link href={`/shop/${name}`} textDecoration={"none"}>
+      <Link href={`/shop/${name}`}>
         <Image
           width={"full"}
           height={{ base: "170px", sm: "200px", md: "240px" }}
