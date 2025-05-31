@@ -105,6 +105,8 @@ const AddressesSection = (props: Props) => {
     queryFn: getAddressesFn,
   });
 
+  const addressesCount = addressesData?.data?.pagination?.total!;
+
   // Edit Address Mutation
   const editAddressMutation = useMutation({
     mutationFn: updateAddressFn,
@@ -202,13 +204,12 @@ const AddressesSection = (props: Props) => {
               />
             ))
           ) : (
-            // <LoadingItem>Loading addresses...</LoadingItem>
             <>
               {addressesData?.data?.data
                 ?.sort((a, b) => (b.default ? 1 : -1))
                 ?.map((address) => {
-                  const isOnlyAddress =
-                    addressesData?.data?.pagination?.total === 1;
+                  const isOnlyAddress = addressesCount === 1;
+
                   const isDefaultAddress = address.default || isOnlyAddress;
 
                   return (
@@ -230,21 +231,19 @@ const AddressesSection = (props: Props) => {
                         </Text>
 
                         <HStack>
-                          {isDefaultAddress && (
-                            <Button
-                              borderRadius={"3xl"}
-                              px={6}
-                              color={"#1E1E1E"}
-                              fontWeight={600}
-                              variant={"outline"}
-                              fontSize={{ base: "12px", sm: "16px" }}
-                              onClick={() => handleEditAddress(address)}
-                            >
-                              Edit
-                            </Button>
-                          )}
+                          <Button
+                            borderRadius={"3xl"}
+                            px={6}
+                            color={"#1E1E1E"}
+                            fontWeight={600}
+                            variant={"outline"}
+                            fontSize={{ base: "12px", sm: "16px" }}
+                            onClick={() => handleEditAddress(address)}
+                          >
+                            Edit
+                          </Button>
 
-                          {isDefaultAddress && (
+                          {!isDefaultAddress && (
                             <Menu.Root closeOnSelect={false}>
                               <Menu.Trigger asChild>
                                 <Button
@@ -345,7 +344,7 @@ const AddressesSection = (props: Props) => {
                   );
                 })}
 
-              {!isLoading && addressesData?.data?.pagination?.total! < 1 && (
+              {!isLoading && addressesCount < 1 && (
                 <EmptyItem>No shipping address yet!</EmptyItem>
               )}
 
@@ -360,7 +359,7 @@ const AddressesSection = (props: Props) => {
                 color={"primary"}
                 py={{ base: 2, sm: 3 }}
               >
-                Add another address
+                {addressesCount > 1 ? "Add another address" : "Add address"}
                 <GoPlus />
               </Button>
             </>
