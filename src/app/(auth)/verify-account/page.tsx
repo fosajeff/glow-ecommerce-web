@@ -88,6 +88,7 @@ const VerifyAccountContent = () => {
           </Text>
           <Link href={"/signin"}>
             <Button
+              width={"full"}
               borderRadius={"20px"}
               fontSize={{ base: "14px", sm: "16px" }}
               fontWeight={600}

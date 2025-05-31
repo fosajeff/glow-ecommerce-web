@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";

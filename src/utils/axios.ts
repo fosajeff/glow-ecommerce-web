@@ -11,6 +11,7 @@ const API = axios.create({
 
 API.defaults.headers.common = {
   "Content-Type": "application/json",
+  // "Cache-Control": "no-cache",
   Accept: "application/json",
 };
 

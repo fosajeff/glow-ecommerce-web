@@ -82,6 +82,8 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
     hasPrev: false,
   };
 
+  console.log(products);
+
   return (
     <>
       <Header />
