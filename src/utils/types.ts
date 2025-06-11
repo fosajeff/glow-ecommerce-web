@@ -148,7 +148,7 @@ export interface IAddressPayload {
   state: string;
   city: string;
   address: string;
-  postalCode: string;
+  postalCode: string | null;
 }
 
 interface SocialMedia {

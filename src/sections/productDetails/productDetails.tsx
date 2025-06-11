@@ -139,6 +139,36 @@ const ProductDetails = ({ product }: Props) => {
 
   const reviewTotal = reviewData?.data?.pagination?.total;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product?.name,
+    image: product?.images,
+    description: product?.description,
+    brand: {
+      "@type": "Brand",
+      name: "Jenny's Glow",
+    },
+    offers: {
+      "@type": "Offer",
+      url: typeof window !== "undefined" ? window.location.href : "",
+      priceCurrency: "NGN",
+      price: product?.price,
+      availability:
+        product?.status === "IN_STOCK"
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+    aggregateRating: product?.rating
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: product.rating,
+          reviewCount: reviewTotal,
+        }
+      : undefined,
+  };
+
   return (
     <SectionWrapper bg={"white"}>
       <Stack mb={14}>
@@ -215,33 +245,35 @@ const ProductDetails = ({ product }: Props) => {
                 </HStack>
               )}
             </Stack>
-
             <Separator color="#000" />
-            <Text
-              fontWeight={400}
-              color={"#1E1E1E"}
-              textTransform={"uppercase"}
-              fontSize={"14px"}
-            >
-              Description
-            </Text>
-
-            <div
-              dangerouslySetInnerHTML={renderHTMLString(
-                product?.description as string
-              )}
-            />
-
+            <Box as="section" aria-labelledby="product-description-heading">
+              <Text
+                as="h2"
+                id="product-description-heading"
+                fontWeight={400}
+                color={"#1E1E1E"}
+                textTransform={"uppercase"}
+                fontSize={"14px"}
+                mb={2}
+              >
+                Description
+              </Text>
+              <Box
+                dangerouslySetInnerHTML={renderHTMLString(
+                  product?.description as string
+                )}
+                itemProp="description"
+              />
+            </Box>
             <Separator color="#000" />
-
             <Text
               fontWeight={700}
               color={"#1E1E1E"}
               fontSize={{ base: "20px", md: "26px" }}
+              itemProp="price"
             >
               ₦{product?.price?.toLocaleString()}
             </Text>
-
             <HStack gap={1}>
               <IconButton
                 onClick={handleDecrement}
@@ -455,7 +487,11 @@ const ProductDetails = ({ product }: Props) => {
               </Tabs.Content>
               <Tabs.Content value="reviews">
                 {/* VIEW PRODUCT REVIEWS */}
-                <Stack spaceY={4}>
+                <Stack
+                  spaceY={4}
+                  as="section"
+                  aria-labelledby="reviews-heading"
+                >
                   <HStack gap={{ base: 4, md: 6 }} align={"stretch"}>
                     <Stack
                       bg={"#F4F4F4"}
@@ -681,6 +717,10 @@ const ProductDetails = ({ product }: Props) => {
           ></Stack>
         </Flex>
       </Stack>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     </SectionWrapper>
   );
 };

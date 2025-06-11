@@ -19,6 +19,13 @@ const raleway = Raleway({
 export const metadata: Metadata = {
   title: "JENNY'S GLOW",
   description: "Refining Beauty!",
+  metadataBase: new URL("https://jennysglow.com"),
+  alternates: {
+    canonical: "/",
+    languages: {
+      "en-US": "/en-US",
+    },
+  },
   icons: {
     icon: "favicon.svg",
   },

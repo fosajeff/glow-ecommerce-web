@@ -93,6 +93,7 @@ const SignupSection = () => {
           <Stack spaceY={2} width={"full"} py={8}>
             <Stack>
               <Heading
+                as={"h1"}
                 fontWeight={400}
                 textAlign={"center"}
                 fontSize={"32px"}
@@ -119,6 +120,7 @@ const SignupSection = () => {
                     label="First Name"
                     inputProps={{
                       placeholder: "Enter your first name",
+                      "aria-label": "First Name",
                       required: true,
                       ...formik.getFieldProps("firstName"),
                     }}
@@ -133,6 +135,7 @@ const SignupSection = () => {
                     label="Last Name"
                     inputProps={{
                       placeholder: "Enter your last name",
+                      "aria-label": "Last Name",
                       required: true,
                       ...formik.getFieldProps("lastName"),
                     }}
@@ -149,6 +152,7 @@ const SignupSection = () => {
                     inputProps={{
                       placeholder: "Enter your email address",
                       type: "email",
+                      "aria-label": "Email Address",
                       required: true,
                       ...formik.getFieldProps("email"),
                     }}
@@ -165,6 +169,7 @@ const SignupSection = () => {
                     inputProps={{
                       placeholder: "Enter your phone number",
                       type: "tel",
+                      "aria-label": "Phone Number",
                       required: true,
                       ...formik.getFieldProps("phoneNumber"),
                     }}
@@ -183,6 +188,7 @@ const SignupSection = () => {
                     inputProps={{
                       placeholder: "Enter your password",
                       type: "password",
+                      "aria-label": "Password",
                       required: true,
                       ...formik.getFieldProps("password"),
                     }}
@@ -199,6 +205,7 @@ const SignupSection = () => {
                     inputProps={{
                       placeholder: "Confirm your password",
                       type: "password",
+                      "aria-label": "Confirm Password",
                       required: true,
                       ...formik.getFieldProps("confirmPassword"),
                     }}
@@ -230,7 +237,12 @@ const SignupSection = () => {
                 Already have an account?
               </Text>
               <Link href="/signin">
-                <Text focusRing={"none"} border={"none"} color={"primary"}>
+                <Text
+                  focusRing={"none"}
+                  border={"none"}
+                  color={"primary"}
+                  rel="nofollow"
+                >
                   Sign in
                 </Text>
               </Link>
