@@ -37,12 +37,12 @@ const StoreSection = () => {
       address: "5 Wethral road opposite polaris Bank",
       location: "",
     },
-    {
-      title: "Ghana Branch",
-      address:
-        "House No. 10 Ashikai Trebi Link GD-185-5684, East Legon (American House), behind Lotus International School, around Kay Billie Klear. ",
-      location: "",
-    },
+    // {
+    //   title: "Ghana Branch",
+    //   address:
+    //     "House No. 10 Ashikai Trebi Link GD-185-5684, East Legon (American House), behind Lotus International School, around Kay Billie Klear. ",
+    //   location: "",
+    // },
   ];
   return (
     <SectionWrapper bg="white">

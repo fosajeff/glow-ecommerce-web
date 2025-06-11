@@ -40,7 +40,7 @@ interface IAddress {
   state: string;
   city: string;
   address: string;
-  postalCode: string;
+  postalCode: string | null;
 }
 
 const AddressesSection = (props: Props) => {
@@ -56,7 +56,7 @@ const AddressesSection = (props: Props) => {
     country: Yup.string().required("Country is required"),
     state: Yup.string().required("State is required"),
     city: Yup.string().required("City is required"),
-    postalCode: Yup.string().required("ZIP code is required"),
+    // postalCode: Yup.string().required("ZIP code is required"),
   });
 
   const formik = useFormik<IAddress>({
@@ -65,7 +65,7 @@ const AddressesSection = (props: Props) => {
       state: currentAddress?.state || "",
       city: currentAddress?.city || "",
       address: currentAddress?.address || "",
-      postalCode: currentAddress?.postalCode || "",
+      postalCode: currentAddress?.postalCode || null,
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -428,11 +428,9 @@ const AddressesSection = (props: Props) => {
                     formik.touched.postalCode && !!formik.errors.postalCode,
                 }}
                 formErrorMessage={formik.errors.postalCode}
-                required
                 label="ZIP Code"
                 inputProps={{
                   placeholder: "Enter ZIP code",
-                  required: true,
                   ...formik.getFieldProps("postalCode"),
                 }}
               />
