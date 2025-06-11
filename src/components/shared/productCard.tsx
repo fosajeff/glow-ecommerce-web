@@ -54,6 +54,10 @@ const ProductCard = ({ product }: Props) => {
 
   return (
     <Flex
+      as="article"
+      role="listitem"
+      itemScope
+      itemType="https://schema.org/Product"
       maxHeight={{ base: "400px", sm: "500px" }}
       maxWidth={"300px"}
       width={"full"}
@@ -73,7 +77,11 @@ const ProductCard = ({ product }: Props) => {
       >
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      <Link href={`/shop/${name}`}>
+      <Link
+        href={`/shop/${name}`}
+        aria-label={`View details for ${name}`}
+        itemProp="url"
+      >
         <Image
           width={"full"}
           height={{ base: "170px", sm: "200px", md: "240px" }}
@@ -85,6 +93,8 @@ const ProductCard = ({ product }: Props) => {
             target.onerror = null;
             target.src = "/fallback.png";
           }}
+          itemProp="image"
+          loading="lazy"
         />
       </Link>
 
@@ -96,22 +106,24 @@ const ProductCard = ({ product }: Props) => {
       >
         <Stack spaceY={0}>
           <Text
-            fontSize={{ base: "14px", sm: "16px" }}
+            fontSize={{ base: "14px", sm: "14px" }}
             lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
             textTransform={"uppercase"}
             letterSpacing={"0.5px"}
             fontWeight={500}
             color={"#575757"}
+            itemProp="name"
           >
             {name}
           </Text>
           <Separator />
-          <HStack align={"center"} justify={"space-between"}>
+          <HStack align={"center"} justify={"space-between"} itemProp="offers">
             <Text
               fontWeight="700"
               fontSize={{ base: "18px", sm: "20px", md: "22px" }}
               lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
               letterSpacing={"4%"}
+              itemProp="price"
             >
               ₦{price?.toLocaleString()}
             </Text>

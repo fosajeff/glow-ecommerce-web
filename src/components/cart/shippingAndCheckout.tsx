@@ -6,6 +6,7 @@ import {
   Checkbox,
   Flex,
   HStack,
+  Icon,
   Image,
   Input,
   Link,
@@ -33,8 +34,8 @@ import EmptyItem from "../shared/emptyItem";
 import { CustomDialog } from "../shared/dialog";
 import { getAddressesFn } from "@/features/addresses/addressesApi";
 import { CustomInput, CustomTextArea } from "../shared/inputs";
-import { MdCheck } from "react-icons/md";
 import { countryOptions, stateOptions } from "@/utils/constants";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 
 type Props = {};
 
@@ -74,8 +75,8 @@ const ShippingAndCheckout = ({}: Props) => {
   const [state, setState] = useState(defaultAddress?.state || null);
   const [country, setCountry] = useState(defaultAddress?.country || null);
   // Add this state at the top of your component
-  const [selectedDeliveryType, setSelectedDeliveryType] =
-    useState<DeliveryType | null>(null);
+  // const [selectedDeliveryType, setSelectedDeliveryType] =
+  //   useState<DeliveryType | null>(null);
 
   useEffect(() => {
     setState(defaultAddress?.state as string);
@@ -147,14 +148,14 @@ const ShippingAndCheckout = ({}: Props) => {
     (deliveryOptionsData?.data?.vat || 0);
 
   // Get the available delivery types (ABC_TERMINAL, STORE_PICKUP, HOME_DELIVERY)
-  const deliveryTypes = deliveryOptionsData?.data?.options
-    ? Object.keys(deliveryOptionsData.data.options)
-    : [];
+  // const deliveryTypes = deliveryOptionsData?.data?.options
+  //   ? Object.keys(deliveryOptionsData.data.options)
+  //   : [];
 
-  // Get the options for the selected delivery type
-  const currentDeliveryOptions = selectedDeliveryType
-    ? deliveryOptionsData?.data?.options[selectedDeliveryType]
-    : [];
+  // // Get the options for the selected delivery type
+  // const currentDeliveryOptions = selectedDeliveryType
+  //   ? deliveryOptionsData?.data?.options[selectedDeliveryType]
+  //   : [];
 
   const webOrderSaleMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -190,6 +191,51 @@ const ShippingAndCheckout = ({}: Props) => {
     },
   });
 
+  const [selectedDeliveryType, setSelectedDeliveryType] =
+    useState<DeliveryType | null>(null);
+  const [expandedDeliveryType, setExpandedDeliveryType] =
+    useState<DeliveryType | null>(null);
+
+  // Get the available delivery types (ABC_TERMINAL, STORE_PICKUP, HOME_DELIVERY)
+  // Safely get delivery types
+  const deliveryTypes = deliveryOptionsData?.data?.options
+    ? (Object.keys(deliveryOptionsData.data.options) as DeliveryType[]).filter(
+        (type): type is DeliveryType =>
+          deliveryOptionsData.data?.options?.[type as DeliveryType] !==
+          undefined
+      )
+    : [];
+
+  const toggleDeliveryType = (type: DeliveryType) => {
+    // if (expandedDeliveryType === type) {
+    //   setExpandedDeliveryType(null);
+    // } else {
+    setExpandedDeliveryType(type);
+    setSelectedDeliveryType(type);
+
+    // Clear selected method if it's not from the new type
+    if (
+      selectedShippingMethod &&
+      !deliveryOptionsData?.data?.options?.[type]?.some(
+        (opt) => opt.id === selectedShippingMethod.id
+      )
+    ) {
+      setShippingMethod(undefined);
+    }
+    // }
+  };
+
+  const handleMethodSelect = (method: IDeliveryOption) => {
+    setShippingMethod(method);
+    setExpandedDeliveryType(method.type as DeliveryType);
+  };
+
+  // Helper to safely get options for a type
+  const getOptionsForType = (type: DeliveryType): IDeliveryOption[] => {
+    return deliveryOptionsData?.data?.options?.[type] || [];
+  };
+
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <>
       <Stack
@@ -397,7 +443,7 @@ const ShippingAndCheckout = ({}: Props) => {
                 </Text>
 
                 {/* Delivery Options Radio Group with Store Pickup First */}
-                <RadioGroup.Root
+                {/* <RadioGroup.Root
                   value={selectedShippingMethod?.id}
                   onValueChange={(selectedValue) => {
                     const method =
@@ -408,6 +454,7 @@ const ShippingAndCheckout = ({}: Props) => {
 
                     setShippingMethod(method);
                   }}
+                
                   colorPalette={"green"}
                 >
                   <Stack separator={<Separator />} spaceY={4} width={"full"}>
@@ -431,11 +478,10 @@ const ShippingAndCheckout = ({}: Props) => {
                         spaceY={4}
                         width={"full"}
                       >
-                        {/* Show STORE_PICKUP options first */}
                         {deliveryOptionsData.data.options.STORE_PICKUP?.map(
                           (item: any) => (
                             <RadioGroup.Item
-                              key={item?.id}
+                              key={type}
                               value={item.id}
                               width={"full"}
                               alignItems={"flex-start"}
@@ -496,13 +542,12 @@ const ShippingAndCheckout = ({}: Props) => {
                           )
                         )}
 
-                        {/* Show other delivery options (excluding STORE_PICKUP) */}
                         {Object.entries(deliveryOptionsData.data.options)
                           .filter(([type]) => type !== "STORE_PICKUP")
                           .flatMap(([_, items]) =>
                             items.map((item: any) => (
                               <RadioGroup.Item
-                                key={item?.id}
+                                key={type}
                                 value={item.id}
                                 width={"full"}
                                 alignItems={"flex-start"}
@@ -574,7 +619,6 @@ const ShippingAndCheckout = ({}: Props) => {
                                 )
                           )}
 
-                        {/* Show "See all" link if needed */}
                         {!showAllMethods &&
                           Object.values(deliveryOptionsData.data.options).flat()
                             .length > 5 && (
@@ -610,7 +654,304 @@ const ShippingAndCheckout = ({}: Props) => {
                       </HStack>
                     )}
                   </Stack>
-                </RadioGroup.Root>
+                </RadioGroup.Root> */}
+                <Stack separator={<Separator />} spaceY={4} width={"full"}>
+                  {deliveryOptionsLoading ? (
+                    Array.from(Array(3)).map((_, i) => (
+                      <HStack key={i} align={"flex-start"} gap="5">
+                        <Skeleton height={5} width={5} borderRadius={"full"} />
+                        <Stack flex="1" gap={4}>
+                          <Skeleton height="4" width="40%" />
+                          <Skeleton height="4" />
+                        </Stack>
+                      </HStack>
+                    ))
+                  ) : deliveryOptionsData?.data?.options ? (
+                    <Stack width="full" spaceY={4}>
+                      {/* Delivery Type Selection */}
+                      <RadioGroup.Root
+                        value={selectedDeliveryType || ""}
+                        onValueChange={(value) => {
+                          toggleDeliveryType(value.value as DeliveryType);
+                          setIsOpen(true);
+                        }}
+                        colorPalette="green"
+                      >
+                        <Stack width="full" spaceY={4}>
+                          {deliveryTypes.map((type) => {
+                            const options = getOptionsForType(type);
+                            const isSelected = selectedDeliveryType === type;
+                            const isExpanded = expandedDeliveryType === type;
+                            const hasSelectedMethod =
+                              selectedShippingMethod &&
+                              options.some(
+                                (opt) => opt.id === selectedShippingMethod.id
+                              );
+
+                            const filteredOptions = options.filter(
+                              (opt) =>
+                                opt.id ===
+                                (selectedShippingMethod &&
+                                  selectedShippingMethod.id)
+                            );
+
+                            const getOptions = () => {
+                              if (isExpanded && isOpen) return options;
+                              if (
+                                isExpanded &&
+                                selectedShippingMethod &&
+                                !isOpen
+                              )
+                                return filteredOptions;
+                              return [];
+                            };
+
+                            return options.length > 0 ? (
+                              <Stack key={type} width="full" spaceY={2}>
+                                {/* Delivery Type Radio Button */}
+                                <RadioGroup.Item
+                                  value={type}
+                                  width="full"
+                                  alignItems="center"
+                                  gap={4}
+                                  cursor={"pointer"}
+                                >
+                                  <RadioGroup.ItemHiddenInput />
+                                  <RadioGroup.ItemIndicator
+                                    borderColor={{
+                                      base: "#5757574D",
+                                      _checked: "transparent",
+                                    }}
+                                    _checked={{
+                                      bg: "primary",
+                                      borderColor: "primary",
+                                      color: "white",
+                                    }}
+                                    cursor={"pointer"}
+                                  />
+                                  <RadioGroup.ItemText width="full">
+                                    <HStack
+                                      justify="space-between"
+                                      width="full"
+                                    >
+                                      <Text
+                                        color="#575757"
+                                        fontWeight={500}
+                                        fontSize={{ base: "16px", sm: "16px" }}
+                                      >
+                                        {type.split("_").join(" ")}
+                                      </Text>
+                                    </HStack>
+                                  </RadioGroup.ItemText>
+                                </RadioGroup.Item>
+
+                                {isExpanded && (
+                                  <Stack
+                                    width="full"
+                                    spaceY={2}
+                                    bg={"gray.100"}
+                                    borderRadius={"2xl"}
+                                    pl={4}
+                                    pt={isOpen ? 6 : 3}
+                                    pr={2}
+                                    pb={3}
+                                  >
+                                    <RadioGroup.Root
+                                      value={selectedShippingMethod?.id || ""}
+                                      onValueChange={(selectedValue) => {
+                                        const method = options.find(
+                                          (m) => m.id === selectedValue.value
+                                        );
+                                        if (method) {
+                                          handleMethodSelect(method);
+                                          setIsOpen(false);
+                                        }
+                                      }}
+                                      colorPalette="green"
+                                    >
+                                      <Stack
+                                        width="full"
+                                        spaceY={2}
+                                        maxHeight={"400px"}
+                                        overflowY={"auto"}
+                                        pr={2}
+                                      >
+                                        {/* Show all options when expanded, or just the selected one when collapsed */}
+                                        {getOptions().map((item) => (
+                                          <Box
+                                            key={item.id}
+                                            as="label"
+                                            width="full"
+                                            borderWidth="1px"
+                                            borderRadius="2xl"
+                                            p={4}
+                                            cursor={
+                                              selectedShippingMethod?.id ===
+                                              item.id
+                                                ? "default"
+                                                : "pointer"
+                                            }
+                                            _hover={{
+                                              // borderColor: "primary",
+                                              bg:
+                                                selectedShippingMethod?.id ===
+                                                item.id
+                                                  ? "white"
+                                                  : "secondary",
+                                            }}
+                                            // borderColor={
+                                            //   selectedShippingMethod?.id ===
+                                            //   item.id
+                                            //     ? "primary"
+                                            //     : "gray.200"
+                                            // }
+                                            bg={
+                                              selectedShippingMethod?.id ===
+                                              item.id
+                                                ? "white"
+                                                : "white"
+                                            }
+                                          >
+                                            <RadioGroup.Item
+                                              value={item.id}
+                                              width="full"
+                                              display="none" // Hide the default radio UI
+                                            >
+                                              <RadioGroup.ItemHiddenInput />
+                                            </RadioGroup.Item>
+                                            <Stack width="full" spaceY={3}>
+                                              <Stack
+                                                gap="0"
+                                                justify="space-between"
+                                              >
+                                                <HStack
+                                                  gap={3}
+                                                  justify={"space-between"}
+                                                  align={"center"}
+                                                  mb={1}
+                                                >
+                                                  <Text
+                                                    color="#575757"
+                                                    fontWeight={600}
+                                                    fontSize={{
+                                                      base: "16px",
+                                                      sm: "18px",
+                                                    }}
+                                                  >
+                                                    {item.name ||
+                                                      item.type
+                                                        ?.split("_")
+                                                        .join(" ")}
+                                                  </Text>
+
+                                                  {selectedShippingMethod &&
+                                                    options?.length > 1 &&
+                                                    !isOpen && (
+                                                      <Button
+                                                        onClick={() => {
+                                                          setIsOpen(true);
+                                                          setExpandedDeliveryType(
+                                                            type
+                                                          );
+                                                        }}
+                                                        textDecoration={
+                                                          "underline"
+                                                        }
+                                                        p={0}
+                                                        alignSelf={"flex-end"}
+                                                        height={"fit-content"}
+                                                        variant={"plain"}
+                                                        color={"primary"}
+                                                      >
+                                                        Change
+                                                      </Button>
+                                                    )}
+                                                </HStack>
+                                                <Text
+                                                  color="#575757"
+                                                  fontWeight={400}
+                                                  fontSize={{
+                                                    base: "12px",
+                                                    sm: "14px",
+                                                  }}
+                                                >
+                                                  {item.address}
+                                                </Text>
+                                              </Stack>
+                                              <HStack
+                                                gap="6"
+                                                justify="space-between"
+                                              >
+                                                <Text
+                                                  color="#575757"
+                                                  fontWeight={400}
+                                                  fontSize={{
+                                                    base: "16px",
+                                                    sm: "16px",
+                                                  }}
+                                                  maxWidth="560px"
+                                                >
+                                                  {item.city}, {item.state},{" "}
+                                                  {item.country}
+                                                </Text>
+                                                <Text
+                                                  color="#575757"
+                                                  fontWeight={600}
+                                                  fontSize={{
+                                                    base: "16px",
+                                                    sm: "18px",
+                                                  }}
+                                                >
+                                                  ₦
+                                                  {item.amount?.toLocaleString() ||
+                                                    0}
+                                                </Text>
+                                              </HStack>
+                                            </Stack>
+                                          </Box>
+                                        ))}
+                                      </Stack>
+                                    </RadioGroup.Root>
+
+                                    {/* Show "Change option" button when an option is selected and list is collapsed */}
+                                    {/* {selectedShippingMethod &&
+                                      options?.length > 1 && (
+                                        <Button
+                                          onClick={() => {
+                                            setIsOpen(true);
+                                            setExpandedDeliveryType(type);
+                                          }}
+                                          textDecoration={"underline"}
+                                          p={0}
+                                          alignSelf={"flex-end"}
+                                          height={"fit-content"}
+                                          variant={"plain"}
+                                          color={"primary"}
+                                        >
+                                          Change option
+                                        </Button>
+                                      )} */}
+                                  </Stack>
+                                )}
+                              </Stack>
+                            ) : null;
+                          })}
+                        </Stack>
+                      </RadioGroup.Root>
+                    </Stack>
+                  ) : (
+                    <HStack justify="center" width="full">
+                      <Text
+                        color="#575757"
+                        fontSize={{ base: "14px", md: "16px" }}
+                        textAlign="center"
+                      >
+                        No shipping method available for the current address,
+                        Please change address and try again!
+                      </Text>
+                    </HStack>
+                  )}
+                </Stack>
               </Stack>
 
               {/* Payment method */}

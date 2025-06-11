@@ -7,15 +7,39 @@ import LoadingItem from "@/components/shared/loadingItem";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { useCart } from "@/features/cart/useCart";
 import { Flex, Tabs, useBreakpointValue, VStack } from "@chakra-ui/react";
-import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import React, { useCallback, useEffect, useState } from "react";
 
-const CartSection = () => {
-  const [activeTab, setActiveTab] = useState<string | null>("Shopping");
-  const handleTabChange = (tab: string) => {
-    setActiveTab(tab);
-  };
+interface Props {
+  tab: string;
+}
+
+const CartSection = ({ tab }: Props) => {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<string>(
+    tab === "shipping" ? "Shipping" : "Shopping"
+  );
   const isMobile = useBreakpointValue({ base: true, md: false });
   const { totalItems, isLoading } = useCart();
+
+  // Memoized tab change handler
+  const handleTabChange = useCallback(
+    (tab: string) => {
+      const newTab = tab.toLowerCase();
+      setActiveTab(tab);
+      router.replace(`/cart?tab=${newTab}`, { scroll: false });
+    },
+    [router]
+  );
+
+  // Sync with URL changes
+  useEffect(() => {
+    if (tab === "shipping" && activeTab !== "Shipping") {
+      setActiveTab("Shipping");
+    } else if (tab !== "shipping" && activeTab !== "Shopping") {
+      setActiveTab("Shopping");
+    }
+  }, [tab]);
 
   if (!isLoading && totalItems < 1)
     return (
@@ -42,15 +66,17 @@ const CartSection = () => {
   return (
     <SectionWrapper bg="white">
       <Tabs.Root
-        defaultValue="Shopping"
         value={activeTab}
         width={"full"}
         mt={"40px"}
         activationMode="manual"
+        aria-label="Cart navigation"
       >
         <Tabs.List
           display={{ base: "flex", md: "flex" }}
           justifyContent={"space-between"}
+          role="tablist"
+          aria-orientation="horizontal"
         >
           <Tabs.Trigger
             width={"full"}
@@ -58,6 +84,9 @@ const CartSection = () => {
             value="Shopping"
             onClick={() => handleTabChange("Shopping")}
             cursor="auto"
+            role="tab"
+            aria-selected={activeTab === "Shopping"}
+            aria-controls="shopping-tabpanel"
           >
             {isMobile ? "Cart" : "Shopping Cart"}
           </Tabs.Trigger>
@@ -71,16 +100,28 @@ const CartSection = () => {
               cursor: "default",
             }}
             cursor="auto"
+            role="tab"
+            aria-selected={activeTab === "Shipping"}
+            aria-controls="shipping-tabpanel"
           >
             {isMobile ? "Checkout" : "Shipping & Checkout"}
           </Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="Shopping" m={0}>
-          {/* Shopping cart */}
+        <Tabs.Content
+          value="Shopping"
+          m={0}
+          role="tabpanel"
+          id="shopping-tabpanel"
+          aria-labelledby="shopping-tab"
+        >
           <ShoppingCart handleTabChange={handleTabChange} />
         </Tabs.Content>
-        <Tabs.Content value="Shipping">
-          {/* Shipping And Checkout */}
+        <Tabs.Content
+          value="Shipping"
+          role="tabpanel"
+          id="shipping-tabpanel"
+          aria-labelledby="shipping-tab"
+        >
           <ShippingAndCheckout />
         </Tabs.Content>
       </Tabs.Root>

@@ -17,6 +17,11 @@ const BestSellingProducts = async () => {
   } catch (error) {
     console.error("❌ Failed to fetch best selling products:", error);
   }
+
+  if (!productList || productList?.length < 1) {
+    return null;
+  }
+
   return (
     <>
       <SectionWrapper showIcons>

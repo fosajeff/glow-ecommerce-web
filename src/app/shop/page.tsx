@@ -9,23 +9,42 @@ import {
 } from "@/features/product/productApi";
 
 export const metadata: Metadata = {
-  title: "Jenny's glow | Shop",
+  title: "Premium Skincare & Body Care Products | Jenny's Glow",
   description:
-    "Browse our wide selection of products. Find the perfect items for your needs at competitive prices.",
-  keywords: ["shop", "products", "store", "ecommerce", "buy online"],
+    "Shop our curated collection of high-quality skincare and body care products. Wholesale prices, natural ingredients, free shipping on orders over ₦10,000.",
+  keywords: [
+    "skincare products",
+    "body care",
+    "natural beauty products",
+    "wholesale cosmetics",
+    "Nigerian skincare",
+    "luxury bath products",
+    "organic skincare",
+    "beauty products online",
+  ],
   openGraph: {
-    title: "Jenny's glow | Shop",
-    description: "Browse our wide selection of products",
-    url: "https://yourstore.com/shop",
+    title: "Shop Premium Beauty Products | Jenny's Glow",
+    description: "Discover our collection of skincare and body care essentials",
+    url: "https://jennysglow.com/shop",
     type: "website",
     images: [
       {
-        url: "https://yourstore.com/images/shop-og-image.jpg",
+        url: "/product2.webp",
         width: 1200,
         height: 630,
-        alt: "Your Store Shop",
+        alt: "Jenny's Glow Product Collection",
       },
     ],
+    siteName: "Jenny's Glow",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shop Premium Beauty Products | Jenny's Glow",
+    description: "Discover our collection of skincare and body care essentials",
+    images: ["/product2.webp"],
+  },
+  alternates: {
+    canonical: "https://jennysglow.com/shop",
   },
 };
 
@@ -82,7 +101,30 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
     hasPrev: false,
   };
 
-  console.log(products);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: products.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Product",
+        name: product.name,
+        url: `https://jennysglow.com/products/${product.name}`,
+        image: product.images?.[0] || "/fallback.jpg",
+        description: product.description,
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "NGN",
+          price: product.price,
+          availability:
+            product.quantity > 0
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+        },
+      },
+    })),
+  };
 
   return (
     <>
@@ -105,6 +147,11 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
         }}
       />
       <Footer />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     </>
   );
 };

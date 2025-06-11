@@ -217,6 +217,13 @@ const ShopSection = ({
           scroll: false,
         })
       : router.push(`/shop?${params.toString()}`, { scroll: false });
+
+    //     const canonicalUrl = isProdutCateory
+    //   ? `https://jennysglow.com/product-categories/${slug}?${params.toString()}`
+    //   : `https://jennysglow.com/shop?${params.toString()}`;
+
+    // // Update head for canonical URL
+    // document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
   };
 
   const handlePageChange = (page: number) => {
@@ -620,9 +627,21 @@ const ShopSection = ({
               aria-label="Product listing"
             >
               {isError ? (
-                <Text textAlign="center" py={10}>
-                  Failed to load products. Please try again later.
-                </Text>
+                <Box
+                  role="alert"
+                  aria-live="assertive"
+                  textAlign="center"
+                  py={10}
+                >
+                  <Text>Failed to load products. Please try again later.</Text>
+                  <Button
+                    mt={4}
+                    onClick={() => router.refresh()}
+                    aria-label="Retry loading products"
+                  >
+                    Retry
+                  </Button>
+                </Box>
               ) : (
                 <>
                   <Box
@@ -643,6 +662,9 @@ const ShopSection = ({
                             bg="gray.100"
                             borderRadius="2xl"
                             aria-hidden="true"
+                            role="status"
+                            aria-live="polite"
+                            aria-label="Loading products"
                           />
                         ))
                       : products.map((product: IProduct) => (
@@ -786,204 +808,6 @@ const ShopSection = ({
                 </Drawer.CloseTrigger>
               </HStack>
               <Drawer.Body px={2}>
-                {/* <Flex
-                  width={"full"}
-                  borderRadius={"4xl"}
-                  border={"1.5px solid #1E1E1E26"}
-                  direction={"column"}
-                  overflow={"hidden"}
-                  position={"relative"}
-                  px={3}
-                  py={8}
-                  as="nav"
-                  aria-label="Mobile filters"
-                >
-                  <Text
-                    as="h2"
-                    fontSize={"20px"}
-                    fontWeight={400}
-                    fontFamily={"var(--font-dm-serif-display)"}
-                    color={"#3E3E3E"}
-                    mb={5}
-                  >
-                    Product Categories
-                  </Text>
-
-                  <Box>
-                    <Box
-                      borderLeft={
-                        filters.category === "" ? "1.5px solid #3A6E3D" : "none"
-                      }
-                    >
-                      <Button
-                        variant="plain"
-                        width="100%"
-                        height={"30px"}
-                        px={2}
-                        justifyContent={"flex-start"}
-                        fontSize={"14px"}
-                        textTransform={"uppercase"}
-                        fontWeight={500}
-                        color={"#575757"}
-                        onClick={handleResetFilters}
-                        aria-current={
-                          filters.category === "" ? "page" : undefined
-                        }
-                      >
-                        ALL PRODUCTS
-                      </Button>
-                    </Box>
-                    {formattedCategories.map((category) => (
-                      <Box key={category.id}>
-                        <Box
-                          borderLeft={
-                            filters.category === category.id
-                              ? "1.5px solid #3A6E3D"
-                              : "none"
-                          }
-                        >
-                          <Button
-                            variant="plain"
-                            width="100%"
-                            height={"30px"}
-                            px={2}
-                            justifyContent={"flex-start"}
-                            fontSize={"14px"}
-                            textTransform={"uppercase"}
-                            fontWeight={500}
-                            color={"#575757"}
-                            onClick={() =>
-                              handleFilterChange({ category: category.id })
-                            }
-                            aria-current={
-                              filters.category === category.id
-                                ? "page"
-                                : undefined
-                            }
-                          >
-                            {`${category.title} (${category.count})`}
-                          </Button>
-                        </Box>
-                      </Box>
-                    ))}
-                  </Box>
-
-                  <Text
-                    as="h2"
-                    fontSize={"20px"}
-                    fontWeight={400}
-                    fontFamily={"var(--font-dm-serif-display)"}
-                    color={"#3E3E3E"}
-                    mb={5}
-                    mt={8}
-                  >
-                    Price Range (₦)
-                  </Text>
-
-                  <Slider.Root
-                    size={"sm"}
-                    maxW="md"
-                    value={[+filters?.start_price!, +filters?.end_price!]}
-                    min={0}
-                    max={60000}
-                    step={500}
-                    onValueChange={(val) =>
-                      handleFilterChange({
-                        start_price: val.value[0]?.toString(),
-                        end_price: val.value[1]?.toString(),
-                      })
-                    }
-                    minStepsBetweenThumbs={8}
-                    aria-label={["Mobile", "price", "range", "slider"]}
-                  >
-                    <Slider.Control focusRing={"none"} border={"none"}>
-                      <Slider.Track bg={"secondary"}>
-                        <Slider.Range bg={"primary"} />
-                      </Slider.Track>
-
-                      <Slider.Thumb
-                        index={0}
-                        bg={"primary"}
-                        borderColor={"primary"}
-                        aria-label="Mobile minimum price"
-                      >
-                        <Slider.HiddenInput />
-                      </Slider.Thumb>
-                      <Slider.Thumb
-                        index={1}
-                        bg={"primary"}
-                        borderColor={"primary"}
-                        aria-label="Mobile maximum price"
-                      >
-                        <Slider.HiddenInput />
-                      </Slider.Thumb>
-                    </Slider.Control>
-                  </Slider.Root>
-
-                  <HStack justify={"space-between"}>
-                    <Stack spaceY={0} gap={0}>
-                      <Text
-                        fontSize={"10px"}
-                        fontWeight={400}
-                        color={"#575757"}
-                      >
-                        Min
-                      </Text>
-                      <Text
-                        fontSize={"12px"}
-                        fontWeight={400}
-                        color={"#1E1E1E"}
-                      >
-                        ₦{filters.start_price?.toLocaleString()}
-                      </Text>
-                    </Stack>
-                    <Stack spaceY={0} gap={0}>
-                      <Text
-                        textAlign={"right"}
-                        fontSize={"10px"}
-                        fontWeight={400}
-                        color={"#575757"}
-                      >
-                        Max
-                      </Text>
-                      <Text
-                        fontSize={"12px"}
-                        fontWeight={400}
-                        color={"#1E1E1E"}
-                      >
-                        ₦{filters?.end_price?.toLocaleString()}
-                      </Text>
-                    </Stack>
-                  </HStack>
-
-                  <HStack gap={4} width="full" mt={8}>
-                    <Button
-                      flex={1}
-                      borderRadius={"20px"}
-                      fontSize={{ base: "14px", sm: "16px" }}
-                      fontWeight={600}
-                      variant="outline"
-                      border={"1px solid #1E1E1E4D"}
-                      onClick={handleResetFilters}
-                      aria-label="Reset all filters"
-                    >
-                      Reset filters
-                    </Button>
-                    <Button
-                      flex={1}
-                      borderRadius={"20px"}
-                      color={"white"}
-                      bg={"primary"}
-                      fontSize={{ base: "14px", sm: "16px" }}
-                      fontWeight={600}
-                      border={"1px solid #1E1E1E4D"}
-                      onClick={() => setOpenMenu(false)}
-                      aria-label="Apply filters"
-                    >
-                      Apply filters
-                    </Button>
-                  </HStack>
-                </Flex> */}
                 <Flex
                   width={"full"}
                   borderRadius={"4xl"}

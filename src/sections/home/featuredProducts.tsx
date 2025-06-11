@@ -18,6 +18,10 @@ const FeaturedProducts = async () => {
     console.error("❌ Failed to fetch featured products:", error);
   }
 
+  if (!productList || productList?.length < 1) {
+    return null;
+  }
+
   return (
     <SectionWrapper showIcons>
       <Stack
