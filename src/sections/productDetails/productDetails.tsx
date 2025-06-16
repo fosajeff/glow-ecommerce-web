@@ -137,7 +137,26 @@ const ProductDetails = ({ product }: Props) => {
     queryFn: () => getStockReviewsFn({ stockId: product?.id as string }),
   });
 
-  const reviewTotal = reviewData?.data?.pagination?.total;
+  // Calculate count for each star rating
+  const ratingCounts = {
+    5:
+      reviewData?.data?.data?.filter((review) => review.rating === 5).length ||
+      0,
+    4:
+      reviewData?.data?.data?.filter((review) => review.rating === 4).length ||
+      0,
+    3:
+      reviewData?.data?.data?.filter((review) => review.rating === 3).length ||
+      0,
+    2:
+      reviewData?.data?.data?.filter((review) => review.rating === 2).length ||
+      0,
+    1:
+      reviewData?.data?.data?.filter((review) => review.rating === 1).length ||
+      0,
+  } as const;
+
+  const reviewTotal = reviewData?.data?.pagination?.total || 1;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -526,7 +545,7 @@ const ProductDetails = ({ product }: Props) => {
                       </Text>
                     </Stack>
 
-                    <Stack
+                    {/* <Stack
                       width="full"
                       height={""}
                       maxWidth={"470px"}
@@ -647,48 +666,61 @@ const ProductDetails = ({ product }: Props) => {
                           0
                         </Text>
                       </HStack>
+                    </Stack> */}
+                    <Stack
+                      width="full"
+                      height={""}
+                      maxWidth={"470px"}
+                      bg={"#F4F4F4"}
+                      borderRadius={{ base: "xl", md: "3xl" }}
+                      py={{ base: 4, md: 6 }}
+                      px={{ base: 4, md: 6 }}
+                      spaceY={2}
+                      gap={0}
+                    >
+                      {[5, 4, 3, 2, 1].map((star) => (
+                        <HStack key={star} gap={{ base: 2, md: 6 }}>
+                          <Text
+                            flex="none"
+                            fontSize={{ base: "12px", md: "14px" }}
+                          >
+                            {star} star
+                          </Text>
+                          <Box
+                            flex={1}
+                            width={"full"}
+                            maxWidth={"300px"}
+                            height={"6px"}
+                            borderRadius={"8px"}
+                            bg={"#E5E5E5"} // Base color
+                            position="relative"
+                          >
+                            <Box
+                              position="absolute"
+                              left={0}
+                              top={0}
+                              width={`${
+                                (ratingCounts[
+                                  star as keyof typeof ratingCounts
+                                ] /
+                                  reviewTotal) *
+                                100
+                              }%`}
+                              height={"6px"}
+                              borderRadius={"8px"}
+                              bg={"gold"} // Progress color
+                            />
+                          </Box>
+                          <Text
+                            flex="none"
+                            fontSize={{ base: "12px", md: "14px" }}
+                          >
+                            {ratingCounts[star as keyof typeof ratingCounts]}
+                          </Text>
+                        </HStack>
+                      ))}
                     </Stack>
                   </HStack>
-
-                  {/* <Menu.Root positioning={{ placement: "bottom-start" }}>
-                    <Menu.Trigger asChild>
-                      <Button
-                        variant="plain"
-                        size="sm"
-                        height="36px"
-                        fontSize={"14px"}
-                        color={"#575757"}
-                        py={0}
-                        width="fit-content"
-                        border={"0.5px solid #5757574D"}
-                        focusRing={"none"}
-                        borderRadius={"3xl"}
-                      >
-                        Default Sorting
-                        <Icon
-                          as={IoIosArrowDown}
-                          boxSize={4}
-                          color={"#575757"}
-                        />
-                      </Button>
-                    </Menu.Trigger>
-                    <Portal>
-                      <Menu.Positioner>
-                        <Menu.Content>
-                          <Menu.Item
-                            value={""}
-                            cursor={"pointer"}
-                            fontSize={"12px"}
-                            textTransform={"uppercase"}
-                            fontWeight={400}
-                            color={"#575757"}
-                          >
-                            Filters
-                          </Menu.Item>
-                        </Menu.Content>
-                      </Menu.Positioner>
-                    </Portal>
-                  </Menu.Root> */}
 
                   {reviewData?.data?.data?.map((review) => {
                     const customer =
@@ -697,11 +729,12 @@ const ProductDetails = ({ product }: Props) => {
                       review?.customer?.lastName;
                     return (
                       <ReviewCard
+                        key={review.id}
                         reviewer={customer}
                         rating={review?.rating}
                         comment={review?.message}
-                        date={moment(review.createdAt).format("MMM, dd YYYY")}
-                        reviewImages={[review.imageUrl]}
+                        date={moment(review?.createdAt).format("MMM, do YYYY")}
+                        reviewImages={review?.images as unknown as string[]}
                       />
                     );
                   })}

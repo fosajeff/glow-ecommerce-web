@@ -4,12 +4,18 @@ import {
   DataResponse,
   GenericResponse,
   IAddressPayload,
+  IBranchesResponse,
 } from "@/utils/types";
 
 export const getAddressesFn = async () => {
   const response = await API.get<
     GenericResponse<DataResponse<ICustomerAddress[]>>
   >(`/customers/shipping-addresses`);
+  return response.data;
+};
+
+export const getBranchesFn = async () => {
+  const response = await API.get<IBranchesResponse>(`/branches`);
   return response.data;
 };
 

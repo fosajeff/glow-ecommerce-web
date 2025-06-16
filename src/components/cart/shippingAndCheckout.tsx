@@ -3,13 +3,10 @@
 import {
   Box,
   Button,
-  Checkbox,
   Flex,
   HStack,
-  Icon,
   Image,
   Input,
-  Link,
   RadioGroup,
   Separator,
   Skeleton,
@@ -21,26 +18,31 @@ import React, { useEffect, useState } from "react";
 import { CustomSelect } from "../shared/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDeliveryOptionsFn, webOrderSaleFn } from "@/features/cart/cartApi";
-import {
-  DeliveryType,
-  ICustomerAddress,
-  IDeliveryOption,
-  ISelectOptions,
-} from "@/utils/types";
+import { DeliveryType, ICustomerAddress, IDeliveryOption } from "@/utils/types";
 import { toaster } from "../ui/toaster";
 import { useCart } from "@/features/cart/useCart";
-import PaystackPop from "@paystack/inline-js";
 import EmptyItem from "../shared/emptyItem";
 import { CustomDialog } from "../shared/dialog";
-import { getAddressesFn } from "@/features/addresses/addressesApi";
+import {
+  createAddressFn,
+  getAddressesFn,
+} from "@/features/addresses/addressesApi";
 import { CustomInput, CustomTextArea } from "../shared/inputs";
 import { countryOptions, stateOptions } from "@/utils/constants";
-import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import * as Yup from "yup";
+import { useFormik } from "formik";
 
 type Props = {};
 
+interface IAddress {
+  country: string;
+  state: string;
+  city: string;
+  address: string;
+  postalCode: string | null;
+}
+
 const ShippingAndCheckout = ({}: Props) => {
-  const [showAllMethods, setShowAllMethods] = useState(false);
   const [isChangeAddressOpen, setChangeAddressOpen] = useState(false);
   const [selectedShippingMethod, setShippingMethod] =
     useState<IDeliveryOption>();
@@ -53,20 +55,20 @@ const ShippingAndCheckout = ({}: Props) => {
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
 
-  const popup = new PaystackPop();
-
   // Get addresses
   const { data: addressesData, isLoading: isAddressLoading } = useQuery({
     queryKey: ["addresses"],
     queryFn: getAddressesFn,
   });
 
-  const defaultAddress = addressesData?.data?.data?.[0];
+  const defaultAddress =
+    addressesData?.data?.data?.find((address) => address.default) ||
+    addressesData?.data?.data?.[0];
 
   const addressesOptions = addressesData?.data?.data?.map((address) => {
     return {
       label: `${address?.address}, ${address?.city}, ${address?.state} (${address?.postalCode})`,
-      value: address?.state,
+      value: address?.id,
     };
   });
 
@@ -74,9 +76,6 @@ const ShippingAndCheckout = ({}: Props) => {
     useState<ICustomerAddress | null>(defaultAddress || null);
   const [state, setState] = useState(defaultAddress?.state || null);
   const [country, setCountry] = useState(defaultAddress?.country || null);
-  // Add this state at the top of your component
-  // const [selectedDeliveryType, setSelectedDeliveryType] =
-  //   useState<DeliveryType | null>(null);
 
   useEffect(() => {
     setState(defaultAddress?.state as string);
@@ -86,8 +85,9 @@ const ShippingAndCheckout = ({}: Props) => {
 
   const handleAddressChange = (value: string) => {
     // Find the selected address from options
+
     const newAddress = addressesData?.data?.data?.find(
-      (addr) => addr.state === value
+      (addr) => addr.id === value
     );
 
     if (newAddress) {
@@ -98,6 +98,67 @@ const ShippingAndCheckout = ({}: Props) => {
       setShippingMethod(undefined); // Reset shipping method
     }
   };
+
+  const schema = Yup.object().shape({
+    country: Yup.string().required("Country is required"),
+    state: Yup.string().required("State is required"),
+    city: Yup.string().required("City is required"),
+    address: Yup.string().required("Address is required"),
+  });
+
+  const formik = useFormik<IAddress>({
+    initialValues: {
+      country: country as string,
+      state: state as string,
+      city: "",
+      address: "",
+      postalCode: null,
+    },
+    enableReinitialize: true,
+    validationSchema: schema,
+    validateOnChange: true,
+    validateOnBlur: true,
+    onSubmit: (values: IAddress) => {
+      addAddressMutation.mutate(values);
+    },
+  });
+
+  const addAddressMutation = useMutation({
+    mutationFn: (data: IAddress) => createAddressFn(data),
+    onSuccess: (response) => {
+      if (response) {
+        queryClient.setQueryData(["addresses"], (old: any) => {
+          return {
+            ...old,
+            data: {
+              ...old.data,
+              data: [...old.data.data, response.data],
+            },
+          };
+        });
+
+        setSelectedAddress(response?.data);
+        setState(response?.data?.state);
+        setCountry(response?.data?.country);
+        setSelectedDeliveryType(null);
+        setShippingMethod(undefined);
+
+        toaster.create({
+          type: "success",
+          title: "Address saved successfully",
+        });
+        setNewAddress(false);
+        formik.resetForm();
+      }
+    },
+    onError: (error: any) => {
+      toaster.create({
+        type: "error",
+        title: "Address failed",
+        description: error?.response?.data?.message,
+      });
+    },
+  });
 
   // Calculate total price
   const totalPrice = cart?.reduce((sum: any, item: any) => {
@@ -136,9 +197,17 @@ const ShippingAndCheckout = ({}: Props) => {
   // Modify your delivery options query to keep the original structure
   const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading } =
     useQuery({
-      queryKey: ["delivery-options", state, country],
-      queryFn: () => getDeliveryOptionsFn(state as string, country as string),
-      enabled: !!state && !!country,
+      queryKey: [
+        "delivery-options",
+        formik.values.country,
+        formik.values.state,
+      ],
+      queryFn: () =>
+        getDeliveryOptionsFn(
+          formik.values.state as string,
+          formik.values.country as string
+        ),
+      enabled: !!formik.values.state && !!formik.values.country,
     });
 
   // Calculate the total amount to be paid
@@ -147,30 +216,17 @@ const ShippingAndCheckout = ({}: Props) => {
     (selectedShippingMethod?.amount || 0) +
     (deliveryOptionsData?.data?.vat || 0);
 
-  // Get the available delivery types (ABC_TERMINAL, STORE_PICKUP, HOME_DELIVERY)
-  // const deliveryTypes = deliveryOptionsData?.data?.options
-  //   ? Object.keys(deliveryOptionsData.data.options)
-  //   : [];
-
-  // // Get the options for the selected delivery type
-  // const currentDeliveryOptions = selectedDeliveryType
-  //   ? deliveryOptionsData?.data?.options[selectedDeliveryType]
-  //   : [];
-
   const webOrderSaleMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await webOrderSaleFn(data);
-      return response; // Return the response to access it in onSuccess
+      return response;
     },
     onSuccess: async (response) => {
       try {
-        const accessCode = response?.data?.accessCode;
+        const paymentLink = response?.data?.paymentLink;
 
-        if (accessCode) {
-          // @ts-ignore
-          const popupResponse = await popup.resumeTransaction(accessCode);
-          // Handle popup response here
-          console.log("Popup response:", popupResponse);
+        if (paymentLink) {
+          window.location.href = paymentLink;
         }
 
         queryClient.invalidateQueries({ queryKey: ["cart"] });
@@ -207,9 +263,6 @@ const ShippingAndCheckout = ({}: Props) => {
     : [];
 
   const toggleDeliveryType = (type: DeliveryType) => {
-    // if (expandedDeliveryType === type) {
-    //   setExpandedDeliveryType(null);
-    // } else {
     setExpandedDeliveryType(type);
     setSelectedDeliveryType(type);
 
@@ -222,7 +275,6 @@ const ShippingAndCheckout = ({}: Props) => {
     ) {
       setShippingMethod(undefined);
     }
-    // }
   };
 
   const handleMethodSelect = (method: IDeliveryOption) => {
@@ -347,85 +399,156 @@ const ShippingAndCheckout = ({}: Props) => {
                 </Stack>
               ) : (
                 // Fallback address selection
-                <Stack
-                  border={"1px solid #1E1E1E4D"}
-                  borderRadius={"3xl"}
-                  gap={6}
-                  px={{ base: 3, sm: 5 }}
-                  py={{ base: 4, sm: 8 }}
-                >
-                  <Text
-                    color={"#1E1E1E"}
-                    fontWeight={700}
-                    fontSize={{ base: "16px", sm: "20px" }}
+                <form onSubmit={formik.handleSubmit} noValidate>
+                  <Stack
+                    border={"1px solid #1E1E1E4D"}
+                    borderRadius={"3xl"}
+                    gap={6}
+                    px={{ base: 3, sm: 5 }}
+                    py={{ base: 4, sm: 8 }}
                   >
-                    Address
-                  </Text>
-                  <Flex gap={6}>
-                    <CustomSelect
-                      options={countryOptions}
-                      label="Country"
-                      placeholder="Select country"
-                      searchPlaceholder="Search country..."
-                      value={country as string}
-                      onChange={(value) => setCountry(value)}
-                    />
-                    <CustomSelect
-                      options={
-                        // formik.values.country == "Nigeria"
-                        //   ?
-                        stateOptions
-                        // : [{ label: "Other", value: "other" }]
-                      }
-                      label="State"
-                      placeholder="Select state"
-                      searchPlaceholder="Search state..."
-                      value={state as string}
-                      onChange={(value) => setState(value)}
-                    />
-                  </Flex>
-
-                  <Flex gap={6}>
-                    <CustomInput
-                      label="Town / City"
-                      inputProps={{
-                        placeholder: "Enter town or city",
-                      }}
-                    />
-                    <CustomInput
-                      // required
-                      label="ZIP Code"
-                      inputProps={{
-                        placeholder: "Enter ZIP code",
-                      }}
-                    />
-                  </Flex>
-                  <CustomTextArea
-                    label="Street Address"
-                    textAreaProps={{
-                      placeholder: "Enter detailed address",
-                      height: "100px",
-                    }}
-                  />
-
-                  {addressesData?.data?.data?.length! > 0 && (
-                    <Button
-                      textDecoration={"underline"}
-                      p={0}
-                      alignSelf={"flex-start"}
-                      height={"fit-content"}
-                      variant={"plain"}
-                      color={"primary"}
-                      onClick={() => {
-                        setNewAddress(!useNewAddress);
-                        setState(defaultAddress?.state as string);
-                        setCountry(defaultAddress?.country as string);
-                      }}
+                    <Text
+                      color={"#1E1E1E"}
+                      fontWeight={700}
+                      fontSize={{ base: "16px", sm: "20px" }}
                     >
-                      Use existing address
+                      Address
+                    </Text>
+                    <Flex gap={6}>
+                      <CustomSelect
+                        fieldRootProps={{
+                          invalid:
+                            formik.touched.country && !!formik.errors.country,
+                        }}
+                        formErrorMessage={formik.errors.country}
+                        options={countryOptions}
+                        required
+                        label="Country"
+                        placeholder="Select country"
+                        searchPlaceholder="Search country..."
+                        value={formik.values.country}
+                        onChange={(value) => {
+                          formik.setFieldValue("country", value);
+                          formik.setFieldValue("state", "");
+                        }}
+                      />
+                      {/* <CustomSelect
+                        options={
+                          stateOptions
+                        }
+                        label="State"
+                        placeholder="Select state"
+                        searchPlaceholder="Search state..."
+                        value={state as string}
+                        onChange={(value) => setState(value)}
+                      /> */}
+                      {formik.values.country === "Nigeria" ? (
+                        <CustomSelect
+                          fieldRootProps={{
+                            invalid:
+                              formik.touched.state && !!formik.errors.state,
+                          }}
+                          formErrorMessage={formik.errors.state}
+                          options={stateOptions}
+                          required
+                          label="State"
+                          placeholder="Select state"
+                          searchPlaceholder="Search state..."
+                          value={formik.values.state}
+                          onChange={(value) =>
+                            formik.setFieldValue("state", value)
+                          }
+                        />
+                      ) : (
+                        <CustomInput
+                          fieldRootProps={{
+                            invalid:
+                              formik.touched.state && !!formik.errors.state,
+                          }}
+                          formErrorMessage={formik.errors.state}
+                          required
+                          label="State"
+                          inputProps={{
+                            placeholder: "Enter state",
+                            required: true,
+                            ...formik.getFieldProps("state"),
+                          }}
+                        />
+                      )}
+                    </Flex>
+
+                    <Flex gap={6}>
+                      <CustomInput
+                        fieldRootProps={{
+                          invalid: formik.touched.city && !!formik.errors.city,
+                        }}
+                        formErrorMessage={formik.errors.city}
+                        required
+                        label="Town / City"
+                        inputProps={{
+                          placeholder: "Enter town or city",
+                          required: true,
+                          ...formik.getFieldProps("city"),
+                        }}
+                      />
+                      <CustomInput
+                        // required
+                        label="ZIP Code"
+                        inputProps={{
+                          placeholder: "Enter ZIP code",
+                          ...formik.getFieldProps("postalCode"),
+                        }}
+                      />
+                    </Flex>
+                    <CustomTextArea
+                      fieldRootProps={{
+                        invalid:
+                          formik.touched.address && !!formik.errors.address,
+                      }}
+                      formErrorMessage={formik.errors.address}
+                      required
+                      label="Street Address"
+                      textAreaProps={{
+                        placeholder: "Enter detailed address",
+                        height: "100px",
+                        required: true,
+                        ...formik.getFieldProps("address"),
+                      }}
+                    />
+
+                    <Button
+                      borderRadius={"20px"}
+                      color={"white"}
+                      bg={"primary"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                      fontWeight={600}
+                      disabled={!formik.isValid}
+                      loadingText={"Saving address..."}
+                      loading={addAddressMutation.isPending}
+                      type="submit"
+                    >
+                      Save
                     </Button>
-                  )}
-                </Stack>
+
+                    {addressesData?.data?.data?.length! > 0 && (
+                      <Button
+                        textDecoration={"underline"}
+                        p={0}
+                        alignSelf={"flex-start"}
+                        height={"fit-content"}
+                        variant={"plain"}
+                        color={"primary"}
+                        onClick={() => {
+                          setNewAddress(!useNewAddress);
+                          setState(defaultAddress?.state as string);
+                          setCountry(defaultAddress?.country as string);
+                        }}
+                      >
+                        Use existing address
+                      </Button>
+                    )}
+                  </Stack>
+                </form>
               )}
 
               <Stack
@@ -443,218 +566,7 @@ const ShippingAndCheckout = ({}: Props) => {
                 </Text>
 
                 {/* Delivery Options Radio Group with Store Pickup First */}
-                {/* <RadioGroup.Root
-                  value={selectedShippingMethod?.id}
-                  onValueChange={(selectedValue) => {
-                    const method =
-                      deliveryOptionsData?.data?.options &&
-                      Object.values(deliveryOptionsData.data.options)
-                        .flat()
-                        .find((m: any) => m.id == selectedValue.value);
 
-                    setShippingMethod(method);
-                  }}
-                
-                  colorPalette={"green"}
-                >
-                  <Stack separator={<Separator />} spaceY={4} width={"full"}>
-                    {deliveryOptionsLoading ? (
-                      Array.from(Array(3)).map((_, i) => (
-                        <HStack key={i} align={"flex-start"} gap="5">
-                          <Skeleton
-                            height={5}
-                            width={5}
-                            borderRadius={"full"}
-                          />
-                          <Stack flex="1" gap={4}>
-                            <Skeleton height="4" width="40%" />
-                            <Skeleton height="4" />
-                          </Stack>
-                        </HStack>
-                      ))
-                    ) : deliveryOptionsData?.data?.options ? (
-                      <Stack
-                        separator={<Separator />}
-                        spaceY={4}
-                        width={"full"}
-                      >
-                        {deliveryOptionsData.data.options.STORE_PICKUP?.map(
-                          (item: any) => (
-                            <RadioGroup.Item
-                              key={type}
-                              value={item.id}
-                              width={"full"}
-                              alignItems={"flex-start"}
-                              gap={4}
-                            >
-                              <RadioGroup.ItemHiddenInput />
-                              <RadioGroup.ItemIndicator
-                                borderColor={{
-                                  base: "#5757574D",
-                                  _checked: "transparent",
-                                }}
-                                _checked={{
-                                  bg: "primary",
-                                  borderColor: "primary",
-                                  color: "white",
-                                }}
-                              />
-                              <RadioGroup.ItemText width={"full"}>
-                                <Stack width={"full"} spaceY={4}>
-                                  <Stack gap="0" justify={"space-between"}>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={600}
-                                      fontSize={{ base: "16px", sm: "18px" }}
-                                    >
-                                      {item?.name ||
-                                        item?.type?.split("_").join(" ")}
-                                    </Text>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={400}
-                                      fontSize={{ base: "12px", sm: "14px" }}
-                                    >
-                                      {item?.address}
-                                    </Text>
-                                  </Stack>
-                                  <HStack gap="6" justify={"space-between"}>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={400}
-                                      fontSize={{ base: "16px", sm: "18px" }}
-                                      maxWidth={"560px"}
-                                    >
-                                      {item?.city}, {item?.state},{" "}
-                                      {item?.country}
-                                    </Text>
-                                    <Text
-                                      color={"#575757"}
-                                      fontWeight={600}
-                                      fontSize={{ base: "16px", sm: "18px" }}
-                                    >
-                                      ₦{item?.amount?.toLocaleString() || 0}
-                                    </Text>
-                                  </HStack>
-                                </Stack>
-                              </RadioGroup.ItemText>
-                            </RadioGroup.Item>
-                          )
-                        )}
-
-                        {Object.entries(deliveryOptionsData.data.options)
-                          .filter(([type]) => type !== "STORE_PICKUP")
-                          .flatMap(([_, items]) =>
-                            items.map((item: any) => (
-                              <RadioGroup.Item
-                                key={type}
-                                value={item.id}
-                                width={"full"}
-                                alignItems={"flex-start"}
-                                gap={4}
-                              >
-                                <RadioGroup.ItemHiddenInput />
-                                <RadioGroup.ItemIndicator
-                                  borderColor={{
-                                    base: "#5757574D",
-                                    _checked: "transparent",
-                                  }}
-                                  _checked={{
-                                    bg: "primary",
-                                    borderColor: "primary",
-                                    color: "white",
-                                  }}
-                                />
-                                <RadioGroup.ItemText width={"full"}>
-                                  <Stack width={"full"} spaceY={4}>
-                                    <Stack gap="0" justify={"space-between"}>
-                                      <Text
-                                        color={"#575757"}
-                                        fontWeight={600}
-                                        fontSize={{ base: "16px", sm: "18px" }}
-                                      >
-                                        {item?.name ||
-                                          item?.type?.split("_").join(" ")}
-                                      </Text>
-                                      <Text
-                                        color={"#575757"}
-                                        fontWeight={400}
-                                        fontSize={{ base: "12px", sm: "14px" }}
-                                      >
-                                        {item?.address}
-                                      </Text>
-                                    </Stack>
-                                    <HStack gap="6" justify={"space-between"}>
-                                      <Text
-                                        color={"#575757"}
-                                        fontWeight={400}
-                                        fontSize={{ base: "16px", sm: "18px" }}
-                                        maxWidth={"560px"}
-                                      >
-                                        {item?.city}, {item?.state},{" "}
-                                        {item?.country}
-                                      </Text>
-                                      <Text
-                                        color={"#575757"}
-                                        fontWeight={600}
-                                        fontSize={{ base: "16px", sm: "18px" }}
-                                      >
-                                        ₦{item?.amount?.toLocaleString() || 0}
-                                      </Text>
-                                    </HStack>
-                                  </Stack>
-                                </RadioGroup.ItemText>
-                              </RadioGroup.Item>
-                            ))
-                          )
-                          .slice(
-                            0,
-                            showAllMethods
-                              ? undefined
-                              : Math.max(
-                                  0,
-                                  5 -
-                                    (deliveryOptionsData.data.options
-                                      .STORE_PICKUP?.length || 0)
-                                )
-                          )}
-
-                        {!showAllMethods &&
-                          Object.values(deliveryOptionsData.data.options).flat()
-                            .length > 5 && (
-                            <Link
-                              color="primary"
-                              onClick={() => setShowAllMethods(true)}
-                              alignSelf="flex-end"
-                              fontSize="sm"
-                              fontWeight="medium"
-                              focusRing={"none"}
-                              border={"none"}
-                            >
-                              See all{" "}
-                              {
-                                Object.values(
-                                  deliveryOptionsData.data.options
-                                ).flat().length
-                              }{" "}
-                              options
-                            </Link>
-                          )}
-                      </Stack>
-                    ) : (
-                      <HStack justify={"center"} width={"full"}>
-                        <Text
-                          color={"#575757"}
-                          fontSize={{ base: "14px", md: "16px" }}
-                          textAlign={"center"}
-                        >
-                          No shipping method available for the current address,
-                          Please change address and try again!
-                        </Text>
-                      </HStack>
-                    )}
-                  </Stack>
-                </RadioGroup.Root> */}
                 <Stack separator={<Separator />} spaceY={4} width={"full"}>
                   {deliveryOptionsLoading ? (
                     Array.from(Array(3)).map((_, i) => (
@@ -680,13 +592,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         <Stack width="full" spaceY={4}>
                           {deliveryTypes.map((type) => {
                             const options = getOptionsForType(type);
-                            const isSelected = selectedDeliveryType === type;
                             const isExpanded = expandedDeliveryType === type;
-                            const hasSelectedMethod =
-                              selectedShippingMethod &&
-                              options.some(
-                                (opt) => opt.id === selectedShippingMethod.id
-                              );
 
                             const filteredOptions = options.filter(
                               (opt) =>
@@ -1244,34 +1150,64 @@ const ShippingAndCheckout = ({}: Props) => {
         title="Change Address"
         size="md"
       >
-        <Stack spaceY={4}>
-          <CustomSelect
-            hideSearch
-            options={addressesOptions!}
-            label="Address"
-            placeholder="Select address"
-            searchPlaceholder="Search country..."
-            value={selectedAddress?.state || ""}
-            onChange={(val) => {
-              handleAddressChange(val);
-              setChangeAddressOpen(false);
-            }}
-          />
+        <RadioGroup.Root
+          value={selectedAddress?.id || ""}
+          onValueChange={(val) => {
+            handleAddressChange(val.value);
+            setChangeAddressOpen(false);
+          }}
+          colorPalette="green"
+        >
+          <Stack spaceY={4}>
+            {addressesOptions!?.map((item) => (
+              <RadioGroup.Item
+                key={item.value}
+                value={item.value}
+                width={"full"}
+                alignItems={"flex-start"}
+                gap={4}
+              >
+                <RadioGroup.ItemHiddenInput />
+                <RadioGroup.ItemIndicator
+                  borderColor={{
+                    base: "#5757574D",
+                    _checked: "transparent",
+                  }}
+                  _checked={{
+                    bg: "primary",
+                    borderColor: "primary",
+                    color: "white",
+                  }}
+                />
+                <RadioGroup.ItemText width={"full"}>
+                  <Stack width={"full"} spaceY={4}>
+                    <Text
+                      color={"#575757"}
+                      fontWeight={600}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      {item.label}
+                    </Text>
+                  </Stack>
+                </RadioGroup.ItemText>
+              </RadioGroup.Item>
+            ))}
+          </Stack>
+        </RadioGroup.Root>
 
-          <HStack gap={4} width="full">
-            <Button
-              flex={1}
-              borderRadius={"20px"}
-              fontSize={{ base: "14px", sm: "16px" }}
-              fontWeight={600}
-              variant="outline"
-              border={"1px solid #1E1E1E4D"}
-              onClick={() => setChangeAddressOpen(false)}
-            >
-              Cancel
-            </Button>
-          </HStack>
-        </Stack>
+        <HStack gap={4} width="full" mt={6}>
+          <Button
+            flex={1}
+            borderRadius={"20px"}
+            fontSize={{ base: "14px", sm: "16px" }}
+            fontWeight={600}
+            variant="outline"
+            border={"1px solid #1E1E1E4D"}
+            onClick={() => setChangeAddressOpen(false)}
+          >
+            Cancel
+          </Button>
+        </HStack>
       </CustomDialog>
     </>
   );

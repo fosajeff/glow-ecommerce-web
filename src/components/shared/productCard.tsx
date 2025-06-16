@@ -17,6 +17,7 @@ import Link from "next/link";
 import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
+import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
 
 interface Props {
   product: IProduct;
@@ -75,6 +76,8 @@ const ProductCard = ({ product }: Props) => {
         size="xl"
         onClick={(e) => handleToggleWishlist(e, id, inWishlist)}
       >
+        {/* {inWishlist ? <IoIosHeart /> : <IoIosHeartEmpty />} */}
+
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
       <Link

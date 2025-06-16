@@ -5,12 +5,13 @@ import {
   IProduct,
   IProductCategory,
   IProductQueryParams,
+  IProductStatsResponse,
   ProductApiResponse,
 } from "@/utils/types";
 
 export const getFeaturedProductsFn = async () => {
   const response = await API.get<GenericResponse<DataResponse<IProduct[]>>>(
-    `/stocks/online-store?page=1&limit=8&featured=true`
+    `/stocks/online-store?page=1&limit=20&featured=true`
   );
   return response.data;
 };
@@ -23,9 +24,8 @@ export const getProductCategoriesFn = async () => {
 };
 
 export const getBestSellerProductsFn = async () => {
-  // const response = await API.get<any>(`/sales/most-performing`);
-  const response = await API.get<GenericResponse<DataResponse<IProduct[]>>>(
-    `/stocks/online-store?page=1&limit=8&featured=true`
+  const response = await API.get<IProductStatsResponse>(
+    `/sales/most-performing-online-store`
   );
   return response.data;
 };

@@ -451,7 +451,7 @@ const ShopSection = ({
                               : undefined
                           }
                         >
-                          {`${category.title} (${category.count})`}
+                          {`${category.title}`}
                         </Button>
                       </Box>
                     ))}
@@ -517,7 +517,7 @@ const ShopSection = ({
                                       : undefined
                                   }
                                 >
-                                  {`${category.title} (${category.count})`}
+                                  {`${category.title}`}
                                 </Button>
                               </Box>
                             ))}
@@ -902,7 +902,7 @@ const ShopSection = ({
                                   : undefined
                               }
                             >
-                              {`${category.title} (${category.count})`}
+                              {`${category.title}`}
                             </Button>
                           </Box>
                         ))}
@@ -968,7 +968,7 @@ const ShopSection = ({
                                           : undefined
                                       }
                                     >
-                                      {`${category.title} (${category.count})`}
+                                      {`${category.title}`}
                                     </Button>
                                   </Box>
                                 ))}

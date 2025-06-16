@@ -6,7 +6,32 @@ import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 import Image from "next/image";
 
-const images = ["/hero1.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
+const heroImages = [
+  {
+    src: "/hero1.webp",
+    alt: "Premium skincare products collection",
+    title: "Luxury Skincare Essentials",
+    description: "Discover our best-selling skincare products",
+  },
+  {
+    src: "/hero2.webp",
+    alt: "Natural body care products",
+    title: "Organic Body Care",
+    description: "Nourish your skin with our natural formulations",
+  },
+  {
+    src: "/hero3.webp",
+    alt: "Special offer on beauty products",
+    title: "Limited Time Offers",
+    description: "Save on our premium beauty collections",
+  },
+  {
+    src: "/hero4.webp",
+    alt: "Gift sets and bundles",
+    title: "Perfect Gift Sets",
+    description: "Curated bundles for every skin type",
+  },
+];
 
 const HeroSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -19,7 +44,7 @@ const HeroSection = () => {
       clearInterval(intervalRef.current);
     }
     intervalRef.current = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
     }, 5000);
   };
 
@@ -36,13 +61,13 @@ const HeroSection = () => {
 
   // Navigation functions
   const nextImage = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
     startTimer();
   };
 
   const prevImage = () => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? images.length - 1 : prevIndex - 1
+      prevIndex === 0 ? heroImages.length - 1 : prevIndex - 1
     );
     startTimer();
   };
@@ -54,6 +79,8 @@ const HeroSection = () => {
 
   return (
     <Box
+      as={"section"}
+      aria-label="Products carousel"
       id="hero-section"
       position="relative"
       width="100%"
@@ -67,13 +94,32 @@ const HeroSection = () => {
       overflow="hidden"
       // mt={"120px"}
     >
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListElement: heroImages.map((image, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "ImageObject",
+              contentUrl: image.src,
+              name: image.title,
+              description: image.description,
+            },
+          })),
+        })}
+      </script>
+
       {isInitialLoad && (
         <Image
-          src={images[0]}
-          alt="Initial hero image"
+          src={heroImages[0].src}
+          alt={heroImages[0].alt}
           fill
           style={{ objectFit: "cover", position: "absolute" }}
           priority
+          fetchPriority="high"
+          quality={85}
         />
       )}
 
@@ -94,12 +140,21 @@ const HeroSection = () => {
             }}
           >
             <Image
-              src={images[currentIndex]}
-              alt={`Hero image ${currentIndex + 1}`}
+              src={heroImages[currentIndex].src}
+              alt={heroImages[currentIndex].alt}
               fill
               style={{ objectFit: "cover" }}
               priority={currentIndex === 0}
+              quality={85}
+              // title={heroImages[currentIndex].title}
+              aria-label={heroImages[currentIndex].description}
             />
+
+            {/* Hidden heading for screen readers */}
+            <h2 className="sr-only">
+              {heroImages[currentIndex].title} -{" "}
+              {heroImages[currentIndex].description}
+            </h2>
           </motion.div>
         )}
       </AnimatePresence>
@@ -120,11 +175,20 @@ const HeroSection = () => {
         gap={{ base: 4, sm: 4, md: 10 }}
         transform="translateX(-50%)"
         transition={"3s all ease-in"}
+        aria-controls="hero-carousel"
       >
-        <HStack align={"center"} gap={1}>
-          {images.map((_, index) => (
+        <HStack
+          as="ul"
+          role="tablist"
+          aria-label="Slide indicators"
+          align="center"
+          gap={1}
+        >
+          {heroImages.map((_, index) => (
             <Box
+              as="li"
               key={index}
+              role="presentation"
               width={
                 currentIndex === index
                   ? { base: "26px", sm: "26px", md: "45px" }
@@ -136,11 +200,19 @@ const HeroSection = () => {
               margin={{ base: "0 1px", sm: "0 1px", md: "0 4px" }}
               cursor="pointer"
               onClick={() => goToImage(index)}
+              aria-label={`Slide ${index + 1}`}
+              aria-selected={currentIndex === index}
+              tabIndex={0}
+              onKeyDown={(e) => e.key === "Enter" && goToImage(index)}
             />
           ))}
         </HStack>
 
-        <HStack gap={3} display={{ base: "none", sm: "none", md: "flex" }}>
+        <HStack
+          gap={3}
+          display={{ base: "none", sm: "none", md: "flex" }}
+          aria-label="Carousel navigation"
+        >
           <IconButton
             size={{ base: "2xs", sm: "2xs", md: "xs" }}
             border={"2px solid #979DAC"}
