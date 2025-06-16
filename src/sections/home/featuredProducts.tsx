@@ -23,8 +23,9 @@ const FeaturedProducts = async () => {
   }
 
   return (
-    <SectionWrapper showIcons>
+    <SectionWrapper showIcons bg="secondary">
       <Stack
+        as={"section"}
         width={"full"}
         py={{ base: 8, sm: 8, md: 12 }}
         spaceY={{ base: 6, sm: 6, md: 12 }}

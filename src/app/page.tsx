@@ -7,6 +7,47 @@ import HeroSection from "@/sections/home/hero";
 import Partners from "@/sections/home/partners";
 import ProductCategories from "@/sections/home/productCategories";
 import React from "react";
+import { Metadata } from "next";
+import Discount from "@/sections/home/discount";
+
+export const metadata: Metadata = {
+  title: "Premium Skincare & Body care Products | Jenny's Glow",
+  description:
+    "Discover our collection of high-quality skincare and body care products. Wholesale prices, natural ingredients!",
+  keywords: [
+    "skincare",
+    "body care",
+    "beauty products",
+    "wholesale cosmetics",
+    "Nigerian skincare",
+    "natural beauty",
+    "luxury bath products",
+  ],
+  openGraph: {
+    title: "Premium Beauty Products | Jenny's Glow",
+    description: "Discover our collection of skincare and body care essentials",
+    url: "https://jennysglow.com",
+    type: "website",
+    images: [
+      {
+        url: "https://jennysglow.com/images/home-og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Jenny's Glow Product Collection",
+      },
+    ],
+    siteName: "Jenny's Glow",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Premium Beauty Products | Jenny's Glow",
+    description: "Discover our collection of skincare and body care essentials",
+    images: ["https://jennysglow.com/images/home-twitter-image.jpg"],
+  },
+  alternates: {
+    canonical: "https://jennysglow.com",
+  },
+};
 
 export default function Home() {
   return (
@@ -16,6 +57,7 @@ export default function Home() {
       <FeaturedProducts />
       <ProductCategories />
       <BestSellingProducts />
+      <Discount />
       <CustomerReviews />
       <Partners />
       <Footer />

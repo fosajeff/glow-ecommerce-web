@@ -17,6 +17,7 @@ const ReviewCard = ({
   date,
   reviewImages,
 }: Props) => {
+  console.log(reviewImages);
   return (
     <Stack
       width={"full"}
@@ -52,16 +53,19 @@ const ReviewCard = ({
       </Text>
       {reviewImages && reviewImages?.length > 0 && (
         <Flex gap={3} mt={2}>
-          {reviewImages?.map((image, index) => (
-            <Image
-              key={index}
-              src={image}
-              alt="review-image"
-              width={{ base: "60px", sm: "100px" }}
-              height={{ base: "60px", sm: "100px" }}
-              borderRadius={{ base: "xl", md: "2xl" }}
-            />
-          ))}
+          {reviewImages?.map((image, index) => {
+            console.log(image);
+            return (
+              <Image
+                key={index}
+                src={image}
+                alt="review-image"
+                width={{ base: "60px", sm: "100px" }}
+                height={{ base: "60px", sm: "100px" }}
+                borderRadius={{ base: "xl", md: "2xl" }}
+              />
+            );
+          })}
         </Flex>
       )}
     </Stack>
