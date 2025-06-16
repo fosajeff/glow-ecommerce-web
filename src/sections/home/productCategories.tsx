@@ -19,6 +19,7 @@ const ProductCategories = async () => {
 
   return (
     <Stack
+      as={"section"}
       bg={"white"}
       width={"full"}
       py={{ base: 8, sm: 8, md: 12 }}

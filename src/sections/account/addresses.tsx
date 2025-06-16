@@ -32,6 +32,7 @@ import { toaster } from "@/components/ui/toaster";
 import EmptyItem from "@/components/shared/emptyItem";
 import { ICustomerAddress } from "@/utils/types";
 import { countryOptions, stateOptions } from "@/utils/constants";
+import { getBestSellerProductsFn } from "@/features/product/productApi";
 
 type Props = {};
 
@@ -440,9 +441,11 @@ const AddressesSection = (props: Props) => {
                 invalid: formik.touched.address && !!formik.errors.address,
               }}
               formErrorMessage={formik.errors.address}
+              required
               label="Street Address"
               textAreaProps={{
                 placeholder: "Enter detailed address",
+                required: true,
                 height: "100px",
                 ...formik.getFieldProps("address"),
               }}

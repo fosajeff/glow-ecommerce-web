@@ -175,13 +175,16 @@ const Header = () => {
       {/* DISCOUNT NOTICE */}
       {isBannerOpen && (
         <Flex
+          as="section"
+          aria-label="Special offer"
           height={"40px"}
           align={"center"}
           justify={"center"}
           overflow="hidden"
-          bg={"secondary"}
+          bg={"primary"}
         >
           <motion.div
+            aria-hidden="true"
             animate={{
               x: [isMobile ? "120%" : "200%", isMobile ? "-180%" : "-250%"],
             }}
@@ -194,24 +197,26 @@ const Header = () => {
           >
             <HStack gap={2} align={"center"}>
               <Box
+                role="presentation"
                 height={"10px"}
                 width={"10px"}
                 borderRadius={"100%"}
-                bg={"primary"}
+                bg={"white"}
               ></Box>
               <Text
                 fontSize={"12px"}
                 fontWeight={500}
-                color={"primary"}
+                color={"white"}
                 textTransform={"uppercase"}
               >
                 Welcome! Shop our wholesale deals and get amazing discounts
               </Text>
               <Box
+                role="presentation"
                 height={"10px"}
                 width={"10px"}
                 borderRadius={"100%"}
-                bg={"primary"}
+                bg={"white"}
               ></Box>
             </HStack>
           </motion.div>
@@ -232,6 +237,9 @@ const Header = () => {
       {/* MAIN HEADER */}
       <HeaderWrapper>
         <Stack
+          as="div"
+          role="navigation"
+          aria-label="Main navigation"
           pt={4}
           pb={{ base: 2, sm: 3, md: 3.5 }}
           width={"full"}
@@ -257,6 +265,7 @@ const Header = () => {
               </IconButton>
               <Link
                 href="/"
+                aria-label="Jenny's Glow Homepage"
                 border={"none"}
                 focusRing={"none"}
                 textDecoration={"none"}
@@ -329,6 +338,7 @@ const Header = () => {
                 customProp={{
                   position: "relative",
                 }}
+                aria-label={`Shopping cart with ${totalItems} items`}
               >
                 <Image
                   src="/cart.svg"
@@ -350,13 +360,14 @@ const Header = () => {
                     alignItems="center"
                     justifyContent="center"
                     fontSize="xs"
+                    aria-hidden="true"
                   >
                     {totalItems}
                   </Badge>
                 )}
               </CustomLink>
 
-              <CustomLink href="/wishlist">
+              <CustomLink href="/wishlist" aria-label={`View wishlist items`}>
                 <Image
                   src="/heart.svg"
                   alt="heart"
@@ -401,6 +412,8 @@ const Header = () => {
           <Flex align={"flex-start"} justify={"space-between"} gap={4}>
             {/* NAV LISTS */}
             <HStack
+              as={"nav"}
+              aria-label="Main menu"
               display={{ base: "none", sm: "none", md: "flex" }}
               align={"center"}
               gap={{ base: 4, sm: 4, md: 4, lg: 8 }}
@@ -459,6 +472,8 @@ const Header = () => {
                 <Input
                   type="search"
                   placeholder="Search products"
+                  aria-label="Search products"
+                  role="searchbox"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}

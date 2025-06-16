@@ -1,7 +1,16 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { Button, Stack, Text, VStack } from "@chakra-ui/react";
+import {
+  Button,
+  Heading,
+  HStack,
+  Image,
+  Separator,
+  Stack,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
 import { useMutation } from "@tanstack/react-query";
 import { MessageDialog } from "@/components/shared/dialog";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -9,13 +18,14 @@ import { toaster } from "@/components/ui/toaster";
 import LoadingItem from "@/components/shared/loadingItem";
 import { verifyPayment } from "@/features/orders/orderApi";
 import Link from "next/link";
+import Header from "@/components/shared/header";
+import Footer from "@/components/shared/footer";
+import SectionWrapper from "@/components/shared/sectionWrapper";
 
 // Wrap the main component in Suspense
 const DashboardOrdersContent = () => {
-  const [isSuccessful, setIsSuccessful] = useState(false);
-  const [isFailed, setIsFailed] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const router = useRouter();
   const searchParams = useSearchParams();
   const urlreference = searchParams.get("reference");
   const reference = urlreference?.split("?")[0];
@@ -28,22 +38,175 @@ const DashboardOrdersContent = () => {
 
   const verifyTransaction = useMutation({
     mutationFn: (data: { reference: string }) => verifyPayment(data),
-    onSuccess: () => {
-      setIsSuccessful(true);
+    onSuccess: (response) => {
+      console.log("success", response);
+      setIsLoading(false);
     },
-    onError: () => {
-      setIsFailed(true);
+    onError: (error) => {
+      setIsLoading(false);
     },
   });
 
+  const orderData = verifyTransaction?.data?.data;
+
+  const NavButtons = () => {
+    return (
+      <HStack width={"full"} gap={4}>
+        <Link href={"/shop"} style={{ width: "100%" }}>
+          <Button
+            width={"full"}
+            borderRadius={"20px"}
+            fontSize={{ base: "14px", sm: "16px" }}
+            fontWeight={600}
+            variant="outline"
+          >
+            Go to Shop
+          </Button>
+        </Link>
+        <Link href={"/orders"} style={{ width: "100%" }}>
+          <Button
+            width={"full"}
+            borderRadius={"20px"}
+            fontSize={{ base: "14px", sm: "16px" }}
+            fontWeight={600}
+            bg={"primary"}
+            color="#FFFFFF"
+          >
+            Go to Order
+          </Button>
+        </Link>
+      </HStack>
+    );
+  };
+
   return (
     <>
-      <VStack color="primary" height={"100vh"} justify={"center"}>
-        <LoadingItem>Verifying payment, please wait...</LoadingItem>
-      </VStack>
+      <Header />
+      <SectionWrapper>
+        <Stack width={"full"} justify={"center"} align={"center"} my={12}>
+          {verifyTransaction.isPending || isLoading ? (
+            <VStack color="primary" height={"50vh"} justify={"center"}>
+              <LoadingItem>Verifying payment, please wait...</LoadingItem>
+            </VStack>
+          ) : verifyTransaction.isSuccess ? (
+            <>
+              <Stack spaceY={6} width={"full"} maxWidth={"600px"}>
+                <VStack gap={0}>
+                  <Heading
+                    fontFamily={"var(--font-dm-serif-display)"}
+                    fontSize={{ base: "20px", sm: "24px" }}
+                    color={"#3E3E3E"}
+                  >
+                    Order Received
+                  </Heading>
+                  <Image
+                    src="/done.gif"
+                    alt="done"
+                    width="155px"
+                    height={"150px"}
+                  />
+                  <Text
+                    textAlign={"center"}
+                    fontWeight={400}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    color={"#575757"}
+                  >
+                    We will email your tracking ID once it is available!
+                  </Text>
+                </VStack>
 
-      {/* Success dialog */}
-      <MessageDialog
+                <Stack spaceY={4} separator={<Separator />}>
+                  <HStack justify={"space-between"}>
+                    <Text
+                      fontWeight={400}
+                      color={"#575757"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Order Number:
+                    </Text>
+                    <Text
+                      fontWeight={600}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      {orderData?.orderNumber}
+                    </Text>
+                  </HStack>
+                  <HStack justify={"space-between"}>
+                    <Text
+                      fontWeight={400}
+                      color={"#575757"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Product(s):
+                    </Text>
+                    <Text
+                      fontWeight={600}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      {orderData?.stocks
+                        ?.map((stock: any) => stock?.name)
+                        ?.join(", ") || ""}
+                    </Text>
+                  </HStack>
+
+                  <HStack justify={"space-between"}>
+                    <Text
+                      fontWeight={400}
+                      color={"#575757"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Amount Paid:
+                    </Text>
+                    <Text
+                      fontWeight={600}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                      maxWidth={"321px"}
+                    >
+                      ₦{orderData?.totalAmount?.toLocaleString() || 0}
+                    </Text>
+                  </HStack>
+                </Stack>
+                <Separator />
+                {NavButtons()}
+              </Stack>
+            </>
+          ) : verifyTransaction.isError ? (
+            <>
+              <Stack spaceY={6} width={"full"} maxWidth={"600px"}>
+                <VStack gap={0}>
+                  <Heading
+                    fontFamily={"var(--font-dm-serif-display)"}
+                    fontSize={{ base: "20px", sm: "24px" }}
+                    color={"#575757"}
+                  >
+                    Payment Unsuccessful
+                  </Heading>
+                  <Image
+                    src="/failed.gif"
+                    alt="failed"
+                    width="155px"
+                    height={"150px"}
+                  />
+                  <Text
+                    textAlign={"center"}
+                    fontWeight={400}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    color={"#575757"}
+                  >
+                    Unfortunately, we could not process your order at this time.
+                  </Text>
+                </VStack>
+
+                <Separator />
+                {NavButtons()}
+              </Stack>
+            </>
+          ) : null}
+        </Stack>
+      </SectionWrapper>
+      <Footer />
+
+      {/* <MessageDialog
         isOpen={isSuccessful}
         onOpenChange={setIsSuccessful}
         title="Payment Successful"
@@ -64,6 +227,7 @@ const DashboardOrdersContent = () => {
           </Text>
           <Link href={"/orders"}>
             <Button
+              width={"full"}
               borderRadius={"20px"}
               fontSize={{ base: "14px", sm: "16px" }}
               fontWeight={600}
@@ -76,7 +240,6 @@ const DashboardOrdersContent = () => {
         </Stack>
       </MessageDialog>
 
-      {/* Failed dialog */}
       <MessageDialog
         isOpen={isFailed}
         onOpenChange={setIsFailed}
@@ -99,6 +262,7 @@ const DashboardOrdersContent = () => {
 
           <Link href={"/cart"}>
             <Button
+              width={"full"}
               borderRadius={"20px"}
               fontSize={{ base: "14px", sm: "16px" }}
               fontWeight={600}
@@ -109,7 +273,7 @@ const DashboardOrdersContent = () => {
             </Button>
           </Link>
         </Stack>
-      </MessageDialog>
+      </MessageDialog> */}
     </>
   );
 };
@@ -119,9 +283,13 @@ const DashboardOrdersPage = () => {
   return (
     <Suspense
       fallback={
-        <VStack color="primary" height={"100vh"} justify={"center"}>
-          <LoadingItem>Verifying transaction, please wait...</LoadingItem>
-        </VStack>
+        <>
+          <Header />
+          <VStack color="primary" height={"50vh"} justify={"center"}>
+            <LoadingItem>Verifying transaction, please wait...</LoadingItem>
+          </VStack>
+          <Footer />
+        </>
       }
     >
       <DashboardOrdersContent />

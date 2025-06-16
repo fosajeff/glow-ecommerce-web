@@ -14,7 +14,11 @@ const CategoryCard = ({ category }: Props) => {
   const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
 
   return (
-    <Link href={`/shop?category=${encodeURIComponent(name)}`}>
+    <Link
+      href={`/shop?category=${encodeURIComponent(name)}`}
+      aria-label={`View products for ${name}`}
+      itemProp="url"
+    >
       <Flex
         minHeight={{ base: "150px", md: "200px" }}
         width={{ base: "160px", md: "210px" }}
@@ -31,6 +35,8 @@ const CategoryCard = ({ category }: Props) => {
           objectFit="cover"
           src={imageUrl}
           alt={name}
+          itemProp="image"
+          loading="lazy"
         />
 
         <Stack
@@ -46,6 +52,7 @@ const CategoryCard = ({ category }: Props) => {
             textAlign={"center"}
             fontWeight={500}
             color={"#575757"}
+            itemProp="name"
           >
             {name}
           </Text>

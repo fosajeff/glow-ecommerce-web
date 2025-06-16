@@ -4,7 +4,7 @@ import { Box, Image, Stack, Text, VStack } from "@chakra-ui/react";
 
 const Partners = () => {
   return (
-    <SectionWrapper bg="#F8FFF4">
+    <SectionWrapper>
       <Stack
         width={"full"}
         py={{ base: 8, sm: 8, md: 12 }}

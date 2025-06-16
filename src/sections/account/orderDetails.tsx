@@ -19,7 +19,6 @@ import {
 } from "@chakra-ui/react";
 import moment from "moment";
 import React, { useState } from "react";
-import { HiOutlinePlus } from "react-icons/hi";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useMutation } from "@tanstack/react-query";
@@ -27,6 +26,8 @@ import { postReviewFn } from "@/features/reviews/reviewApi";
 import { toaster } from "@/components/ui/toaster";
 import { StockSelect } from "@/components/products/selectProduct";
 import { Stock } from "@/utils/types";
+import ImageUploader from "@/components/shared/imageUploader";
+import { uploadImage } from "@/features/others/otherApi";
 
 const OrderDetailsSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -43,15 +44,17 @@ const OrderDetailsSection = () => {
 
   const formik = useFormik({
     initialValues: {
-      stockId: order?.stocks[0]?.id,
+      stockId: selectedStock?.stock_id || order?.stocks[0]?.stock_id,
       rating: 0,
       review: "",
+      images: [],
     },
     validationSchema: schema,
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values) => {
       addReveiwMutation.mutate({
+        ...values,
         rating: parseInt(values.rating?.toString()),
         stockId: values.stockId,
         review: values.review,
@@ -72,6 +75,18 @@ const OrderDetailsSection = () => {
         title: "Review failed",
         description: error?.response?.data?.message,
       });
+    },
+  });
+
+  const handlePictureUpload = useMutation<string[], Error, File[]>({
+    mutationFn: async (vals: File[]) => {
+      const resp = await Promise.all(vals.map((val) => uploadImage(val)));
+      const newUrls = resp.map((x) => x);
+
+      const updatedUrls = [...formik.values.images, ...newUrls];
+      formik.setFieldValue("images", updatedUrls);
+
+      return newUrls;
     },
   });
 
@@ -131,7 +146,7 @@ const OrderDetailsSection = () => {
             <Separator />
             <Stack gap={6}>
               {order?.stocks?.map((stock) => (
-                <Flex key={stock?.id} gap={4}>
+                <Flex key={stock?.stock_id} gap={4}>
                   <Image
                     src={stock?.images[0]}
                     alt={stock?.name}
@@ -416,7 +431,7 @@ const OrderDetailsSection = () => {
           <Stack spaceY={4}>
             <StockSelect
               stocks={order?.stocks || []}
-              defaultValue={order?.stocks?.[0]?.id}
+              defaultValue={order?.stocks?.[0]?.stock_id}
               onStockSelect={setSelectedStock}
             />
             <Field.Root
@@ -446,17 +461,14 @@ const OrderDetailsSection = () => {
               <Text color={"#575757"} fontSize={"14px"}>
                 Add photos or video to your review
               </Text>
-              <Flex>
-                <Button
-                  width={"80px"}
-                  height={"80px"}
-                  borderRadius={"2xl"}
-                  bg={"secondary"}
-                  color={"primary"}
-                >
-                  <HiOutlinePlus size={"150px"} />
-                </Button>
-              </Flex>
+
+              <ImageUploader
+                uploadMutation={handlePictureUpload}
+                images={formik.values.images}
+                onImagesChange={(newImages) =>
+                  formik.setFieldValue("images", newImages)
+                }
+              />
             </Stack>
             <HStack gap={4} width="full">
               <Button
@@ -496,7 +508,9 @@ const OrderDetailsSection = () => {
         type="success"
         title="Review Submitted"
       >
-        <Text fontSize={"18px"}>Thank you for your feedback!</Text>
+        <Text fontSize={"18px"} textAlign={"center"}>
+          Thank you for your feedback!
+        </Text>
       </MessageDialog>
     </SectionWrapper>
   );
