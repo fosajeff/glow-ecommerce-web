@@ -1,21 +1,21 @@
 "use client";
 
 import { useAuth } from "@/features/auth/useAuth";
+import { useCart } from "@/features/cart/useCart";
+import { useWishlist } from "@/features/wishlist/useWishlist";
 import {
   Avatar,
   Button,
-  HoverCard,
   HStack,
   Link,
-  Portal,
   Separator,
   Stack,
   Strong,
   Text,
-  useDisclosure,
 } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import NextLink from "next/link";
 
 const HeaderHoverCard = ({
   setIsHoverCardOpen,
@@ -24,6 +24,8 @@ const HeaderHoverCard = ({
 }) => {
   const router = useRouter();
   const { isAuthenticated, logout, user } = useAuth();
+  const { items } = useCart();
+  const { wishlist } = useWishlist();
   const [mounted, setMounted] = useState(false);
 
   // Wait until after client-side hydration to show
@@ -47,8 +49,9 @@ const HeaderHoverCard = ({
   ];
 
   const handleLogout = () => {
-    logout();
+    logout(items, wishlist);
     setIsHoverCardOpen(false);
+    router.push("/");
   };
 
   if (!mounted) {
@@ -98,38 +101,40 @@ const HeaderHoverCard = ({
           </HStack>
           <Separator />
           {hoverCardLinks?.map((item) => (
-            <Link
-              key={item.value}
-              href={item.value}
-              style={{
-                textDecoration: "none",
-                border: "none",
-              }}
-              focusRing={"none"}
-              _hover={{
-                color: "primary",
-                textDecoration: "underline",
-              }}
-              fontWeight={400}
-              color={"#575757"}
-            >
-              {item.label}
-            </Link>
+            <NextLink key={item.value} href={item.value}>
+              <Text
+                style={{
+                  textDecoration: "none",
+                  border: "none",
+                }}
+                focusRing={"none"}
+                _hover={{
+                  color: "primary",
+                  textDecoration: "underline",
+                }}
+                fontWeight={400}
+                color={"#575757"}
+              >
+                {item.label}
+              </Text>
+            </NextLink>
           ))}
         </>
       ) : (
-        <Button
-          onClick={() => router.push("/signin")}
-          borderRadius={"20px"}
-          color={"white"}
-          bg={"primary"}
-          fontSize={{ base: "14px", sm: "16px" }}
-          fontWeight={600}
-          py={2.5}
-          border={"1px solid #1E1E1E4D"}
-        >
-          Sign in
-        </Button>
+        <NextLink href={"/signin"}>
+          <Button
+            width={"full"}
+            borderRadius={"20px"}
+            color={"white"}
+            bg={"primary"}
+            fontSize={{ base: "14px", sm: "16px" }}
+            fontWeight={600}
+            py={2.5}
+            border={"1px solid #1E1E1E4D"}
+          >
+            Sign in
+          </Button>
+        </NextLink>
       )}
     </Stack>
   );

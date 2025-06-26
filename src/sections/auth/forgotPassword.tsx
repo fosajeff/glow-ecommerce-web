@@ -5,10 +5,8 @@ import { CustomInput } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import {
   Button,
-  Checkbox,
   Heading,
   HStack,
-  Link,
   Separator,
   Stack,
   Text,
@@ -20,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { forgotPasswordFn } from "@/features/auth/authApi";
+import Link from "next/link";
 
 interface IForgotPassword {
   email: string;
@@ -118,13 +117,10 @@ const ForgotPasswordSection = () => {
             <Text fontSize={"14px"} color={"#575757"}>
               Already have an account?
             </Text>
-            <Link
-              href="/signin"
-              focusRing={"none"}
-              border={"none"}
-              color={"primary"}
-            >
-              Sign in
+            <Link href="/signin">
+              <Text focusRing={"none"} border={"none"} color={"primary"}>
+                Sign in
+              </Text>
             </Link>
           </HStack>
         </Stack>

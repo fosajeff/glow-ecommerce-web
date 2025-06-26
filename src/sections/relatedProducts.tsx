@@ -1,9 +1,10 @@
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { Box, Link, Stack, Text, VStack } from "@chakra-ui/react";
+import { Box, Stack, Text, VStack } from "@chakra-ui/react";
 import { getFeaturedProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
+import Link from "next/link";
 
 type Props = {
   title: string;
@@ -17,6 +18,10 @@ const RelatedProducts = async ({ title }: Props) => {
     productList = products?.data?.data || [];
   } catch (error) {
     console.error("❌ Failed to fetch featured products:", error);
+  }
+
+  if (!productList || productList?.length < 1) {
+    return null;
   }
 
   return (
@@ -56,16 +61,17 @@ const RelatedProducts = async ({ title }: Props) => {
         </Box>
 
         <VStack>
-          <Link
-            href="/shop"
-            border={"none"}
-            focusRing={"none"}
-            bg={"white"}
-            color={"primary"}
-            fontWeight={500}
-            textDecoration={"underline"}
-          >
-            See all products
+          <Link href="/shop">
+            <Text
+              border={"none"}
+              focusRing={"none"}
+              bg={"white"}
+              color={"primary"}
+              fontWeight={500}
+              textDecoration={"underline"}
+            >
+              See all products
+            </Text>
           </Link>
         </VStack>
       </Stack>

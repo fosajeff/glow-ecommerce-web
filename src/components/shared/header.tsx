@@ -42,6 +42,9 @@ import {
   getOnlineStockFn,
   getProductCategoriesFn,
 } from "@/features/product/productApi";
+import { useAuth } from "@/features/auth/useAuth";
+import NextLink from "next/link";
+import { useWishlist } from "@/features/wishlist/useWishlist";
 
 const Header = () => {
   const pathname = usePathname();
@@ -54,7 +57,17 @@ const Header = () => {
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
-  const { totalItems } = useCart();
+  const { totalItems, syncLocalCartToServer } = useCart();
+  const { syncLocalWishlist } = useWishlist();
+  const { isAuthenticated, user } = useAuth();
+
+  // Sync cart & wishlist data
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      syncLocalCartToServer();
+      syncLocalWishlist();
+    }
+  }, [isAuthenticated, user]);
 
   const { data: categoriesResponse } = useQuery({
     queryKey: ["categories"],
@@ -162,13 +175,16 @@ const Header = () => {
       {/* DISCOUNT NOTICE */}
       {isBannerOpen && (
         <Flex
+          as="section"
+          aria-label="Special offer"
           height={"40px"}
           align={"center"}
           justify={"center"}
           overflow="hidden"
-          bg={"secondary"}
+          bg={"primary"}
         >
           <motion.div
+            aria-hidden="true"
             animate={{
               x: [isMobile ? "120%" : "200%", isMobile ? "-180%" : "-250%"],
             }}
@@ -181,24 +197,26 @@ const Header = () => {
           >
             <HStack gap={2} align={"center"}>
               <Box
+                role="presentation"
                 height={"10px"}
                 width={"10px"}
                 borderRadius={"100%"}
-                bg={"primary"}
+                bg={"white"}
               ></Box>
               <Text
                 fontSize={"12px"}
                 fontWeight={500}
-                color={"primary"}
+                color={"white"}
                 textTransform={"uppercase"}
               >
                 Welcome! Shop our wholesale deals and get amazing discounts
               </Text>
               <Box
+                role="presentation"
                 height={"10px"}
                 width={"10px"}
                 borderRadius={"100%"}
-                bg={"primary"}
+                bg={"white"}
               ></Box>
             </HStack>
           </motion.div>
@@ -219,6 +237,9 @@ const Header = () => {
       {/* MAIN HEADER */}
       <HeaderWrapper>
         <Stack
+          as="div"
+          role="navigation"
+          aria-label="Main navigation"
           pt={4}
           pb={{ base: 2, sm: 3, md: 3.5 }}
           width={"full"}
@@ -242,12 +263,20 @@ const Header = () => {
               >
                 <RxHamburgerMenu />
               </IconButton>
-              <Image
-                src="/logo.svg"
-                alt="Logo"
-                width={{ base: "123px", sm: "123px", md: "190px" }}
-                height={{ base: "21px", sm: "21px", md: "35px" }}
-              />
+              <Link
+                href="/"
+                aria-label="Jenny's Glow Homepage"
+                border={"none"}
+                focusRing={"none"}
+                textDecoration={"none"}
+              >
+                <Image
+                  src="/logo.svg"
+                  alt="Logo"
+                  width={{ base: "123px", sm: "123px", md: "190px" }}
+                  height={{ base: "21px", sm: "21px", md: "35px" }}
+                />
+              </Link>
             </HStack>
 
             {/* ICONS */}
@@ -280,7 +309,7 @@ const Header = () => {
                     />
                   </Button>
                 </MenuTrigger>
-                <MenuContent borderRadius={"lg"} mt={-2} zIndex={9999}>
+                {/* <MenuContent borderRadius={"lg"} mt={-2} zIndex={9999}>
                   {filteredCurrencyList.map((item, index) => (
                     <MenuItem
                       key={index}
@@ -301,7 +330,7 @@ const Header = () => {
                       {item}
                     </MenuItem>
                   ))}
-                </MenuContent>
+                </MenuContent> */}
               </MenuRoot>
 
               <CustomLink
@@ -309,6 +338,7 @@ const Header = () => {
                 customProp={{
                   position: "relative",
                 }}
+                aria-label={`Shopping cart with ${totalItems} items`}
               >
                 <Image
                   src="/cart.svg"
@@ -330,13 +360,14 @@ const Header = () => {
                     alignItems="center"
                     justifyContent="center"
                     fontSize="xs"
+                    aria-hidden="true"
                   >
                     {totalItems}
                   </Badge>
                 )}
               </CustomLink>
 
-              <CustomLink href="/wishlist">
+              <CustomLink href="/wishlist" aria-label={`View wishlist items`}>
                 <Image
                   src="/heart.svg"
                   alt="heart"
@@ -381,6 +412,8 @@ const Header = () => {
           <Flex align={"flex-start"} justify={"space-between"} gap={4}>
             {/* NAV LISTS */}
             <HStack
+              as={"nav"}
+              aria-label="Main menu"
               display={{ base: "none", sm: "none", md: "flex" }}
               align={"center"}
               gap={{ base: 4, sm: 4, md: 4, lg: 8 }}
@@ -388,13 +421,15 @@ const Header = () => {
             >
               <NavLink title="Home" href="/" />
               <NavLink title="Shop" href="/shop" />
-              <Suspense>
+              <Suspense fallback={<NavLink title="Skin care" href="#" />}>
                 <NavLinkMenu title="Skin care" links={skinCareOptions} />
               </Suspense>
-              <Suspense>
+
+              <Suspense fallback={<NavLink title="Bath & body" href="#" />}>
                 <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
               </Suspense>
-              <Suspense>
+
+              <Suspense fallback={<NavLink title="About us" href="#" />}>
                 <NavLinkMenu
                   title="About us"
                   links={[
@@ -404,8 +439,6 @@ const Header = () => {
                 />
               </Suspense>
               <NavLink title="Contact us" href="/contact-us" />
-              {/* <NavLink title="Blog" href="/blog" />
-              <NavLink title="Disclaimer" href="/disclaimer" /> */}
             </HStack>
 
             {/* SEARCH */}
@@ -439,6 +472,8 @@ const Header = () => {
                 <Input
                   type="search"
                   placeholder="Search products"
+                  aria-label="Search products"
+                  role="searchbox"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   width={{ base: "full", sm: "full", md: "250px", lg: "250px" }}
@@ -725,8 +760,7 @@ const SubMenuItem = ({ item, pathname }: { item: any; pathname: string }) => {
   );
 };
 
-const NavLinkMenu = ({ title, links }: NavProps) => {
-  const router = useRouter();
+const NavLinkMenu = React.memo(({ title, links }: NavProps) => {
   const pathname = usePathname();
 
   const searchParams = useSearchParams();
@@ -792,45 +826,35 @@ const NavLinkMenu = ({ title, links }: NavProps) => {
       </MenuTrigger>
       <MenuContent borderRadius={"lg"} mt={-2}>
         {links.map((link, index) => (
-          <MenuItem
-            key={index}
-            value={link.path}
-            onClick={() => router.push(`/${link.path}`)}
-            cursor={"pointer"}
-            fontSize={"12px"}
-            textTransform={"uppercase"}
-            fontWeight={400}
-            color={"#575757"}
-            _hover={{ bg: "#f0f0f0" }}
-          >
-            {link.label}
-          </MenuItem>
+          <NextLink href={`/${link.path}`} key={index}>
+            <MenuItem
+              value={link.path}
+              cursor={"pointer"}
+              fontSize={"12px"}
+              textTransform={"uppercase"}
+              fontWeight={400}
+              color={"#575757"}
+              _hover={{ bg: "#f0f0f0" }}
+            >
+              {link.label}
+            </MenuItem>
+          </NextLink>
         ))}
       </MenuContent>
     </MenuRoot>
   );
-};
+});
 
 const NavLink = ({ href, title }: { href: string; title: string }) => {
   const pathname = usePathname();
   const isActive = pathname === href;
 
   return (
-    <Link
-      href={href}
-      style={{ textDecoration: "none", border: "none" }}
-      focusRing={"none"}
-    >
+    <NextLink href={href}>
       <Box position="relative" display="inline-block">
         <Text
-          fontSize={{
-            base: "12px",
-            sm: "12px",
-            md: "12px",
-            lg: "14px",
-            "2xl": "16px",
-          }}
-          textTransform={"uppercase"}
+          fontSize={{ base: "12px", lg: "14px", "2xl": "16px" }}
+          textTransform="uppercase"
           fontWeight={isActive ? 500 : 400}
           color={isActive ? "primary" : "#575757"}
         >
@@ -847,7 +871,7 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
           />
         )}
       </Box>
-    </Link>
+    </NextLink>
   );
 };
 
@@ -861,16 +885,10 @@ const CustomLink = ({
   customProp?: any;
 }) => {
   return (
-    <Link
-      href={href}
-      style={{
-        textDecoration: "none",
-        border: "none",
-      }}
-      focusRing={"none"}
-      {...customProp}
-    >
-      {children}
-    </Link>
+    <NextLink href={href}>
+      <Box style={{ textDecoration: "none", border: "none" }} {...customProp}>
+        {children}
+      </Box>
+    </NextLink>
   );
 };

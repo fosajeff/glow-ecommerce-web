@@ -23,6 +23,7 @@ import { toaster } from "@/components/ui/toaster";
 import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
 import { resetPasswordFn } from "@/features/auth/authApi";
+import NextLink from "next/link";
 
 interface IResetPassword {
   password: string;
@@ -153,14 +154,11 @@ const ResetPasswordSection = () => {
               <Text fontSize={"14px"} color={"#575757"}>
                 Already have an account?
               </Text>
-              <Link
-                href="/signin"
-                focusRing={"none"}
-                border={"none"}
-                color={"primary"}
-              >
-                Sign in
-              </Link>
+              <NextLink href="/signin">
+                <Text focusRing={"none"} border={"none"} color={"primary"}>
+                  Sign in
+                </Text>
+              </NextLink>
             </HStack>
           </Stack>
         </AuthWrapper>
@@ -185,15 +183,16 @@ const ResetPasswordSection = () => {
             Your password has been successfully reset. You can now sign in with
             your new password
           </Text>
-          <Button
-            borderRadius={"20px"}
-            fontSize={{ base: "14px", sm: "16px" }}
-            fontWeight={600}
-            variant="outline"
-            onClick={() => router.push("/signin")}
-          >
-            Sign in
-          </Button>
+          <Link href="/signin">
+            <Button
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+            >
+              Sign in
+            </Button>
+          </Link>
         </Stack>
       </MessageDialog>
     </>

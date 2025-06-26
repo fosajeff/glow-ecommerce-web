@@ -8,34 +8,58 @@ import {
   getOnlineStockFn,
 } from "@/features/product/productApi";
 
-export const metadata: Metadata = {
-  title: "Jenny's glow | Category",
-  description:
-    "Browse our wide selection of products. Find the perfect items for your needs at competitive prices.",
-  keywords: [
-    "shop",
-    "products",
-    "store",
-    "ecommerce",
-    "buy online",
-    "bath",
-    "body",
-  ],
-  openGraph: {
-    title: "Jenny's glow | Category",
-    description: "Browse our wide selection of products",
-    url: "https://yourstore.com/shop",
-    type: "website",
-    images: [
-      {
-        url: "https://yourstore.com/images/shop-og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Your Store Shop",
-      },
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ name: string }>;
+}): Promise<Metadata> {
+  const { name } = await params;
+  const categoryName = decodeURIComponent(name);
+
+  return {
+    title: `${categoryName} | Premium Skincare & Body Care | Jenny's Glow`,
+    description: `Explore our ${categoryName} collection. High-quality products with natural ingredients. Free shipping on orders over ₦10,000.`,
+    keywords: [
+      categoryName.toLowerCase(),
+      `${categoryName} products`,
+      `buy ${categoryName} online`,
+      "skincare",
+      "body care",
+      "natural beauty products",
+      "Nigerian skincare",
     ],
-  },
-};
+    openGraph: {
+      title: `${categoryName} Collection | Jenny's Glow`,
+      description: `Browse our premium ${categoryName} products`,
+      url: `https://jennysglow.com/product-categories/${categoryName}`,
+      type: "website",
+      images: [
+        {
+          url: `/images/categories/${categoryName
+            .toLowerCase()
+            .replace(/\s+/g, "-")}-og.jpg`,
+          width: 1200,
+          height: 630,
+          alt: `${categoryName} products from Jenny's Glow`,
+        },
+      ],
+      siteName: "Jenny's Glow",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${categoryName} Collection | Jenny's Glow`,
+      description: `Browse our premium ${categoryName} products`,
+      images: [
+        `/images/categories/${categoryName
+          .toLowerCase()
+          .replace(/\s+/g, "-")}-og.jpg`,
+      ],
+    },
+    alternates: {
+      canonical: `https://jennysglow.com/product-categories/${categoryName}`,
+    },
+  };
+}
 
 interface ProductCategoryProps {
   params: Promise<{ name: string }>;
@@ -94,6 +118,36 @@ const ProductCategory = async ({
     hasPrev: false,
   };
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${cleanSlug} Products`,
+    description: `Collection of ${cleanSlug} products from Jenny's Glow`,
+    url: typeof window !== "undefined" ? window.location.href : "",
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: products.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Product",
+          name: product.name,
+          url: `https://jennysglow.com/shop/${product.name || product.id}`,
+          image: product.images?.[0] || "/placeholder-product.jpg",
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "NGN",
+            price: product.price,
+            availability:
+              product.quantity > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+          },
+        },
+      })),
+    },
+  };
+
   return (
     <>
       <Header />
@@ -119,6 +173,11 @@ const ProductCategory = async ({
         slug={name}
       />
       <Footer />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     </>
   );
 };

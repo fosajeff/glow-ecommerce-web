@@ -110,6 +110,21 @@ export interface IProduct {
   updatedAt: string;
 }
 
+export interface StockItem {
+  stock_id: string;
+  name: string;
+  images: string[];
+  currency: string;
+  price: number;
+}
+
+export interface ProductStats {
+  highestQuantity: StockItem[];
+  highestRevenue: StockItem[];
+}
+
+export interface IProductStatsResponse extends GenericResponse<ProductStats> {}
+
 export interface IProductCategory {
   id: string;
   name: string;
@@ -138,12 +153,17 @@ export interface IProductQueryParams {
   sortBy?: string;
 }
 
+export interface IContactUsPayload {
+  email: string;
+  name: string;
+  message: string;
+}
 export interface IAddressPayload {
   country: string;
   state: string;
   city: string;
   address: string;
-  postalCode: string;
+  postalCode: string | null;
 }
 
 interface SocialMedia {
@@ -288,6 +308,20 @@ export interface IOrderResponse extends GenericResponse<DataResponse<Order[]>> {
   // Additional order-specific response properties here if needed
 }
 
+export interface IBranch {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+  createdById: string;
+  createdBy: string | null;
+}
+
 export interface IReview {
   id: string;
   customerId: string;
@@ -297,7 +331,7 @@ export interface IReview {
   message: string;
   rating: number;
   status: string;
-  imageUrl: string;
+  images: string;
   createdAt: string;
   updatedAt: string;
   customer: Customer;
@@ -306,3 +340,6 @@ export interface IReview {
 
 export interface IReviewResponse
   extends GenericResponse<DataResponse<IReview[]>> {}
+
+export interface IBranchesResponse
+  extends GenericResponse<DataResponse<IBranch[]>> {}

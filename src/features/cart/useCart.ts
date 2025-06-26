@@ -7,6 +7,15 @@ import {
   getCartsFn,
 } from "./cartApi";
 import { toaster } from "@/components/ui/toaster";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  addItem,
+  removeItem,
+  clearCart,
+  updateItemQuantity,
+} from "./cartSlice";
+import { useAuth } from "../auth/useAuth";
+import { RootState } from "@/store";
 
 interface CartItem {
   stockId: string;
@@ -15,12 +24,60 @@ interface CartItem {
 
 export const useCart = () => {
   const queryClient = useQueryClient();
+  const dispatch = useDispatch();
+  const { isAuthenticated } = useAuth();
+  const localCartItems = useSelector(
+    (state: RootState) => state.jennysGlowCart.items
+  );
 
-  // Fetch current cart
+  // Fetch current cart from server if authenticated
   const cartQuery = useQuery({
     queryKey: ["cart"],
     queryFn: getCartsFn,
+    enabled: isAuthenticated,
   });
+
+  const syncLocalCartToServer = async () => {
+    if (!isAuthenticated || localCartItems.length === 0) return;
+
+    try {
+      // Get current server cart
+      const serverCart = await queryClient.fetchQuery({
+        queryKey: ["cart"],
+        queryFn: getCartsFn,
+      });
+
+      // For each local item
+      for (const localItem of localCartItems) {
+        const serverItem = serverCart?.data?.data?.data?.find(
+          (item: any) => item.stockId === localItem.stockId
+        );
+
+        // Calculate the difference
+        const serverQuantity = serverItem?.quantity || 0;
+        const delta = localItem.quantity - serverQuantity;
+
+        if (delta > 0) {
+          // Only add the difference
+          await addToCartFn({
+            stockId: localItem.stockId,
+            quantity: delta,
+          });
+        }
+      }
+
+      // Clear local cart after successful sync
+      dispatch(clearCart());
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+    } catch (error) {
+      console.error("Failed to sync local cart:", error);
+    }
+  };
+
+  // Combined items - server items when authenticated, local items when not
+  const items = isAuthenticated
+    ? cartQuery.data?.data?.data || []
+    : localCartItems;
 
   // Add to cart mutation
   const addMutation = useMutation({
@@ -72,31 +129,156 @@ export const useCart = () => {
 
   // Helper functions
   const getItemQuantity = (stockId: string) => {
-    return (
-      cartQuery.data?.data?.data?.find(
-        (item: CartItem) => item.stockId === stockId
-      )?.quantity || 0
-    );
+    if (isAuthenticated) {
+      return (
+        cartQuery.data?.data?.data?.find(
+          (item: CartItem) => item.stockId === stockId
+        )?.quantity || 0
+      );
+    } else {
+      return (
+        localCartItems?.find((item) => item.stockId === stockId)?.quantity || 0
+      );
+    }
   };
 
   const isInCart = (stockId: string) => {
     return getItemQuantity(stockId) > 0;
   };
 
+  // Unified cart operations that work for both auth and non-auth users
+  const addToCart = (
+    payload: { stockId: string; quantity: number },
+    stock?: any
+  ) => {
+    if (isAuthenticated) {
+      addMutation.mutate(payload);
+    } else {
+      if (!stock) {
+        console.error("Stock data is required for local cart");
+        return;
+      }
+      dispatch(
+        addItem({
+          stockId: payload.stockId,
+          quantity: payload.quantity,
+          stockName: stock.name,
+          stockPrice: stock.price,
+          currency: stock.currency,
+          stock: {
+            id: stock.id,
+            name: stock.name,
+            images: stock.images,
+            quantity: stock.quantity,
+            price: stock.price,
+            currency: stock.currency,
+            description: stock.description,
+          },
+        })
+      );
+      toaster.create({
+        title: "Item added to cart",
+        type: "success",
+      });
+    }
+  };
+
+  const updateQuantityToCart = (
+    payload: { stockId: string; quantity: number },
+    stock?: any
+  ) => {
+    if (isAuthenticated) {
+      addMutation.mutate(payload);
+    } else {
+      if (!stock) {
+        console.error("Stock data is required for local cart");
+        return;
+      }
+      dispatch(
+        updateItemQuantity({
+          stockId: payload.stockId,
+          quantity: payload.quantity,
+          stockName: stock.name,
+          stockPrice: stock.price,
+          currency: stock.currency,
+          stock: {
+            id: stock.id,
+            name: stock.name,
+            images: stock.images,
+            quantity: stock.quantity,
+            price: stock.price,
+            currency: stock.currency,
+            description: stock.description,
+          },
+        })
+      );
+      toaster.create({
+        title: "Item added to cart",
+        type: "success",
+      });
+    }
+  };
+
+  const removeFromCart = (payload: { stockId: string; quantity: number }) => {
+    if (isAuthenticated) {
+      removeMutation.mutate(payload);
+    } else {
+      dispatch(removeItem(payload));
+    }
+  };
+
+  const increaseQuantity = (
+    payload: { stockId: string; quantity: number },
+    stock?: any
+  ) => {
+    if (isAuthenticated) {
+      increaseMutation.mutate(payload);
+    } else {
+      addToCart(
+        { stockId: payload.stockId, quantity: payload.quantity },
+        stock
+      );
+    }
+  };
+
+  const decreaseQuantity = (payload: { stockId: string; quantity: number }) => {
+    if (isAuthenticated) {
+      decreaseMutation.mutate(payload);
+    } else {
+      removeFromCart(payload);
+    }
+  };
+
+  const clearCartHandler = () => {
+    if (isAuthenticated) {
+      clearMutation.mutate();
+    } else {
+      dispatch(clearCart());
+      toaster.create({
+        title: "Cart cleared",
+        type: "success",
+      });
+    }
+  };
+
   return {
-    cart: cartQuery.data?.data?.data,
-    items: cartQuery.data?.data?.data || [],
-    totalItems: cartQuery.data?.data?.pagination?.total || 0,
-    isLoading: cartQuery.isLoading,
+    cart: items,
+    items,
+    totalItems: isAuthenticated
+      ? cartQuery.data?.data?.pagination?.total || 0
+      : localCartItems.length,
+    isLoading: isAuthenticated ? cartQuery.isLoading : false,
     isAdding: addMutation.isPending,
     isRemoving: removeMutation.isPending,
     isClearing: clearMutation.isPending,
-    addToCart: addMutation.mutate,
-    increaseQuantity: increaseMutation.mutate,
-    decreaseQuantity: decreaseMutation.mutate,
-    removeFromCart: removeMutation.mutate,
-    clearCart: clearMutation.mutate,
+    addToCart,
+    updateQuantityToCart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+    clearCart: clearCartHandler,
     getItemQuantity,
     isInCart,
+    syncLocalCartToServer,
   };
 };

@@ -5,15 +5,7 @@ import { CustomInput } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { getMyOrdersFn } from "@/features/orders/orderApi";
 import { IProductQueryParams } from "@/utils/types";
-import {
-  Box,
-  Button,
-  Flex,
-  HStack,
-  Image,
-  Stack,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Button, HStack, Image, Stack } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 
@@ -40,8 +32,6 @@ const TrackOrderSection = (props: Props) => {
     },
     enabled: false,
   });
-
-  console.log(myOrders?.data?.data?.[0]!?.shippingStatus);
 
   return (
     <SectionWrapper bg={"white"}>

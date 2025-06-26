@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import React from "react";
-import { Button, Flex, Link, Stack, Text, VStack } from "@chakra-ui/react";
+import { Flex, Stack, Text, VStack } from "@chakra-ui/react";
 import CategoryCard from "@/components/home/categoryCard";
 import { getProductCategoriesFn } from "@/features/product/productApi";
 import { IProductCategory } from "@/utils/types";
+import Link from "next/link";
 
 const ProductCategories = async () => {
   let categoryList: IProductCategory[] = [];
@@ -16,6 +19,7 @@ const ProductCategories = async () => {
 
   return (
     <Stack
+      as={"section"}
       bg={"white"}
       width={"full"}
       py={{ base: 8, sm: 8, md: 12 }}
@@ -72,19 +76,20 @@ const ProductCategories = async () => {
       </Flex>
 
       <VStack>
-        <Link
-          href="/shop"
-          borderRadius={"full"}
-          border={"1px solid #1E1E1E80"}
-          px={4}
-          py={2}
-          focusRing={"none"}
-          bg={"white"}
-          color={"#1E1E1E"}
-          textDecoration={"none"}
-          fontWeight={500}
-        >
-          Visit shop
+        <Link href="/shop">
+          <Text
+            borderRadius={"full"}
+            border={"1px solid #1E1E1E80"}
+            px={4}
+            py={2}
+            focusRing={"none"}
+            bg={"white"}
+            color={"#1E1E1E"}
+            textDecoration={"none"}
+            fontWeight={500}
+          >
+            Visit shop
+          </Text>
         </Link>
       </VStack>
     </Stack>

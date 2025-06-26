@@ -31,8 +31,8 @@ import {
 import { toaster } from "@/components/ui/toaster";
 import EmptyItem from "@/components/shared/emptyItem";
 import { ICustomerAddress } from "@/utils/types";
-import LoadingItem from "@/components/shared/loadingItem";
 import { countryOptions, stateOptions } from "@/utils/constants";
+import { getBestSellerProductsFn } from "@/features/product/productApi";
 
 type Props = {};
 
@@ -41,7 +41,7 @@ interface IAddress {
   state: string;
   city: string;
   address: string;
-  postalCode: string;
+  postalCode: string | null;
 }
 
 const AddressesSection = (props: Props) => {
@@ -57,7 +57,7 @@ const AddressesSection = (props: Props) => {
     country: Yup.string().required("Country is required"),
     state: Yup.string().required("State is required"),
     city: Yup.string().required("City is required"),
-    postalCode: Yup.string().required("ZIP code is required"),
+    // postalCode: Yup.string().required("ZIP code is required"),
   });
 
   const formik = useFormik<IAddress>({
@@ -66,7 +66,7 @@ const AddressesSection = (props: Props) => {
       state: currentAddress?.state || "",
       city: currentAddress?.city || "",
       address: currentAddress?.address || "",
-      postalCode: currentAddress?.postalCode || "",
+      postalCode: currentAddress?.postalCode || null,
     },
     enableReinitialize: true,
     validationSchema: schema,
@@ -105,6 +105,8 @@ const AddressesSection = (props: Props) => {
     queryKey: ["addresses"],
     queryFn: getAddressesFn,
   });
+
+  const addressesCount = addressesData?.data?.pagination?.total!;
 
   // Edit Address Mutation
   const editAddressMutation = useMutation({
@@ -203,13 +205,12 @@ const AddressesSection = (props: Props) => {
               />
             ))
           ) : (
-            // <LoadingItem>Loading addresses...</LoadingItem>
             <>
               {addressesData?.data?.data
                 ?.sort((a, b) => (b.default ? 1 : -1))
                 ?.map((address) => {
-                  const isOnlyAddress =
-                    addressesData?.data?.pagination?.total === 1;
+                  const isOnlyAddress = addressesCount === 1;
+
                   const isDefaultAddress = address.default || isOnlyAddress;
 
                   return (
@@ -231,21 +232,19 @@ const AddressesSection = (props: Props) => {
                         </Text>
 
                         <HStack>
-                          {isDefaultAddress && (
-                            <Button
-                              borderRadius={"3xl"}
-                              px={6}
-                              color={"#1E1E1E"}
-                              fontWeight={600}
-                              variant={"outline"}
-                              fontSize={{ base: "12px", sm: "16px" }}
-                              onClick={() => handleEditAddress(address)}
-                            >
-                              Edit
-                            </Button>
-                          )}
+                          <Button
+                            borderRadius={"3xl"}
+                            px={6}
+                            color={"#1E1E1E"}
+                            fontWeight={600}
+                            variant={"outline"}
+                            fontSize={{ base: "12px", sm: "16px" }}
+                            onClick={() => handleEditAddress(address)}
+                          >
+                            Edit
+                          </Button>
 
-                          {isDefaultAddress && (
+                          {!isDefaultAddress && (
                             <Menu.Root closeOnSelect={false}>
                               <Menu.Trigger asChild>
                                 <Button
@@ -346,7 +345,7 @@ const AddressesSection = (props: Props) => {
                   );
                 })}
 
-              {!isLoading && addressesData?.data?.pagination?.total! < 1 && (
+              {!isLoading && addressesCount < 1 && (
                 <EmptyItem>No shipping address yet!</EmptyItem>
               )}
 
@@ -361,7 +360,7 @@ const AddressesSection = (props: Props) => {
                 color={"primary"}
                 py={{ base: 2, sm: 3 }}
               >
-                Add another address
+                {addressesCount > 1 ? "Add another address" : "Add address"}
                 <GoPlus />
               </Button>
             </>
@@ -430,11 +429,9 @@ const AddressesSection = (props: Props) => {
                     formik.touched.postalCode && !!formik.errors.postalCode,
                 }}
                 formErrorMessage={formik.errors.postalCode}
-                required
                 label="ZIP Code"
                 inputProps={{
                   placeholder: "Enter ZIP code",
-                  required: true,
                   ...formik.getFieldProps("postalCode"),
                 }}
               />
@@ -444,9 +441,11 @@ const AddressesSection = (props: Props) => {
                 invalid: formik.touched.address && !!formik.errors.address,
               }}
               formErrorMessage={formik.errors.address}
+              required
               label="Street Address"
               textAreaProps={{
                 placeholder: "Enter detailed address",
+                required: true,
                 height: "100px",
                 ...formik.getFieldProps("address"),
               }}

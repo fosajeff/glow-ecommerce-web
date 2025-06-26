@@ -1,32 +1,55 @@
+export const dynamic = "force-dynamic";
+
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import {
-  Box,
-  Button,
-  Flex,
-  Link,
-  Separator,
-  Stack,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Separator, Stack, Text, VStack } from "@chakra-ui/react";
 import { getBestSellerProductsFn } from "@/features/product/productApi";
-import { IProduct } from "@/utils/types";
+import { IProduct, StockItem } from "@/utils/types";
+import Link from "next/link";
 
 const BestSellingProducts = async () => {
-  let productList: IProduct[] = [];
+  let productList: Partial<IProduct>[] = [];
 
   try {
-    const products = await getBestSellerProductsFn();
-    productList = products?.data?.data || [];
+    const productStats = await getBestSellerProductsFn();
+    const transformedProducts = Array.from(
+      new Map(
+        [
+          ...(productStats?.data?.highestQuantity as StockItem[]),
+          ...(productStats?.data?.highestRevenue as StockItem[]),
+        ].map((item) => [item.stock_id, item])
+      ).values()
+    ).map(({ stock_id: id, ...rest }) => ({
+      ...rest,
+      id: id as string,
+      status: "IN_STOCK",
+    }));
+
+    productList = transformedProducts;
   } catch (error) {
     console.error("❌ Failed to fetch best selling products:", error);
   }
+
+  if (!productList || productList?.length < 1) {
+    return null;
+  }
+
+  function isCompleteProduct(product: Partial<IProduct>): product is IProduct {
+    return (
+      typeof product.id === "string" &&
+      typeof product.name === "string" &&
+      Array.isArray(product.images) &&
+      typeof product.currency === "string" &&
+      typeof product.price === "number"
+    );
+  }
+
   return (
     <>
       <SectionWrapper showIcons>
         <Stack
+          as={"section"}
           width={"full"}
           py={{ base: 8, sm: 8, md: 12 }}
           spaceY={{ base: 6, sm: 6, md: 12 }}
@@ -69,30 +92,34 @@ const BestSellingProducts = async () => {
             columnGap={2}
             rowGap={4}
           >
-            {productList?.reverse()?.map((product: IProduct) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {productList?.map(
+              (product: Partial<IProduct>) =>
+                isCompleteProduct(product) && (
+                  <ProductCard key={product.id} product={product} />
+                )
+            )}
           </Box>
 
           <VStack>
-            <Link
-              href="/shop"
-              borderRadius={"full"}
-              border={"1px solid #1E1E1E80"}
-              px={4}
-              py={2}
-              focusRing={"none"}
-              bg={"white"}
-              color={"#1E1E1E"}
-              textDecoration={"none"}
-              fontWeight={500}
-            >
-              See all products
+            <Link href="/shop">
+              <Text
+                borderRadius={"full"}
+                border={"1px solid #1E1E1E80"}
+                px={4}
+                py={2}
+                focusRing={"none"}
+                bg={"white"}
+                color={"#1E1E1E"}
+                textDecoration={"none"}
+                fontWeight={500}
+              >
+                See all products
+              </Text>
             </Link>
           </VStack>
         </Stack>
       </SectionWrapper>
-      <Separator size={"md"} />
+      {/* <Separator size={"md"} /> */}
     </>
   );
 };

@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { IProduct } from "@/utils/types";
@@ -10,15 +9,15 @@ import {
   HStack,
   Icon,
   Image,
-  Link,
   Separator,
   Stack,
   Text,
 } from "@chakra-ui/react";
+import Link from "next/link";
 import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
-import { toaster } from "../ui/toaster";
+import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
 
 interface Props {
   product: IProduct;
@@ -28,29 +27,38 @@ const ProductCard = ({ product }: Props) => {
   if (!product) return null;
 
   const { id, name, price, images, status } = product;
+
+  const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
-  const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const inWishlist = isInWishlist(id);
 
-  const { addToCart, isInCart, getItemQuantity, isAdding } = useCart();
+  const { updateQuantityToCart, isInCart, getItemQuantity, isAdding } =
+    useCart();
 
   const handleAddToCart = (e: React.MouseEvent) => {
-    if (!isAuthenticated) {
-      return toaster.create({
-        title: "Login to add product to cart!",
-        type: "error",
-      });
-    }
     e.preventDefault();
     e.stopPropagation();
-    addToCart({ stockId: product.id, quantity: 1 });
+    updateQuantityToCart({ stockId: product.id, quantity: 1 }, product);
+  };
+
+  const handleToggleWishlist = (
+    e: React.MouseEvent,
+    id: string,
+    inWishlist: boolean
+  ) => {
+    e.preventDefault();
+    toggleWishlist({ productId: id, inWishlist }, product);
   };
 
   return (
     <Flex
+      as="article"
+      role="listitem"
+      itemScope
+      itemType="https://schema.org/Product"
       maxHeight={{ base: "400px", sm: "500px" }}
       maxWidth={"300px"}
       width={"full"}
@@ -66,26 +74,30 @@ const ProductCard = ({ product }: Props) => {
         left={2}
         cursor={"pointer"}
         size="xl"
-        onClick={(e) => {
-          e.preventDefault();
-          toggleWishlist({ productId: id, inWishlist });
-        }}
+        onClick={(e) => handleToggleWishlist(e, id, inWishlist)}
       >
+        {/* {inWishlist ? <IoIosHeart /> : <IoIosHeartEmpty />} */}
+
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      <Link href={`/shop/${name}`} textDecoration={"none"}>
+      <Link
+        href={`/shop/${name}`}
+        aria-label={`View details for ${name}`}
+        itemProp="url"
+      >
         <Image
           width={"full"}
           height={{ base: "170px", sm: "200px", md: "240px" }}
-          // minHeight={{ base: "150px", md: "180px" }}
           objectFit="cover"
-          src={images?.[0] || "/fallback.png"}
+          src={imageUrl}
           alt={name}
           onError={(e) => {
             const target = e.currentTarget;
             target.onerror = null;
             target.src = "/fallback.png";
           }}
+          itemProp="image"
+          loading="lazy"
         />
       </Link>
 
@@ -97,22 +109,24 @@ const ProductCard = ({ product }: Props) => {
       >
         <Stack spaceY={0}>
           <Text
-            fontSize={{ base: "14px", sm: "16px" }}
+            fontSize={{ base: "14px", sm: "14px" }}
             lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
             textTransform={"uppercase"}
             letterSpacing={"0.5px"}
             fontWeight={500}
             color={"#575757"}
+            itemProp="name"
           >
             {name}
           </Text>
           <Separator />
-          <HStack align={"center"} justify={"space-between"}>
+          <HStack align={"center"} justify={"space-between"} itemProp="offers">
             <Text
               fontWeight="700"
               fontSize={{ base: "18px", sm: "20px", md: "22px" }}
               lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
               letterSpacing={"4%"}
+              itemProp="price"
             >
               ₦{price?.toLocaleString()}
             </Text>

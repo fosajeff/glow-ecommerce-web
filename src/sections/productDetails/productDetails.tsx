@@ -5,6 +5,7 @@ import StockStatus from "@/components/products/stockStatus";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { toaster } from "@/components/ui/toaster";
+import { useAuth } from "@/features/auth/useAuth";
 import { addToCartFn } from "@/features/cart/cartApi";
 import { useCart } from "@/features/cart/useCart";
 import { getStockReviewsFn } from "@/features/reviews/reviewApi";
@@ -38,29 +39,25 @@ const renderHTMLString = (htmlString: string) => {
 };
 
 const ProductDetails = ({ product }: Props) => {
-  console.log(product);
-  const [mainImage, setMainImage] = useState(product?.images[0]);
+  const [mainImage, setMainImage] = useState(product?.images?.[0]);
   const router = useRouter();
   const queryClient = useQueryClient();
 
   const productId = product?.id!;
 
-  const { getItemQuantity, isAdding, addToCart } = useCart();
+  const { getItemQuantity, isAdding, updateQuantityToCart } = useCart();
+  const { isAuthenticated } = useAuth();
 
   const [localQuantity, setLocalQuantity] = useState<number>(
     getItemQuantity(productId) || 1
   );
 
   const handleIncrement = () => {
-    const newQuantity = localQuantity + 1;
-    setLocalQuantity(newQuantity);
+    setLocalQuantity((prev) => prev + 1);
   };
 
   const handleDecrement = () => {
-    const newQuantity = Math.max(1, localQuantity - 1);
-    if (newQuantity !== localQuantity) {
-      setLocalQuantity(newQuantity);
-    }
+    setLocalQuantity((prev) => Math.max(1, prev - 1));
   };
 
   const handleAddToCart = () => {
@@ -68,7 +65,7 @@ const ProductDetails = ({ product }: Props) => {
       toaster.create({
         title: "Product unavailable",
         description: "This product is currently out of stock",
-        type: "error",
+        type: "warning",
       });
       return;
     }
@@ -77,12 +74,15 @@ const ProductDetails = ({ product }: Props) => {
       toaster.create({
         title: "Insufficient stock",
         description: `Only ${product?.quantity} items available`,
-        type: "info",
+        type: "warning",
       });
       return;
     }
 
-    addToCart({ stockId: product?.id!, quantity: localQuantity });
+    updateQuantityToCart(
+      { stockId: product?.id!, quantity: localQuantity },
+      product
+    );
   };
 
   // Add to cart and naviage to cart
@@ -99,7 +99,7 @@ const ProductDetails = ({ product }: Props) => {
       toaster.create({
         title: "Product unavailable",
         description: "This product is currently out of stock",
-        type: "error",
+        type: "warning",
       });
       return;
     }
@@ -112,7 +112,15 @@ const ProductDetails = ({ product }: Props) => {
       });
       return;
     }
-    buyNowMutation.mutate({ stockId: product?.id!, quantity: localQuantity });
+    if (isAuthenticated) {
+      buyNowMutation.mutate({ stockId: product?.id!, quantity: localQuantity });
+    } else {
+      updateQuantityToCart(
+        { stockId: product?.id!, quantity: localQuantity },
+        product
+      );
+      router.push("/cart");
+    }
   };
 
   const handleQuantityChange = (newQuantity: number) => {
@@ -129,7 +137,56 @@ const ProductDetails = ({ product }: Props) => {
     queryFn: () => getStockReviewsFn({ stockId: product?.id as string }),
   });
 
-  const reviewTotal = reviewData?.data?.pagination?.total;
+  // Calculate count for each star rating
+  const ratingCounts = {
+    5:
+      reviewData?.data?.data?.filter((review) => review.rating === 5).length ||
+      0,
+    4:
+      reviewData?.data?.data?.filter((review) => review.rating === 4).length ||
+      0,
+    3:
+      reviewData?.data?.data?.filter((review) => review.rating === 3).length ||
+      0,
+    2:
+      reviewData?.data?.data?.filter((review) => review.rating === 2).length ||
+      0,
+    1:
+      reviewData?.data?.data?.filter((review) => review.rating === 1).length ||
+      0,
+  } as const;
+
+  const reviewTotal = reviewData?.data?.pagination?.total || 1;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product?.name,
+    image: product?.images,
+    description: product?.description,
+    brand: {
+      "@type": "Brand",
+      name: "Jenny's Glow",
+    },
+    offers: {
+      "@type": "Offer",
+      url: typeof window !== "undefined" ? window.location.href : "",
+      priceCurrency: "NGN",
+      price: product?.price,
+      availability:
+        product?.status === "IN_STOCK"
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+    aggregateRating: product?.rating
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: product.rating,
+          reviewCount: reviewTotal,
+        }
+      : undefined,
+  };
 
   return (
     <SectionWrapper bg={"white"}>
@@ -207,33 +264,35 @@ const ProductDetails = ({ product }: Props) => {
                 </HStack>
               )}
             </Stack>
-
             <Separator color="#000" />
-            <Text
-              fontWeight={400}
-              color={"#1E1E1E"}
-              textTransform={"uppercase"}
-              fontSize={"14px"}
-            >
-              Description
-            </Text>
-
-            <div
-              dangerouslySetInnerHTML={renderHTMLString(
-                product?.description as string
-              )}
-            />
-
+            <Box as="section" aria-labelledby="product-description-heading">
+              <Text
+                as="h2"
+                id="product-description-heading"
+                fontWeight={400}
+                color={"#1E1E1E"}
+                textTransform={"uppercase"}
+                fontSize={"14px"}
+                mb={2}
+              >
+                Description
+              </Text>
+              <Box
+                dangerouslySetInnerHTML={renderHTMLString(
+                  product?.description as string
+                )}
+                itemProp="description"
+              />
+            </Box>
             <Separator color="#000" />
-
             <Text
               fontWeight={700}
               color={"#1E1E1E"}
               fontSize={{ base: "20px", md: "26px" }}
+              itemProp="price"
             >
               ₦{product?.price?.toLocaleString()}
             </Text>
-
             <HStack gap={1}>
               <IconButton
                 onClick={handleDecrement}
@@ -249,7 +308,9 @@ const ProductDetails = ({ product }: Props) => {
                 p={0}
                 min={1}
                 value={localQuantity?.toString()}
-                onValueChange={(e) => handleQuantityChange(parseInt(e.value))}
+                onValueChange={(e) =>
+                  handleQuantityChange(parseInt(e.value) || 0)
+                }
               >
                 <NumberInput.Input
                   p={0}
@@ -445,7 +506,11 @@ const ProductDetails = ({ product }: Props) => {
               </Tabs.Content>
               <Tabs.Content value="reviews">
                 {/* VIEW PRODUCT REVIEWS */}
-                <Stack spaceY={4}>
+                <Stack
+                  spaceY={4}
+                  as="section"
+                  aria-labelledby="reviews-heading"
+                >
                   <HStack gap={{ base: 4, md: 6 }} align={"stretch"}>
                     <Stack
                       bg={"#F4F4F4"}
@@ -480,7 +545,7 @@ const ProductDetails = ({ product }: Props) => {
                       </Text>
                     </Stack>
 
-                    <Stack
+                    {/* <Stack
                       width="full"
                       height={""}
                       maxWidth={"470px"}
@@ -601,48 +666,61 @@ const ProductDetails = ({ product }: Props) => {
                           0
                         </Text>
                       </HStack>
+                    </Stack> */}
+                    <Stack
+                      width="full"
+                      height={""}
+                      maxWidth={"470px"}
+                      bg={"#F4F4F4"}
+                      borderRadius={{ base: "xl", md: "3xl" }}
+                      py={{ base: 4, md: 6 }}
+                      px={{ base: 4, md: 6 }}
+                      spaceY={2}
+                      gap={0}
+                    >
+                      {[5, 4, 3, 2, 1].map((star) => (
+                        <HStack key={star} gap={{ base: 2, md: 6 }}>
+                          <Text
+                            flex="none"
+                            fontSize={{ base: "12px", md: "14px" }}
+                          >
+                            {star} star
+                          </Text>
+                          <Box
+                            flex={1}
+                            width={"full"}
+                            maxWidth={"300px"}
+                            height={"6px"}
+                            borderRadius={"8px"}
+                            bg={"#E5E5E5"} // Base color
+                            position="relative"
+                          >
+                            <Box
+                              position="absolute"
+                              left={0}
+                              top={0}
+                              width={`${
+                                (ratingCounts[
+                                  star as keyof typeof ratingCounts
+                                ] /
+                                  reviewTotal) *
+                                100
+                              }%`}
+                              height={"6px"}
+                              borderRadius={"8px"}
+                              bg={"gold"} // Progress color
+                            />
+                          </Box>
+                          <Text
+                            flex="none"
+                            fontSize={{ base: "12px", md: "14px" }}
+                          >
+                            {ratingCounts[star as keyof typeof ratingCounts]}
+                          </Text>
+                        </HStack>
+                      ))}
                     </Stack>
                   </HStack>
-
-                  {/* <Menu.Root positioning={{ placement: "bottom-start" }}>
-                    <Menu.Trigger asChild>
-                      <Button
-                        variant="plain"
-                        size="sm"
-                        height="36px"
-                        fontSize={"14px"}
-                        color={"#575757"}
-                        py={0}
-                        width="fit-content"
-                        border={"0.5px solid #5757574D"}
-                        focusRing={"none"}
-                        borderRadius={"3xl"}
-                      >
-                        Default Sorting
-                        <Icon
-                          as={IoIosArrowDown}
-                          boxSize={4}
-                          color={"#575757"}
-                        />
-                      </Button>
-                    </Menu.Trigger>
-                    <Portal>
-                      <Menu.Positioner>
-                        <Menu.Content>
-                          <Menu.Item
-                            value={""}
-                            cursor={"pointer"}
-                            fontSize={"12px"}
-                            textTransform={"uppercase"}
-                            fontWeight={400}
-                            color={"#575757"}
-                          >
-                            Filters
-                          </Menu.Item>
-                        </Menu.Content>
-                      </Menu.Positioner>
-                    </Portal>
-                  </Menu.Root> */}
 
                   {reviewData?.data?.data?.map((review) => {
                     const customer =
@@ -651,11 +729,12 @@ const ProductDetails = ({ product }: Props) => {
                       review?.customer?.lastName;
                     return (
                       <ReviewCard
+                        key={review.id}
                         reviewer={customer}
                         rating={review?.rating}
                         comment={review?.message}
-                        date={moment(review.createdAt).format("MMM, dd YYYY")}
-                        reviewImages={[review.imageUrl]}
+                        date={moment(review?.createdAt).format("MMM, do YYYY")}
+                        reviewImages={review?.images as unknown as string[]}
                       />
                     );
                   })}
@@ -671,6 +750,10 @@ const ProductDetails = ({ product }: Props) => {
           ></Stack>
         </Flex>
       </Stack>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     </SectionWrapper>
   );
 };

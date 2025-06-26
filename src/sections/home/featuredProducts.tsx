@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import ProductCard from "@/components/shared/productCard";
 import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import { Box, Link, Stack, Text, VStack } from "@chakra-ui/react";
+import { Box, Stack, Text, VStack } from "@chakra-ui/react";
 import { getFeaturedProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
+import Link from "next/link";
 
 const FeaturedProducts = async () => {
   let productList: IProduct[] = [];
@@ -15,9 +18,14 @@ const FeaturedProducts = async () => {
     console.error("❌ Failed to fetch featured products:", error);
   }
 
+  if (!productList || productList?.length < 1) {
+    return null;
+  }
+
   return (
-    <SectionWrapper showIcons>
+    <SectionWrapper showIcons bg="secondary">
       <Stack
+        as={"section"}
         width={"full"}
         py={{ base: 8, sm: 8, md: 12 }}
         spaceY={{ base: 6, sm: 6, md: 12 }}
@@ -66,19 +74,20 @@ const FeaturedProducts = async () => {
         </Box>
 
         <VStack>
-          <Link
-            href="/shop"
-            borderRadius={"full"}
-            border={"1px solid #1E1E1E80"}
-            px={4}
-            py={2}
-            focusRing={"none"}
-            bg={"white"}
-            color={"#1E1E1E"}
-            textDecoration={"none"}
-            fontWeight={500}
-          >
-            See all products
+          <Link href="/shop">
+            <Text
+              borderRadius={"full"}
+              border={"1px solid #1E1E1E80"}
+              px={4}
+              py={2}
+              focusRing={"none"}
+              bg={"white"}
+              color={"#1E1E1E"}
+              textDecoration={"none"}
+              fontWeight={500}
+            >
+              See all products
+            </Text>
           </Link>
         </VStack>
       </Stack>

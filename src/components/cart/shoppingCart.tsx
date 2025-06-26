@@ -16,12 +16,9 @@ import React from "react";
 import { CartItem } from "./cartItem";
 import { useCart } from "@/features/cart/useCart";
 import { IProduct } from "@/utils/types";
-import { CartItemSkeleton } from "../shared/loading";
 import { useAuth } from "@/features/auth/useAuth";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
-import EmptyItem from "../shared/emptyItem";
-import LoadingItem from "../shared/loadingItem";
 
 type Props = {
   handleTabChange: (tab: string) => void;
@@ -159,9 +156,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               onClick={() =>
                 isAuthenticated
                   ? handleTabChange("Shipping")
-                  : router.push(
-                      `/login?redirect=${encodeURIComponent("/cart")}`
-                    )
+                  : router.push(`/signin?redirect=/cart?tab=shipping`)
               }
             >
               Checkout ({totalItems})

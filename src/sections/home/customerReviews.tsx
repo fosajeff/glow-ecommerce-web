@@ -90,19 +90,14 @@ const CustomerReviews = () => {
   };
 
   return (
-    <SectionWrapper>
-      <Flex
+    <SectionWrapper bg="secondary">
+      <Stack
+        as={"section"}
         width={"full"}
-        py={12}
-        gap={4}
-        align={{ base: "center", sm: "center", md: "stretch" }}
-        justify={"center"}
-        direction={{ base: "column", sm: "center", md: "row" }}
+        py={{ base: 8, sm: 8, md: 12 }}
+        spaceY={{ base: 6, sm: 6, md: 12 }}
       >
-        <Stack
-          spaceY={4}
-          width={{ base: "full", sm: "full", md: "fit-content" }}
-        >
+        <VStack spaceY={2}>
           <Text
             as="h2"
             fontWeight={"400"}
@@ -114,150 +109,188 @@ const CustomerReviews = () => {
           >
             Customer Reviews
           </Text>
-          <Flex
-            width={{ base: "full", sm: "full", md: "" }}
-            borderRadius="3xl"
-            maxWidth={{ base: "full", sm: "full", md: "700px" }}
-            height={{ base: "350px", sm: "350px", md: "400px" }}
-            overflow="hidden"
-            position="relative"
-          >
-            {/* Image */}
-            <Image
-              src="/customer-review.webp"
-              alt="Hero Image"
-              width="100%"
-              height="100%"
-              objectFit="cover"
-            />
-
-            {/* Gradient Overlay */}
-            <Box
-              position="absolute"
-              top={0}
-              left={0}
-              width="100%"
-              height="100%"
-              background="linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 60%, rgb(0, 0, 0) 80%, rgb(0, 0, 0) 100%)"
-            />
-
-            {/* Text */}
-            <Text
-              position="absolute"
-              bottom={0}
-              fontSize={{ base: "14px", sm: "14px", md: "16px" }}
-              lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
-              letterSpacing="1px"
-              color="white"
-              padding="20px"
-              zIndex={1}
+        </VStack>
+        <Flex
+          as={"section"}
+          width={"full"}
+          gap={4}
+          align={{ base: "center", sm: "center", md: "stretch" }}
+          justify={"center"}
+          direction={{ base: "column", sm: "center", md: "row" }}
+        >
+          <Stack spaceY={4} height={"full"} justify={"space-between"}>
+            <Flex
+              bg={"white"}
+              borderRadius={"3xl"}
+              width={"full"}
+              maxWidth={{ base: "full", sm: "full", md: "550px" }}
+              minWidth={{ base: "full", md: "550px" }}
+              height={{ base: "auto", sm: "auto", md: "auto" }}
+              py={12}
+              px={6}
+              direction={"column"}
+              justify={"space-between"}
+              gap={4}
             >
-              Our customers are at the heart of everything we do. Here’s what
-              they’re saying about their glow journey!
-            </Text>
-          </Flex>
-        </Stack>
-
-        <Stack spaceY={4}>
-          <Flex
-            bg={"white"}
-            borderRadius={"3xl"}
-            width={"full"}
-            maxWidth={{ base: "full", sm: "full", md: "450px" }}
-            height={{ base: "auto", sm: "auto", md: "380px" }}
-            py={12}
-            px={6}
-            direction={"column"}
-            justify={"space-between"}
-            gap={4}
-          >
-            <VStack>
-              <Image
-                src="/Stars.svg"
-                width={{ base: "110px", sm: "110px", md: "180px" }}
-                height={{ base: "20px", sm: "20px", md: "32px" }}
-              />
-              <Text
-                fontFamily={"var(--font-dm-serif-display)"}
-                fontSize={{ base: "18px", sm: "18px", md: "20px" }}
-                lineHeight={{ base: "20px", sm: "20px", md: "28px" }}
-                letterSpacing="2.5px"
-                color="#282828"
-              >
-                {reviews[currentIndex]?.name}
-              </Text>
-              <Text
-                fontSize={{ base: "12px", sm: "14px", md: "14px" }}
-                lineHeight="18px"
-                letterSpacing="1px"
-                color="#848484"
-              >
-                {reviews[currentIndex]?.location}
-              </Text>
-            </VStack>
-            <Stack>
-              <Text
-                fontWeight={400}
-                fontSize={{ base: "16px", sm: "16px", md: "18px" }}
-                lineHeight={{ base: "20px", sm: "20px", md: "24px" }}
-                letterSpacing="1.5px"
-                color="#575757"
-              >
-                {reviews[currentIndex]?.review}
-              </Text>
-            </Stack>
-          </Flex>
-
-          <Flex
-            width={"full"}
-            height={"45px"}
-            bg={"white"}
-            borderRadius={"3xl"}
-            justify={"center"}
-            align={"center"}
-            gap={10}
-            transition={"3s all ease-in"}
-          >
-            <HStack align={"center"} gap={1}>
-              {reviews.map((_, index) => (
-                <Box
-                  key={index}
-                  width={currentIndex === index ? "35px" : "10px"}
-                  height="10px"
-                  borderRadius={currentIndex === index ? "20px" : "50%"}
-                  bg={currentIndex === index ? "#969696" : "#D9D9D9"}
-                  margin="0 2px"
-                  cursor="pointer"
-                  onClick={() => goToReview(index)}
+              <VStack>
+                <Image
+                  src="/Stars.svg"
+                  width={{ base: "110px", sm: "110px", md: "180px" }}
+                  height={{ base: "20px", sm: "20px", md: "32px" }}
                 />
-              ))}
-            </HStack>
+                <Text
+                  fontFamily={"var(--font-dm-serif-display)"}
+                  fontSize={{ base: "18px", sm: "18px", md: "20px" }}
+                  lineHeight={{ base: "20px", sm: "20px", md: "28px" }}
+                  letterSpacing="2.5px"
+                  color="#282828"
+                >
+                  {reviews[currentIndex]?.name}
+                </Text>
+                <Text
+                  fontSize={{ base: "12px", sm: "14px", md: "14px" }}
+                  lineHeight="18px"
+                  letterSpacing="1px"
+                  color="#848484"
+                >
+                  {reviews[currentIndex]?.location}
+                </Text>
+              </VStack>
+              <Stack>
+                <Text
+                  fontWeight={400}
+                  fontSize={{ base: "14px", sm: "14px", md: "14px" }}
+                  lineHeight={{ base: "20px", sm: "20px", md: "24px" }}
+                  letterSpacing="1.5px"
+                  color="#575757"
+                >
+                  {reviews[currentIndex]?.review}
+                </Text>
+              </Stack>
+            </Flex>
 
-            <HStack gap={3}>
-              <IconButton
-                size={"xs"}
-                border={"1px solid #979DAC"}
-                borderRadius={"full"}
-                bg={"white"}
-                aria-label="Previous"
-                onClick={prevReview}
+            <Flex
+              mt={"auto"}
+              width={"full"}
+              height={"45px"}
+              bg={"white"}
+              borderRadius={"3xl"}
+              justify={"center"}
+              align={"center"}
+              gap={10}
+              transition={"3s all ease-in"}
+            >
+              <HStack align={"center"} gap={1}>
+                {reviews.map((_, index) => (
+                  <Box
+                    key={index}
+                    width={currentIndex === index ? "35px" : "10px"}
+                    height="10px"
+                    borderRadius={currentIndex === index ? "20px" : "50%"}
+                    bg={currentIndex === index ? "#969696" : "#D9D9D9"}
+                    margin="0 2px"
+                    cursor="pointer"
+                    onClick={() => goToReview(index)}
+                  />
+                ))}
+              </HStack>
+
+              <HStack gap={3}>
+                <IconButton
+                  size={"xs"}
+                  border={"1px solid #979DAC"}
+                  borderRadius={"full"}
+                  bg={"white"}
+                  aria-label="Previous"
+                  onClick={prevReview}
+                >
+                  <GoChevronLeft color="#0D0A0B" size={"24px"} />
+                </IconButton>
+                <IconButton
+                  size={"xs"}
+                  border={"1px solid #979DAC"}
+                  borderRadius={"full"}
+                  bg={"white"}
+                  aria-label="Next"
+                  onClick={nextReview}
+                >
+                  <GoChevronRight color="#0D0A0B" size={"24px"} />
+                </IconButton>
+              </HStack>
+            </Flex>
+          </Stack>
+
+          <Stack
+            spaceY={4}
+            width={{ base: "full", sm: "full", md: "fit-content" }}
+          >
+            <Flex
+              width={{ base: "full", sm: "full", md: "" }}
+              borderRadius="3xl"
+              maxWidth={{ base: "full", sm: "full", md: "700px" }}
+              height={{ base: "350px", sm: "350px", md: "400px" }}
+              overflow="hidden"
+              position="relative"
+            >
+              {/* Image */}
+              <Image
+                src="/customer-review.webp"
+                alt="Hero Image"
+                width="100%"
+                height="100%"
+                objectFit="cover"
+              />
+
+              {/* Gradient Overlay */}
+              <Box
+                position="absolute"
+                top={0}
+                left={0}
+                width="100%"
+                height="100%"
+                background="linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 60%, rgba(58, 110, 61, 0.8) 80%, rgba(58, 110, 61, 0.9) 100%)"
+              />
+
+              <Image
+                src="/left.png"
+                alt="left"
+                width="35%"
+                height="35%"
+                objectFit="cover"
+                position={"absolute"}
+                top={0}
+                left={0}
+              />
+
+              <Image
+                src="/right.png"
+                alt="right"
+                width="35%"
+                height="35%"
+                objectFit="cover"
+                position={"absolute"}
+                top={0}
+                right={0}
+              />
+
+              {/* Text */}
+              <Text
+                position="absolute"
+                bottom={0}
+                fontSize={{ base: "14px", sm: "14px", md: "16px" }}
+                lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
+                letterSpacing="1px"
+                color="white"
+                padding="20px"
+                zIndex={1}
               >
-                <GoChevronLeft color="#0D0A0B" size={"24px"} />
-              </IconButton>
-              <IconButton
-                size={"xs"}
-                border={"1px solid #979DAC"}
-                borderRadius={"full"}
-                bg={"white"}
-                aria-label="Next"
-                onClick={nextReview}
-              >
-                <GoChevronRight color="#0D0A0B" size={"24px"} />
-              </IconButton>
-            </HStack>
-          </Flex>
-        </Stack>
-      </Flex>
+                Our customers are at the heart of everything we do. Here’s what
+                they’re saying about their glow journey!
+              </Text>
+            </Flex>
+          </Stack>
+        </Flex>
+      </Stack>
     </SectionWrapper>
   );
 };

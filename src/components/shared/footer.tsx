@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
 import SectionWrapper from "./sectionWrapper";
 import {
   Button,
+  Field,
   Flex,
   HStack,
   Image,
@@ -12,8 +15,51 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { useMutation } from "@tanstack/react-query";
+import { subscribeNewsletterFn } from "@/features/others/otherApi";
+import { toaster } from "../ui/toaster";
+import * as Yup from "yup";
+import { useFormik } from "formik";
+import NextLink from "next/link";
 
 const Footer = () => {
+  const schema = Yup.object().shape({
+    email: Yup.string()
+      .email("Enter a valid email")
+      .required("Email is required"),
+  });
+
+  const formik = useFormik<{ email: string }>({
+    initialValues: {
+      email: "",
+    },
+    validationSchema: schema,
+    validateOnChange: true,
+    validateOnBlur: true,
+    onSubmit: (values: { email: string }) => {
+      newsletterMutation.mutate(values);
+    },
+  });
+
+  const newsletterMutation = useMutation({
+    mutationFn: (data: { email: string }) => subscribeNewsletterFn(data),
+    onSuccess: () => {
+      toaster.create({
+        type: "success",
+        title: "Submitted successfully",
+        description:
+          "You have subscribed to our newsletter, We will keep you posted!",
+        duration: 5000,
+      });
+    },
+    onError: (error: any) => {
+      toaster.create({
+        type: "error",
+        title: "Subscription failed",
+        description: error?.response?.data?.message,
+      });
+    },
+  });
   return (
     <SectionWrapper bg="secondary">
       <Stack width="full" scaleY={4} py={4}>
@@ -34,42 +80,66 @@ const Footer = () => {
             spaceY={2}
             order={{ base: 1, lg: 3 }}
           >
-            <Text
-              fontFamily={"var(--font-dm-serif-display)"}
-              fontWeight={"400"}
-              fontSize={"18px"}
-              color={"#1E1E1E"}
-              lineHeight={"24px"}
-            >
-              <Text
-                as={"span"}
-                fontFamily={"var(--font-dm-serif-display)"}
-                fontWeight={"400"}
-                fontSize={"18px"}
-                color={"primary"}
-                lineHeight={"24px"}
-              >
-                Subscribe to our newsletter
-              </Text>{" "}
-              and get updates and special offers straight to your email!
-            </Text>
-            <Input
-              type="text"
-              placeholder="Enter your email address"
-              width={"full"}
-              height={"44px"}
-              bg={"white"}
-              borderRadius={"20px"}
-              focusRingColor={"primary"}
-              borderColor={"#5757574D"}
-              _placeholder={{
-                color: "#9A9A9A",
-                fontSize: "14px",
-              }}
-            />
-            <Button bg={"primary"} borderRadius={"3xl"}>
-              Subscribe
-            </Button>
+            <form onSubmit={formik.handleSubmit} noValidate>
+              <Stack width={"full"} spaceY={2}>
+                <Text
+                  fontFamily={"var(--font-dm-serif-display)"}
+                  fontWeight={"400"}
+                  fontSize={"18px"}
+                  color={"#1E1E1E"}
+                  lineHeight={"24px"}
+                >
+                  <Text
+                    as={"span"}
+                    fontFamily={"var(--font-dm-serif-display)"}
+                    fontWeight={"400"}
+                    fontSize={"18px"}
+                    color={"primary"}
+                    lineHeight={"24px"}
+                  >
+                    Subscribe to our newsletter
+                  </Text>{" "}
+                  and get updates and special offers straight to your email!
+                </Text>
+                <Field.Root
+                  invalid={formik.touched.email && !!formik.errors.email}
+                >
+                  <Input
+                    type="text"
+                    placeholder="Enter your email address"
+                    width={"full"}
+                    height={"44px"}
+                    bg={"white"}
+                    borderRadius={"20px"}
+                    focusRingColor={
+                      formik.touched.email && !!formik.errors.email
+                        ? "red.500"
+                        : "primary"
+                    }
+                    borderColor={
+                      formik.touched.email && !!formik.errors.email
+                        ? "red.500"
+                        : "#5757574D"
+                    }
+                    _placeholder={{
+                      color: "#9A9A9A",
+                      fontSize: "14px",
+                    }}
+                    required={true}
+                    {...formik.getFieldProps("email")}
+                  />
+                </Field.Root>
+                <Button
+                  bg={"primary"}
+                  borderRadius={"3xl"}
+                  type="submit"
+                  loading={newsletterMutation.isPending}
+                  loadingText="Subscribing..."
+                >
+                  Subscribe
+                </Button>
+              </Stack>
+            </form>
           </Stack>
 
           <Flex flex={{ base: 1, lg: 3 }} justify={"space-between"} gap={8}>
@@ -83,7 +153,7 @@ const Footer = () => {
               />
               <Stack width={"max-content"} spaceY={2}>
                 <Link
-                  fontSize={{ base: "10px", sm: "12px" }}
+                  fontSize={{ base: "12px", sm: "14px" }}
                   color={"#1E1E1E"}
                   letterSpacing={"1.5px"}
                   href="mailto:Info@jennysglowng.com"
@@ -132,7 +202,7 @@ const Footer = () => {
         </Flex>
         <Separator size={"md"} />
         <VStack width="full">
-          <Text fontSize={"12px"}>
+          <Text fontSize={{ base: "12px", md: "14px" }}>
             {" "}
             &copy; {new Date().getFullYear()} Jenny’s Glow Skin care
           </Text>
@@ -152,20 +222,22 @@ const FooterLink = ({
   children: React.ReactNode;
 }) => {
   return (
-    <Link
-      href={href}
-      color={"#1E1E1E"}
-      textTransform={"uppercase"}
-      textDecoration={"none"}
-      fontSize={{ base: "10px", sm: "12px" }}
-      fontWeight={500}
-      letterSpacing={"1.5px"}
-      lineHeight={{ base: "16px", sm: "24px" }}
-      _hover={{ color: "primary" }}
-      focusRing={"none"}
-      border={"none"}
-    >
-      {children}
-    </Link>
+    <NextLink href={href}>
+      <Text
+        color={"#1E1E1E"}
+        textTransform={"uppercase"}
+        textDecoration={"none"}
+        fontSize={{ base: "12px", sm: "14px" }}
+        fontWeight={500}
+        letterSpacing={"1.5px"}
+        lineHeight={{ base: "16px", sm: "24px" }}
+        _hover={{ color: "primary" }}
+        focusRing={"none"}
+        border={"none"}
+        width={"fit-content"}
+      >
+        {children}
+      </Text>
+    </NextLink>
   );
 };
