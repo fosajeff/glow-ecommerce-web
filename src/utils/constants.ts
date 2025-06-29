@@ -1,19 +1,40 @@
 import { ISelectOptions } from "./types";
 
+// export const passwordChecklist = [
+//   {
+//     label: "Must have a minimum of 8 characters",
+//     validate: (pw: string) => pw.length >= 8,
+//   },
+//   {
+//     label: "Must contain numbers",
+//     validate: (pw: string) => /\d/.test(pw),
+//   },
+//   {
+//     label: "Must contain upper and lower case letters",
+//     validate: (pw: string) => /[a-z]/.test(pw) && /[A-Z]/.test(pw),
+//   },
+// ];
+
 export const passwordChecklist = [
   {
     label: "Must have a minimum of 8 characters",
     validate: (pw: string) => pw.length >= 8,
   },
   {
-    label: "Must contain numbers",
+    label: "Must contain at least one number",
     validate: (pw: string) => /\d/.test(pw),
   },
   {
-    label: "Must contain upper and lower case letters",
+    label: "Must contain both upper and lower case letters",
     validate: (pw: string) => /[a-z]/.test(pw) && /[A-Z]/.test(pw),
   },
+  {
+    label: "Must contain at least one special character",
+    validate: (pw: string) => /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/.test(pw),
+  },
 ];
+
+// /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
 
 export const stateOptions: ISelectOptions[] = [
   { label: "Abia", value: "Abia" },

@@ -12,9 +12,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { useMutation } from "@tanstack/react-query";
-import { MessageDialog } from "@/components/shared/dialog";
-import { useSearchParams, useRouter } from "next/navigation";
-import { toaster } from "@/components/ui/toaster";
+import { useSearchParams } from "next/navigation";
 import LoadingItem from "@/components/shared/loadingItem";
 import { verifyPayment } from "@/features/orders/orderApi";
 import Link from "next/link";

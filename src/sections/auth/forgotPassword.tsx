@@ -11,7 +11,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import React from "react";
+import React, { useState } from "react";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
@@ -19,12 +19,14 @@ import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { forgotPasswordFn } from "@/features/auth/authApi";
 import Link from "next/link";
+import { MessageDialog } from "@/components/shared/dialog";
 
 interface IForgotPassword {
   email: string;
 }
 
 const ForgotPasswordSection = () => {
+  const [isSuccessful, setIsSuccessful] = useState(false);
   const router = useRouter();
 
   const schema = Yup.object().shape({
@@ -41,15 +43,14 @@ const ForgotPasswordSection = () => {
     validateOnChange: true,
     validateOnBlur: true,
     onSubmit: (values: IForgotPassword) => {
-      router.push("/reset-password");
-      // forgotPasswordMutation.mutate(values);
+      forgotPasswordMutation.mutate(values);
     },
   });
 
   const forgotPasswordMutation = useMutation({
     mutationFn: (userData: any) => forgotPasswordFn(userData),
     onSuccess: () => {
-      router.push("/reset-password");
+      setIsSuccessful(true);
     },
     onError: (error: any) => {
       toaster.create({
@@ -125,6 +126,28 @@ const ForgotPasswordSection = () => {
           </HStack>
         </Stack>
       </AuthWrapper>
+
+      {/* Success dialog */}
+      <MessageDialog
+        isOpen={isSuccessful}
+        onOpenChange={setIsSuccessful}
+        title="Check Email"
+        size="md"
+        type="congrats"
+        closeOnInteractOutside={false}
+      >
+        <Stack spaceY={6}>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            A reset link is on its way! Follow the instructions in your email to
+            update your password!
+          </Text>
+        </Stack>
+      </MessageDialog>
     </SectionWrapper>
   );
 };

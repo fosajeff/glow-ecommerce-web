@@ -29,50 +29,12 @@ const StoreSection = async () => {
     ?.map((branch) => {
       return {
         title: branch?.name,
-        address: `${branch?.address ?? ""}, ${branch?.city}, ${branch?.state}`,
+        address: `${branch?.address ?? ""}, ${branch?.city}, ${
+          branch?.state
+        }, ${branch?.country}`,
       };
     });
 
-  const stores = [
-    {
-      title: "Head Office",
-      address:
-        "113 Airport road, opposite Airport exit gate, by Constantia Hotel, Benin City, Edo State.",
-      location: "",
-    },
-    {
-      title: "Lagos Branch I",
-      address: "1st Floor, Brasas Plaza, opposite Zenith Bank, Lekki.",
-      location: "",
-    },
-    {
-      title: "Lagos Branch II",
-      address: "15, Toyin street, close to Polaris Bank, Ikeja, Lagos.",
-      location: "",
-    },
-    {
-      title: "Abuja Branch",
-      address: "Shop 4, Atkampe street, Chocolate Mall, Wuse 2, Abuja, FCT.",
-      location: "",
-    },
-    {
-      title: "Port Harcourt Branch",
-      address:
-        "75 Tombia extension, GRA Phase 3, opposite Mandela car wash, Port Harcourt, River State.",
-      location: "",
-    },
-    {
-      title: "Owerri Branch",
-      address: "5 Wethral road opposite polaris Bank",
-      location: "",
-    },
-    // {
-    //   title: "Ghana Branch",
-    //   address:
-    //     "House No. 10 Ashikai Trebi Link GD-185-5684, East Legon (American House), behind Lotus International School, around Kay Billie Klear. ",
-    //   location: "",
-    // },
-  ];
   return (
     <SectionWrapper bg="white">
       <Stack width={"full"} justify={"center"} align={"center"} my={12}>

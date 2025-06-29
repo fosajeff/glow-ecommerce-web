@@ -15,7 +15,7 @@ export const getAddressesFn = async () => {
 };
 
 export const getBranchesFn = async () => {
-  const response = await API.get<IBranchesResponse>(`/branches`);
+  const response = await API.get<IBranchesResponse>(`/branches/customers`);
   return response.data;
 };
 

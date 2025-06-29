@@ -192,7 +192,7 @@ const Footer = () => {
 
             {/* LINKS */}
             <Stack flex={1}>
-              <FooterLink href="/company">Company</FooterLink>
+              <FooterLink href="/company">About Us</FooterLink>
               <FooterLink href="contact-us">Contact us</FooterLink>
               <FooterLink href="/track-order">Track order</FooterLink>
               <FooterLink href="/stores">Store locations</FooterLink>
