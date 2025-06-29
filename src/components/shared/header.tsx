@@ -429,7 +429,7 @@ const Header = () => {
                 <NavLinkMenu title="Bath & body" links={bathAndBodyOptions} />
               </Suspense>
 
-              <Suspense fallback={<NavLink title="About us" href="#" />}>
+              {/* <Suspense fallback={<NavLink title="About us" href="#" />}>
                 <NavLinkMenu
                   title="About us"
                   links={[
@@ -437,7 +437,8 @@ const Header = () => {
                     { path: "ceo", label: "CEO" },
                   ]}
                 />
-              </Suspense>
+              </Suspense> */}
+              <NavLink title="About Us" href="company" />
               <NavLink title="Contact us" href="/contact-us" />
             </HStack>
 
