@@ -14,24 +14,28 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
 import { resetPasswordFn } from "@/features/auth/authApi";
 import NextLink from "next/link";
+import LoadingItem from "@/components/shared/loadingItem";
 
 interface IResetPassword {
   password: string;
   confirmPassword: string;
 }
 
-const ResetPasswordSection = () => {
+const ResetPasswordContent = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token");
+
   const router = useRouter();
 
   const schema = Yup.object().shape({
@@ -51,7 +55,7 @@ const ResetPasswordSection = () => {
     validateOnBlur: true,
     onSubmit: (values: IResetPassword) => {
       resetPasswordMutation.mutate({
-        token: "",
+        token: token,
         password: values.password,
       });
     },
@@ -181,10 +185,11 @@ const ResetPasswordSection = () => {
             color={"#575757"}
           >
             Your password has been successfully reset. You can now sign in with
-            your new password
+            your new password.
           </Text>
           <Link href="/signin">
             <Button
+              width={"full"}
               borderRadius={"20px"}
               fontSize={{ base: "14px", sm: "16px" }}
               fontWeight={600}
@@ -196,6 +201,20 @@ const ResetPasswordSection = () => {
         </Stack>
       </MessageDialog>
     </>
+  );
+};
+
+const ResetPasswordSection = () => {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <LoadingItem>Please wait...</LoadingItem>
+        </>
+      }
+    >
+      <ResetPasswordContent />
+    </Suspense>
   );
 };
 

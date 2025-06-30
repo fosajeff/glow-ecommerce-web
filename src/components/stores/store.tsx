@@ -1,3 +1,5 @@
+"use client";
+
 import { Box, Button, Flex, Image, Stack, Text } from "@chakra-ui/react";
 import React from "react";
 import { GoArrowRight } from "react-icons/go";
@@ -40,12 +42,20 @@ const Store = ({ title, address }: Props) => {
             color={"#1E1E1E"}
             width={"fit-content"}
             borderRadius={"3xl"}
+            onClick={() =>
+              window.open(
+                `https://www.openstreetmap.org/search?query=${encodeURIComponent(
+                  address
+                )}`,
+                "_blank"
+              )
+            }
           >
             View in map <GoArrowRight />
           </Button>
         </Stack>
       </Stack>
-      <Box>
+      {/* <Box>
         <Image
           src="/map.png"
           width={{ base: "full", md: "400px" }}
@@ -53,7 +63,20 @@ const Store = ({ title, address }: Props) => {
           borderRadius={"2xl"}
           objectFit={"cover"}
         />
+      </Box> */}
+      <Box>
+        <iframe
+          width="400"
+          height="200"
+          style={{ borderRadius: "16px", border: 0 }}
+          loading="lazy"
+          allowFullScreen
+          src={`https://www.openstreetmap.org/export/embed.html?search=${encodeURIComponent(
+            address
+          )}&layer=mapnik`}
+        />
       </Box>
+
       <Button
         bgColor={"white"}
         borderColor={"#1E1E1E80"}
@@ -61,6 +84,14 @@ const Store = ({ title, address }: Props) => {
         width={"fit-content"}
         borderRadius={"3xl"}
         hideFrom={"md"}
+        onClick={() =>
+          window.open(
+            `https://www.openstreetmap.org/search?query=${encodeURIComponent(
+              address
+            )}`,
+            "_blank"
+          )
+        }
       >
         View in map <GoArrowRight />
       </Button>
