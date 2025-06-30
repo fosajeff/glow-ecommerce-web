@@ -176,7 +176,7 @@ export const MessageDialog = ({
                   />
                 ) : type === "congrats" ? (
                   <Image
-                    src="/congrats.gif"
+                    src="/done.gif"
                     alt="done"
                     width="155px"
                     height={"150px"}
