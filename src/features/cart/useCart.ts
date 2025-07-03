@@ -37,6 +37,8 @@ export const useCart = () => {
     enabled: isAuthenticated,
   });
 
+  // Combined items - server items when authenticated, local items when not
+
   const syncLocalCartToServer = async () => {
     if (!isAuthenticated || localCartItems.length === 0) return;
 
@@ -47,23 +49,28 @@ export const useCart = () => {
         queryFn: getCartsFn,
       });
 
-      // For each local item
+      const serverCartItems = serverCart?.data?.data?.data || [];
+
       for (const localItem of localCartItems) {
-        const serverItem = serverCart?.data?.data?.data?.find(
+        const serverItem = serverCartItems.find(
           (item: any) => item.stockId === localItem.stockId
         );
 
-        // Calculate the difference
-        const serverQuantity = serverItem?.quantity || 0;
-        const delta = localItem.quantity - serverQuantity;
-
-        if (delta > 0) {
-          // Only add the difference
+        if (!serverItem) {
+          // Product not on server at all — add full local quantity
+          await addToCartFn({
+            stockId: localItem.stockId,
+            quantity: localItem.quantity,
+          });
+        } else if (localItem.quantity > serverItem.quantity) {
+          // Server has less quantity — add only the difference
+          const delta = localItem.quantity - serverItem.quantity;
           await addToCartFn({
             stockId: localItem.stockId,
             quantity: delta,
           });
         }
+        // If local.quantity <= server.quantity, do nothing (already synced or over)
       }
 
       // Clear local cart after successful sync
@@ -74,7 +81,6 @@ export const useCart = () => {
     }
   };
 
-  // Combined items - server items when authenticated, local items when not
   const items = isAuthenticated
     ? cartQuery.data?.data?.data || []
     : localCartItems;
