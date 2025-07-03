@@ -5,6 +5,7 @@ import { CustomInput } from "@/components/shared/inputs";
 import PasswordChecklist from "@/components/shared/passwordChecklist";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import {
+  Box,
   Button,
   Flex,
   Heading,
@@ -12,6 +13,7 @@ import {
   Separator,
   Stack,
   Text,
+  useBreakpointValue,
 } from "@chakra-ui/react";
 import React, { useState } from "react";
 import * as Yup from "yup";
@@ -35,6 +37,8 @@ interface ISignup {
 
 const SignupSection = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const isMobile = useBreakpointValue({ base: true, md: false });
+
   const router = useRouter();
 
   const schema = Yup.object().shape({
@@ -211,8 +215,32 @@ const SignupSection = () => {
                     }}
                   />
                 </Flex>
-
-                <PasswordChecklist password={formik.values.password} />
+                <Flex gap={4} direction={{ base: "column", lg: "row" }}>
+                  <Box flex={1}>
+                    <CustomInput
+                      // fieldRootProps={{
+                      //   invalid:
+                      //     formik.touched.confirmPassword &&
+                      //     !!formik.errors.confirmPassword,
+                      // }}
+                      // formErrorMessage={formik.errors.confirmPassword}
+                      required
+                      label="Social Media Handle"
+                      inputProps={{
+                        placeholder: "Enter your handle",
+                        "aria-label": "Social Media",
+                        // required: true,
+                        ...formik.getFieldProps("confirmPassword"),
+                      }}
+                    />
+                  </Box>
+                  <Box flex={1}>
+                    <PasswordChecklist
+                      password={formik.values.password}
+                      size={isMobile ? "md" : "sm"}
+                    />
+                  </Box>
+                </Flex>
 
                 <Button
                   flex={1}

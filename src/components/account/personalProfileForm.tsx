@@ -14,9 +14,9 @@ interface IPersonalProfile {
   lastName: string | null;
   profilePicture: string | null;
   phoneNumber: string | null;
-  facebook: string | null;
-  twitter: string | null;
-  instagram: string | null;
+  // facebook: string | null;
+  // twitter: string | null;
+  // instagram: string | null;
 }
 
 type Props = {
@@ -33,9 +33,9 @@ const PersonalProfileForm = ({ setIsProfileOpen, profileData }: Props) => {
       lastName: profileData?.lastName || "",
       profilePicture: null,
       phoneNumber: profileData?.phoneNumber || null,
-      facebook: profileData?.socialMedia?.facebook || null,
-      twitter: profileData?.socialMedia?.twitter || null,
-      instagram: profileData?.socialMedia?.instagram || null,
+      // facebook: profileData?.socialMedia?.facebook || null,
+      // twitter: profileData?.socialMedia?.twitter || null,
+      // instagram: profileData?.socialMedia?.instagram || null,
     },
     validateOnChange: true,
     validateOnBlur: true,
@@ -92,16 +92,16 @@ const PersonalProfileForm = ({ setIsProfileOpen, profileData }: Props) => {
               ...formik.getFieldProps("phoneNumber"),
             }}
           />
-          <CustomInput
+          {/* <CustomInput
             label="Facebook"
             inputProps={{
               placeholder: "Enter facebook username",
               ...formik.getFieldProps("facebook"),
             }}
-          />
+          /> */}
         </Flex>
 
-        <Flex direction={{ base: "column", md: "row" }} gap={4}>
+        {/* <Flex direction={{ base: "column", md: "row" }} gap={4}>
           <CustomInput
             label="Instagram"
             inputProps={{
@@ -116,7 +116,7 @@ const PersonalProfileForm = ({ setIsProfileOpen, profileData }: Props) => {
               ...formik.getFieldProps("twitter"),
             }}
           />
-        </Flex>
+        </Flex> */}
 
         <HStack gap={4} width="full">
           <Button
