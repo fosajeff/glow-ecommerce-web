@@ -230,7 +230,7 @@ const SignupSection = () => {
                         placeholder: "Enter your handle",
                         "aria-label": "Social Media",
                         // required: true,
-                        ...formik.getFieldProps("confirmPassword"),
+                        ...formik.getFieldProps("socialMedia"),
                       }}
                     />
                   </Box>

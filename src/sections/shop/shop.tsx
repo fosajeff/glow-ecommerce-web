@@ -26,9 +26,9 @@ import {
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
@@ -58,13 +58,14 @@ const ShopSection = ({
   const router = useRouter();
   const searchParams = useSearchParams();
   const isMobile = useBreakpointValue({ base: true, md: false });
+  const queryClient = useQueryClient();
 
   // State for client-side filtering
   const [filters, setFilters] = useState<IProductQueryParams>(initialFilters);
   const [openMenu, setOpenMenu] = useState(false);
 
   // Then update your useQuery hook
-  const { data, isLoading, isError } = useQuery<any, Error>({
+  const { data, isLoading, isError, refetch } = useQuery<any, Error>({
     queryKey: ["products", filters],
     queryFn: async () => {
       const response = await getOnlineStockFn(filters);
@@ -78,6 +79,10 @@ const ShopSection = ({
       pagination: initialPagination,
     },
   });
+
+  useEffect(() => {
+    refetch();
+  }, [searchParams]);
 
   const FilterList = [
     "default",
@@ -167,7 +172,7 @@ const ShopSection = ({
     // Update filters state
     const updatedFilters = {
       ...filters,
-      // sort: sortValue,
+      sort: sortValue,
       sortBy,
       sortDirection,
       page: 1,
@@ -175,33 +180,36 @@ const ShopSection = ({
 
     setFilters(updatedFilters);
 
-    // // Update URL params
-    // const params = new URLSearchParams();
-    // if (sortValue !== "default") {
-    //   params.set("sort", sortValue);
-    //   if (sortBy) params.set("sortBy", sortBy);
-    //   if (sortDirection) params.set("sortDirection", sortDirection);
-    // }
+    // Update URL params
+    const params = new URLSearchParams();
+    if (sortValue !== "default") {
+      // params.set("sort", sortValue);
+      if (sortBy) params.set("sortBy", sortBy);
+      if (sortDirection) params.set("sortDirection", sortDirection);
+    }
 
-    // // Keep existing filters in URL
-    // if (updatedFilters.category)
-    //   params.set("category", updatedFilters.category);
-    // if (updatedFilters.start_price)
-    //   params.set("start_price", updatedFilters.start_price.toString());
-    // if (updatedFilters.end_price)
-    //   params.set("end_price", updatedFilters.end_price.toString());
+    // Keep existing filters in URL
+    if (updatedFilters.category)
+      params.set("category", updatedFilters.category);
+    if (updatedFilters.start_price)
+      params.set("start_price", updatedFilters.start_price.toString());
+    if (updatedFilters.end_price)
+      params.set("end_price", updatedFilters.end_price.toString());
 
-    // // Update router
-    // isProdutCateory
-    //   ? router.push(`/product-categories/${slug}?${params.toString()}`, {
-    //       scroll: false,
-    //     })
-    //   : router.push(`/shop?${params.toString()}`, { scroll: false });
+    // Update router
+    isProdutCateory
+      ? router.push(`/product-categories/${slug}?${params.toString()}`, {
+          scroll: false,
+        })
+      : router.push(`/shop?${params.toString()}`, { scroll: false });
   };
 
   const handleFilterChange = (newFilters: Partial<IProductQueryParams>) => {
     const updatedFilters = { ...filters, ...newFilters, page: 1 };
     setFilters(updatedFilters);
+
+    // Invalidate the query to force re-fetch
+    queryClient.invalidateQueries({ queryKey: ["products"] });
 
     // Update URL without page reload
     const params = new URLSearchParams();
@@ -217,13 +225,6 @@ const ShopSection = ({
           scroll: false,
         })
       : router.push(`/shop?${params.toString()}`, { scroll: false });
-
-    //     const canonicalUrl = isProdutCateory
-    //   ? `https://jennysglow.com/product-categories/${slug}?${params.toString()}`
-    //   : `https://jennysglow.com/shop?${params.toString()}`;
-
-    // // Update head for canonical URL
-    // document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
   };
 
   const handlePageChange = (page: number) => {
@@ -251,6 +252,31 @@ const ShopSection = ({
       sort: "default",
     });
     if (isMobile) setOpenMenu(false);
+  };
+
+  const handleSliderChange = (val: number[]) => {
+    const newFilters = {
+      ...filters,
+      start_price: val[0].toString(),
+      end_price: val[1].toString(),
+      page: 1,
+    };
+
+    setFilters(newFilters);
+    queryClient.invalidateQueries({ queryKey: ["products", newFilters] });
+
+    // Update URL
+    const params = new URLSearchParams();
+    params.set("start_price", newFilters.start_price);
+    params.set("end_price", newFilters.end_price);
+    if (newFilters.category) params.set("category", newFilters.category);
+
+    router.push(
+      isProdutCateory
+        ? `/product-categories/${slug}?${params.toString()}`
+        : `/shop?${params.toString()}`,
+      { scroll: false }
+    );
   };
 
   type CategoryType = "SKINCARE" | "BATH & BODY";
@@ -548,12 +574,7 @@ const ShopSection = ({
                 min={0}
                 max={60000}
                 step={500}
-                onValueChange={(val) =>
-                  handleFilterChange({
-                    start_price: val.value[0]?.toString(),
-                    end_price: val.value[1]?.toString(),
-                  })
-                }
+                onValueChange={(val) => handleSliderChange(val.value)}
                 minStepsBetweenThumbs={8}
                 aria-label={["Price", "range", "slider"]}
               >
@@ -638,6 +659,10 @@ const ShopSection = ({
                     mt={4}
                     onClick={() => router.refresh()}
                     aria-label="Retry loading products"
+                    borderRadius={"20px"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    fontWeight={600}
+                    bg={"primary"}
                   >
                     Retry
                   </Button>

@@ -52,6 +52,9 @@ export const getOnlineStockFn = async (params: IProductQueryParams) => {
   if (params.category) searchParams.append("category", params.category);
   if (params.name) searchParams.append("name", params.name);
   if (params.featured) searchParams.append("featured", params.featured);
+  if (params.sortBy) searchParams.append("sort_by", params.sortBy);
+  if (params.sortDirection)
+    searchParams.append("sort_direction", params.sortDirection);
   if (params.start_price)
     searchParams.append("start_price", params.start_price);
   if (params.end_price) searchParams.append("end_price", params.end_price);

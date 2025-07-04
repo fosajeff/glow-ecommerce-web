@@ -58,6 +58,15 @@ const AddressesSection = (props: Props) => {
     state: Yup.string().required("State is required"),
     city: Yup.string().required("City is required"),
     // postalCode: Yup.string().required("ZIP code is required"),
+    postalCode: Yup.string()
+      .when("country", {
+        is: "Nigeria",
+        then: (schema) => schema.notRequired(),
+      })
+      .when("country", {
+        is: (country: string) => country && country !== "Nigeria",
+        then: (schema) => schema.required("Postal code is required"),
+      }),
   });
 
   const formik = useFormik<IAddress>({
@@ -391,22 +400,35 @@ const AddressesSection = (props: Props) => {
                 value={formik.values.country}
                 onChange={(value) => formik.setFieldValue("country", value)}
               />
-              <CustomSelect
-                fieldRootProps={{
-                  invalid: formik.touched.state && !!formik.errors.state,
-                }}
-                formErrorMessage={formik.errors.state}
-                options={
-                  formik.values.country == "Nigeria"
-                    ? stateOptions
-                    : [{ label: "Other", value: "other" }]
-                }
-                label="State"
-                placeholder="Select state"
-                searchPlaceholder="Search state..."
-                value={formik.values.state}
-                onChange={(value) => formik.setFieldValue("state", value)}
-              />
+
+              {formik.values.country == "Nigeria" ? (
+                <CustomSelect
+                  fieldRootProps={{
+                    invalid: formik.touched.state && !!formik.errors.state,
+                  }}
+                  formErrorMessage={formik.errors.state}
+                  options={stateOptions}
+                  label="State"
+                  placeholder="Select state"
+                  searchPlaceholder="Search state..."
+                  value={formik.values.state}
+                  onChange={(value) => formik.setFieldValue("state", value)}
+                />
+              ) : (
+                <CustomInput
+                  fieldRootProps={{
+                    invalid: formik.touched.state && !!formik.errors.state,
+                  }}
+                  formErrorMessage={formik.errors.state}
+                  required
+                  label="State"
+                  inputProps={{
+                    placeholder: "Enter state",
+                    required: true,
+                    ...formik.getFieldProps("state"),
+                  }}
+                />
+              )}
             </Flex>
 
             <Flex gap={6}>
@@ -429,9 +451,11 @@ const AddressesSection = (props: Props) => {
                     formik.touched.postalCode && !!formik.errors.postalCode,
                 }}
                 formErrorMessage={formik.errors.postalCode}
+                required={formik.values.country !== "Nigeria"}
                 label="ZIP Code"
                 inputProps={{
                   placeholder: "Enter ZIP code",
+                  required: formik.values.country !== "Nigeria",
                   ...formik.getFieldProps("postalCode"),
                 }}
               />
