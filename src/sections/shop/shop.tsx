@@ -191,10 +191,10 @@ const ShopSection = ({
     // Keep existing filters in URL
     if (updatedFilters.category)
       params.set("category", updatedFilters.category);
-    if (updatedFilters.start_price)
-      params.set("start_price", updatedFilters.start_price.toString());
-    if (updatedFilters.end_price)
-      params.set("end_price", updatedFilters.end_price.toString());
+    if (updatedFilters.startPrice)
+      params.set("startPrice", updatedFilters.startPrice.toString());
+    if (updatedFilters.endPrice)
+      params.set("endPrice", updatedFilters.endPrice.toString());
 
     // Update router
     isProdutCateory
@@ -215,10 +215,10 @@ const ShopSection = ({
     const params = new URLSearchParams();
     if (updatedFilters.category)
       params.set("category", updatedFilters.category);
-    if (updatedFilters.start_price)
-      params.set("start_price", updatedFilters.start_price.toString());
-    if (updatedFilters.end_price)
-      params.set("end_price", updatedFilters.end_price.toString());
+    if (updatedFilters.startPrice)
+      params.set("startPrice", updatedFilters.startPrice.toString());
+    if (updatedFilters.endPrice)
+      params.set("endPrice", updatedFilters.endPrice.toString());
 
     isProdutCateory
       ? router.push(`/product-categories/${slug}?${params.toString()}`, {
@@ -247,8 +247,8 @@ const ShopSection = ({
   const handleResetFilters = () => {
     handleFilterChange({
       category: isProdutCateory ? filters.category : "",
-      start_price: "0",
-      end_price: "60000",
+      startPrice: "0",
+      endPrice: "60000",
       sort: "default",
     });
     if (isMobile) setOpenMenu(false);
@@ -257,8 +257,8 @@ const ShopSection = ({
   const handleSliderChange = (val: number[]) => {
     const newFilters = {
       ...filters,
-      start_price: val[0].toString(),
-      end_price: val[1].toString(),
+      startPrice: val[0].toString(),
+      endPrice: val[1].toString(),
       page: 1,
     };
 
@@ -267,8 +267,8 @@ const ShopSection = ({
 
     // Update URL
     const params = new URLSearchParams();
-    params.set("start_price", newFilters.start_price);
-    params.set("end_price", newFilters.end_price);
+    params.set("startPrice", newFilters.startPrice);
+    params.set("endPrice", newFilters.endPrice);
     if (newFilters.category) params.set("category", newFilters.category);
 
     router.push(
@@ -570,7 +570,7 @@ const ShopSection = ({
               <Slider.Root
                 size={"sm"}
                 maxW="md"
-                value={[+filters.start_price!, +filters.end_price!]}
+                value={[+filters.startPrice!, +filters.endPrice!]}
                 min={0}
                 max={60000}
                 step={500}
@@ -607,7 +607,7 @@ const ShopSection = ({
                     Min
                   </Text>
                   <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{filters.start_price?.toLocaleString()}
+                    ₦{filters.startPrice?.toLocaleString()}
                   </Text>
                 </Stack>
                 <Stack spaceY={0} gap={0}>
@@ -620,7 +620,7 @@ const ShopSection = ({
                     Max
                   </Text>
                   <Text fontSize={"12px"} fontWeight={400} color={"#1E1E1E"}>
-                    ₦{filters.end_price?.toLocaleString()}
+                    ₦{filters.endPrice?.toLocaleString()}
                   </Text>
                 </Stack>
               </HStack>
@@ -1020,14 +1020,14 @@ const ShopSection = ({
                   <Slider.Root
                     size={"sm"}
                     maxW="md"
-                    value={[+filters.start_price!, +filters.end_price!]}
+                    value={[+filters.startPrice!, +filters.endPrice!]}
                     min={0}
                     max={60000}
                     step={500}
                     onValueChange={(val) =>
                       handleFilterChange({
-                        start_price: val.value[0]?.toString(),
-                        end_price: val.value[1]?.toString(),
+                        startPrice: val.value[0]?.toString(),
+                        endPrice: val.value[1]?.toString(),
                       })
                     }
                     minStepsBetweenThumbs={8}
@@ -1070,7 +1070,7 @@ const ShopSection = ({
                         fontWeight={400}
                         color={"#1E1E1E"}
                       >
-                        ₦{filters.start_price?.toLocaleString()}
+                        ₦{filters.startPrice?.toLocaleString()}
                       </Text>
                     </Stack>
                     <Stack spaceY={0} gap={0}>
@@ -1087,7 +1087,7 @@ const ShopSection = ({
                         fontWeight={400}
                         color={"#1E1E1E"}
                       >
-                        ₦{filters.end_price?.toLocaleString()}
+                        ₦{filters.endPrice?.toLocaleString()}
                       </Text>
                     </Stack>
                   </HStack>

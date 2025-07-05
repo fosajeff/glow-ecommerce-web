@@ -143,14 +143,15 @@ export interface IProductQueryParams {
   sort?: string;
   featured?: string;
   name?: string;
-  start_price?: string;
-  end_price?: string;
+  startPrice?: string;
+  endPrice?: string;
   status?: string;
-  shipping_status?: string;
-  order_number?: string;
-  stock_name?: string;
+  shippingStatus?: string;
+  orderNumber?: string;
+  stockName?: string;
   sortDirection?: string;
   sortBy?: string;
+  paymentStatus?: string;
 }
 
 export interface IContactUsPayload {
