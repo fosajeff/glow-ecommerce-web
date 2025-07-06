@@ -12,6 +12,8 @@ export const getMyOrdersFn = async (params: IProductQueryParams) => {
     searchParams.append("orderNumber", params.orderNumber.toString());
   if (params.shippingStatus)
     searchParams.append("shippingStatus", params.shippingStatus.toString());
+  if (params.paymentStatus)
+    searchParams.append("paymentStatus", params.paymentStatus.toString());
 
   const response = await API.get<IOrderResponse>(
     `/sales/my-orders?${searchParams.toString()}`
