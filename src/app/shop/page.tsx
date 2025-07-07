@@ -53,8 +53,8 @@ interface ShopPageProps {
     page?: string;
     category?: string;
     name?: string;
-    start_price?: string;
-    end_price?: string;
+    startPrice?: string;
+    endPrice?: string;
     sort?: string;
     sortBy?: string;
     sortDirection?: string;
@@ -69,8 +69,8 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
   const category = params?.category || "";
   const name = params?.name || "";
 
-  const start_price = params?.start_price || "0";
-  const end_price = params?.end_price || "60000";
+  const startPrice = params?.startPrice || "0";
+  const endPrice = params?.endPrice || "60000";
   const sort = params?.sort || "default";
   const sortBy = params?.sortBy || "";
   const sortDirection = params?.sortDirection || "";
@@ -83,8 +83,8 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
       limit,
       name,
       category,
-      start_price,
-      end_price,
+      startPrice,
+      endPrice,
       sort,
       sortBy,
       sortDirection,
@@ -139,8 +139,8 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
           limit,
           name,
           category,
-          start_price,
-          end_price,
+          startPrice,
+          endPrice,
           sort,
           sortBy,
           sortDirection,

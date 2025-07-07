@@ -53,11 +53,12 @@ const OrdersSection = (props: Props) => {
       const query: IProductQueryParams = {
         page,
         limit,
-        shipping_status: activeTab as string,
+        shippingStatus: activeTab as string,
+        paymentStatus: "SUCCESSFUL",
       };
 
       if (searchQuery?.length >= 3) {
-        query.stock_name = searchQuery;
+        query.stockName = searchQuery;
       }
 
       return getMyOrdersFn(query);

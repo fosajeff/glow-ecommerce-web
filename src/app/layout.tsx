@@ -4,6 +4,7 @@ import { DM_Serif_Display, Raleway } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import ScrollToTop from "@/components/shared/scrollToTop";
+import ClientLayout from "@/components/shared/clientLayout";
 
 const dm_serif_display = DM_Serif_Display({
   variable: "--font-dm-serif-display",
@@ -47,7 +48,7 @@ export default function RootLayout({
     <html suppressHydrationWarning>
       <body className={`${dm_serif_display.variable} ${raleway.variable}`}>
         <AppProvider>
-          {children}
+          <ClientLayout>{children}</ClientLayout>
           <Toaster />
           <ScrollToTop />
         </AppProvider>

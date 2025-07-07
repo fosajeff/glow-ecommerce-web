@@ -1,3 +1,4 @@
+import { triggerLogoutHandler } from "./logoutHandler";
 import { getAccessToken } from "./token";
 import axios from "axios";
 
@@ -32,9 +33,9 @@ API.interceptors.response.use(
   },
   (error) => {
     // If the error response has a status code of 403, redirect to /login
-    // if (error.response && error.response.status === 403) {
-    //   window.location.href = "/login";
-    // }
+    if (error.response && error.response.status === 401) {
+      triggerLogoutHandler();
+    }
     // Return the error so that the calling code can handle it if needed
     return Promise.reject(error);
   }

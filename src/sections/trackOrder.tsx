@@ -26,7 +26,8 @@ const TrackOrderSection = (props: Props) => {
       const query: IProductQueryParams = {
         page: 1,
         limit: 1,
-        order_number: searchQuery,
+        orderNumber: searchQuery,
+        paymentStatus: "SUCCESSFUL",
       };
       return getMyOrdersFn(query);
     },

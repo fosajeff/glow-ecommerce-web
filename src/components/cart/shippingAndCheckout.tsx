@@ -104,6 +104,15 @@ const ShippingAndCheckout = ({}: Props) => {
     state: Yup.string().required("State is required"),
     city: Yup.string().required("City is required"),
     address: Yup.string().required("Address is required"),
+    postalCode: Yup.string()
+      .when("country", {
+        is: "Nigeria",
+        then: (schema) => schema.notRequired(),
+      })
+      .when("country", {
+        is: (country: string) => country && country !== "Nigeria",
+        then: (schema) => schema.required("Postal code is required"),
+      }),
   });
 
   const formik = useFormik<IAddress>({
@@ -492,10 +501,17 @@ const ShippingAndCheckout = ({}: Props) => {
                         }}
                       />
                       <CustomInput
-                        // required
+                        fieldRootProps={{
+                          invalid:
+                            formik.touched.postalCode &&
+                            !!formik.errors.postalCode,
+                        }}
+                        formErrorMessage={formik.errors.postalCode}
+                        required={formik.values.country !== "Nigeria"}
                         label="ZIP Code"
                         inputProps={{
                           placeholder: "Enter ZIP code",
+                          required: formik.values.country !== "Nigeria",
                           ...formik.getFieldProps("postalCode"),
                         }}
                       />
@@ -945,7 +961,178 @@ const ShippingAndCheckout = ({}: Props) => {
                   </Stack>
                 </RadioGroup.Root>
               </Stack>
+            </Stack>
 
+            {/* Summary */}
+            <Stack gap={4}>
+              <Stack
+                border={"1px solid #1E1E1E4D"}
+                borderRadius={"3xl"}
+                gap={4}
+                p={5}
+                minWidth={{ base: "full", lg: "444px" }}
+              >
+                <Stack separator={<Separator />} spaceY={3}>
+                  {cart?.map((cart: any) => (
+                    <Flex gap={4} key={cart?.id}>
+                      <Image
+                        src={cart?.stock?.images?.[0]}
+                        alt={cart?.stockName}
+                        width={"62px"}
+                        height={"60px"}
+                        borderRadius={"10px"}
+                      />
+                      <Stack width={"full"} spaceY={0}>
+                        <Text
+                          color={"#575757"}
+                          fontWeight={400}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          {cart?.stockName}
+                        </Text>
+
+                        <HStack gap={6}>
+                          <Text
+                            color={"#1E1E1E"}
+                            fontWeight={600}
+                            fontSize={{ base: "14px", sm: "16px" }}
+                          >
+                            {" "}
+                            ₦{cart?.stock?.price?.toLocaleString()}
+                          </Text>
+                          <Text
+                            color={"#575757"}
+                            fontWeight={500}
+                            fontSize={{ base: "14px", sm: "16px" }}
+                          >
+                            x {cart?.quantity}
+                          </Text>
+                        </HStack>
+                      </Stack>
+                    </Flex>
+                  ))}
+                </Stack>
+
+                <Stack spaceY={2}>
+                  <Box mt={2} width={"full"} height={"1px"} bg={"#1E1E1E4D"} />
+                  <HStack justify={"space-between"}>
+                    <Input
+                      type="text"
+                      placeholder="Coupon code"
+                      width={"full"}
+                      height={{ base: "40px", sm: "40px", md: "44px" }}
+                      borderRadius={"20px"}
+                      focusRingColor={"primary"}
+                      borderColor={"#5757574D"}
+                      _placeholder={{
+                        color: "#9A9A9A",
+                        fontSize: "14px",
+                      }}
+                    />
+
+                    <Button
+                      border={"1px solid #3A6E3D4D"}
+                      color={"primary"}
+                      borderRadius={"20px"}
+                      bg={"secondary"}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                      fontWeight={600}
+                    >
+                      Apply
+                    </Button>
+                  </HStack>
+                </Stack>
+
+                <Stack spaceY={1}>
+                  <Text
+                    color={"#1E1E1E"}
+                    fontWeight={700}
+                    fontSize={{ base: "14px", sm: "18px" }}
+                  >
+                    Summary
+                  </Text>
+                  <Stack
+                    gap={0.5}
+                    separator={<Box height={"1px"} bg={"gray.50"} />}
+                  >
+                    <HStack justify={"space-between"}>
+                      <Text
+                        fontWeight={400}
+                        color={"#575757"}
+                        fontSize={{ base: "12px", sm: "14px" }}
+                      >
+                        Sub total
+                      </Text>
+                      <Text
+                        fontWeight={600}
+                        color={"#1E1E1E"}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        ₦{totalPrice?.toLocaleString() || 0}
+                      </Text>
+                    </HStack>
+
+                    {deliveryOptionsData?.data?.vat && (
+                      <HStack justify={"space-between"}>
+                        <Text
+                          fontWeight={400}
+                          color={"#575757"}
+                          fontSize={{ base: "12px", sm: "14px" }}
+                        >
+                          VAT
+                        </Text>
+
+                        <Text
+                          fontWeight={600}
+                          color={"#1E1E1E"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          ₦{deliveryOptionsData?.data?.vat?.toLocaleString()}
+                        </Text>
+                      </HStack>
+                    )}
+                    <HStack justify={"space-between"}>
+                      <Text
+                        fontWeight={400}
+                        color={"#575757"}
+                        fontSize={{ base: "12px", sm: "14px" }}
+                      >
+                        {selectedShippingMethod
+                          ? "Delivery fee"
+                          : "Delivery fees not added yet"}
+                      </Text>
+
+                      {selectedShippingMethod && (
+                        <Text
+                          fontWeight={600}
+                          color={"#1E1E1E"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          ₦{selectedShippingMethod?.amount?.toLocaleString()}
+                        </Text>
+                      )}
+                    </HStack>
+                    {selectedShippingMethod && (
+                      <HStack justify={"space-between"}>
+                        <Text
+                          fontWeight={600}
+                          color={"#575757"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Total
+                        </Text>
+                        <Text
+                          fontWeight={600}
+                          color={"#1E1E1E"}
+                          fontSize={{ base: "16px", sm: "18px" }}
+                        >
+                          ₦{sumTotalAmount?.toLocaleString() || 0}
+                        </Text>
+                      </HStack>
+                    )}
+                  </Stack>
+                </Stack>
+              </Stack>
               {/* Place order */}
               <Button
                 borderRadius={"20px"}
@@ -965,176 +1152,6 @@ const ShippingAndCheckout = ({}: Props) => {
               >
                 Place order
               </Button>
-            </Stack>
-
-            {/* Summary */}
-            <Stack
-              border={"1px solid #1E1E1E4D"}
-              borderRadius={"3xl"}
-              gap={4}
-              p={5}
-              minWidth={{ base: "full", lg: "444px" }}
-            >
-              <Stack separator={<Separator />} spaceY={3}>
-                {cart?.map((cart: any) => (
-                  <Flex gap={4} key={cart?.id}>
-                    <Image
-                      src={cart?.stock?.images?.[0]}
-                      alt={cart?.stockName}
-                      width={"62px"}
-                      height={"60px"}
-                      borderRadius={"10px"}
-                    />
-                    <Stack width={"full"} spaceY={0}>
-                      <Text
-                        color={"#575757"}
-                        fontWeight={400}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        {cart?.stockName}
-                      </Text>
-
-                      <HStack gap={6}>
-                        <Text
-                          color={"#1E1E1E"}
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          {" "}
-                          ₦{cart?.stock?.price?.toLocaleString()}
-                        </Text>
-                        <Text
-                          color={"#575757"}
-                          fontWeight={500}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          x {cart?.quantity}
-                        </Text>
-                      </HStack>
-                    </Stack>
-                  </Flex>
-                ))}
-              </Stack>
-
-              <Stack spaceY={2}>
-                <Box mt={2} width={"full"} height={"1px"} bg={"#1E1E1E4D"} />
-                <HStack justify={"space-between"}>
-                  <Input
-                    type="text"
-                    placeholder="Coupon code"
-                    width={"full"}
-                    height={{ base: "40px", sm: "40px", md: "44px" }}
-                    borderRadius={"20px"}
-                    focusRingColor={"primary"}
-                    borderColor={"#5757574D"}
-                    _placeholder={{
-                      color: "#9A9A9A",
-                      fontSize: "14px",
-                    }}
-                  />
-
-                  <Button
-                    border={"1px solid #3A6E3D4D"}
-                    color={"primary"}
-                    borderRadius={"20px"}
-                    bg={"secondary"}
-                    fontSize={{ base: "14px", sm: "16px" }}
-                    fontWeight={600}
-                  >
-                    Apply
-                  </Button>
-                </HStack>
-              </Stack>
-
-              <Stack spaceY={1}>
-                <Text
-                  color={"#1E1E1E"}
-                  fontWeight={700}
-                  fontSize={{ base: "14px", sm: "18px" }}
-                >
-                  Summary
-                </Text>
-                <Stack
-                  gap={0.5}
-                  separator={<Box height={"1px"} bg={"gray.50"} />}
-                >
-                  <HStack justify={"space-between"}>
-                    <Text
-                      fontWeight={400}
-                      color={"#575757"}
-                      fontSize={{ base: "12px", sm: "14px" }}
-                    >
-                      Sub total
-                    </Text>
-                    <Text
-                      fontWeight={600}
-                      color={"#1E1E1E"}
-                      fontSize={{ base: "14px", sm: "16px" }}
-                    >
-                      ₦{totalPrice?.toLocaleString() || 0}
-                    </Text>
-                  </HStack>
-
-                  {deliveryOptionsData?.data?.vat && (
-                    <HStack justify={"space-between"}>
-                      <Text
-                        fontWeight={400}
-                        color={"#575757"}
-                        fontSize={{ base: "12px", sm: "14px" }}
-                      >
-                        VAT
-                      </Text>
-
-                      <Text
-                        fontWeight={600}
-                        color={"#1E1E1E"}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        ₦{deliveryOptionsData?.data?.vat?.toLocaleString()}
-                      </Text>
-                    </HStack>
-                  )}
-                  <HStack justify={"space-between"}>
-                    <Text
-                      fontWeight={400}
-                      color={"#575757"}
-                      fontSize={{ base: "12px", sm: "14px" }}
-                    >
-                      {selectedShippingMethod
-                        ? "Delivery fee"
-                        : "Delivery fees not added yet"}
-                    </Text>
-
-                    {selectedShippingMethod && (
-                      <Text
-                        fontWeight={600}
-                        color={"#1E1E1E"}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        ₦{selectedShippingMethod?.amount?.toLocaleString()}
-                      </Text>
-                    )}
-                  </HStack>
-                  {selectedShippingMethod && (
-                    <HStack justify={"space-between"}>
-                      <Text
-                        fontWeight={600}
-                        color={"#575757"}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                      >
-                        Total
-                      </Text>
-                      <Text
-                        fontWeight={600}
-                        color={"#1E1E1E"}
-                        fontSize={{ base: "16px", sm: "18px" }}
-                      >
-                        ₦{sumTotalAmount?.toLocaleString() || 0}
-                      </Text>
-                    </HStack>
-                  )}
-                </Stack>
-              </Stack>
             </Stack>
           </Flex>
         ) : (

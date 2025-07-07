@@ -16,9 +16,9 @@ export const useAuth = () => {
 
   const logout = (cartItems: any, wishlistItems: any) => {
     removeAccessToken();
-    dispatch(authLogout());
     dispatch(setCartItem(cartItems));
     dispatch(setWishlistItem(wishlistItems));
+    dispatch(authLogout());
   };
 
   return { isAuthenticated, user, logout };

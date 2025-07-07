@@ -6,12 +6,14 @@ export const getMyOrdersFn = async (params: IProductQueryParams) => {
 
   if (params.page) searchParams.append("page", params.page.toString());
   if (params.limit) searchParams.append("limit", params.limit.toString());
-  if (params.stock_name)
-    searchParams.append("stock_name", params.stock_name.toString());
-  if (params.order_number)
-    searchParams.append("order_number", params.order_number.toString());
-  if (params.shipping_status)
-    searchParams.append("shipping_status", params.shipping_status.toString());
+  if (params.stockName)
+    searchParams.append("stockName", params.stockName.toString());
+  if (params.orderNumber)
+    searchParams.append("orderNumber", params.orderNumber.toString());
+  if (params.shippingStatus)
+    searchParams.append("shippingStatus", params.shippingStatus.toString());
+  if (params.paymentStatus)
+    searchParams.append("paymentStatus", params.paymentStatus.toString());
 
   const response = await API.get<IOrderResponse>(
     `/sales/my-orders?${searchParams.toString()}`

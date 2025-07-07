@@ -66,8 +66,8 @@ interface ProductCategoryProps {
   searchParams: Promise<{
     page?: string;
     category?: string;
-    start_price?: string;
-    end_price?: string;
+    startPrice?: string;
+    endPrice?: string;
     sort?: string;
     sortBy?: string;
     sortDirection?: string;
@@ -87,8 +87,8 @@ const ProductCategory = async ({
   const page = parseInt(searchParam?.page || "1");
   const limit = 12;
   const category = searchParam?.category || "";
-  const start_price = searchParam?.start_price || "0";
-  const end_price = searchParam?.end_price || "60000";
+  const startPrice = searchParam?.startPrice || "0";
+  const endPrice = searchParam?.endPrice || "60000";
   const sort = searchParam?.sort || "default";
   const sortBy = searchParam?.sortBy || "";
   const sortDirection = searchParam?.sortDirection || "";
@@ -100,8 +100,8 @@ const ProductCategory = async ({
       page,
       limit,
       category,
-      start_price,
-      end_price,
+      startPrice,
+      endPrice,
       sort,
       sortBy,
       sortDirection,
@@ -163,8 +163,8 @@ const ProductCategory = async ({
           page,
           limit,
           category,
-          start_price,
-          end_price,
+          startPrice,
+          endPrice,
           sort,
           sortBy,
           sortDirection,

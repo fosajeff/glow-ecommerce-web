@@ -36,13 +36,27 @@ const cartSlice = createSlice({
       state.items = action.payload;
     },
     // Add item to cart or increase quantity if already exists
+    // addItem: (state, action: PayloadAction<Omit<CartItem, "id">>) => {
+    //   const existingItem = state.items.find(
+    //     (item) => item.stockId === action.payload.stockId
+    //   );
+
+    //   if (existingItem) {
+    //     existingItem.quantity += action.payload.quantity;
+    //   } else {
+    //     state.items.push({
+    //       ...action.payload,
+    //       id: `local-${Date.now()}`,
+    //     });
+    //   }
+    // },
     addItem: (state, action: PayloadAction<Omit<CartItem, "id">>) => {
-      const existingItem = state.items.find(
-        (item) => item.stockId === action.payload.stockId
+      const existingIndex = state.items.findIndex(
+        (item) => String(item.stockId) === String(action.payload.stockId)
       );
 
-      if (existingItem) {
-        existingItem.quantity += action.payload.quantity;
+      if (existingIndex !== -1) {
+        state.items[existingIndex].quantity += action.payload.quantity;
       } else {
         state.items.push({
           ...action.payload,
@@ -94,33 +108,6 @@ const cartSlice = createSlice({
     clearCart: (state) => {
       state.items = [];
     },
-
-    // Merge local cart with server cart after login
-    mergeCart: (state, action: PayloadAction<CartItem[]>) => {
-      const serverItems = action.payload;
-      const localItems = state.items;
-
-      // Create a map of items by stockId for quick lookup
-      const mergedItemsMap = new Map<string, CartItem>();
-
-      // Add all server items first
-      serverItems?.forEach((item) => {
-        mergedItemsMap.set(item.stockId, item);
-      });
-
-      // Merge local items, adding quantities if stockId exists
-      localItems.forEach((localItem) => {
-        const existingItem = mergedItemsMap.get(localItem.stockId);
-        if (existingItem) {
-          existingItem.quantity += localItem.quantity;
-        } else {
-          mergedItemsMap.set(localItem.stockId, localItem);
-        }
-      });
-
-      // Convert back to array
-      state.items = Array.from(mergedItemsMap.values());
-    },
   },
 });
 
@@ -129,7 +116,6 @@ export const {
   removeItem,
   updateItemQuantity,
   clearCart,
-  mergeCart,
   setCartItem,
 } = cartSlice.actions;
 

@@ -13,6 +13,14 @@ export function AppProvider(props: ColorModeProviderProps) {
   const queryClient = new QueryClient({
     defaultOptions: {
       mutations: { retry: 0 },
+      queries: {
+        staleTime: 2 * 60 * 1000, // 2 minutes
+        gcTime: 2 * 60 * 1000, // 2 minutes
+        refetchOnMount: true, // Refetch when component mounts
+        refetchOnWindowFocus: true, // Refetch when window regains focus
+        refetchOnReconnect: true,
+        retry: 1,
+      },
     },
   });
   return (

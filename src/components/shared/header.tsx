@@ -23,7 +23,7 @@ import {
   Separator,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import React, { ReactNode, Suspense, useEffect, useState } from "react";
+import React, { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { InputGroup } from "../ui/input-group";
 import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
@@ -45,6 +45,9 @@ import {
 import { useAuth } from "@/features/auth/useAuth";
 import NextLink from "next/link";
 import { useWishlist } from "@/features/wishlist/useWishlist";
+import { LuAArrowDown } from "react-icons/lu";
+import { GoTriangleDown } from "react-icons/go";
+import { FaUserCheck } from "react-icons/fa";
 
 const Header = () => {
   const pathname = usePathname();
@@ -57,13 +60,16 @@ const Header = () => {
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
   const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
-  const { totalItems, syncLocalCartToServer } = useCart();
+  const { totalItems, syncLocalCartToServer, items } = useCart();
   const { syncLocalWishlist } = useWishlist();
   const { isAuthenticated, user } = useAuth();
 
+  const hasSyncedRef = useRef(false);
+
   // Sync cart & wishlist data
   useEffect(() => {
-    if (isAuthenticated && user) {
+    if (isAuthenticated && user && !hasSyncedRef.current) {
+      hasSyncedRef.current = true;
       syncLocalCartToServer();
       syncLocalWishlist();
     }
@@ -251,10 +257,11 @@ const Header = () => {
             md: "1.5px solid #E8F2E5",
           }}
         >
+          {/* Desktop */}
           <HStack gap={4} align={"center"} justify={"space-between"}>
             <HStack gap={2} align={"center"} justify={"space-between"}>
               {/* LOGO */}
-              <IconButton
+              {/* <IconButton
                 variant={"plain"}
                 size={"md"}
                 p={0}
@@ -262,7 +269,7 @@ const Header = () => {
                 onClick={() => setOpenMobileMenu(true)}
               >
                 <RxHamburgerMenu />
-              </IconButton>
+              </IconButton> */}
               <Link
                 href="/"
                 aria-label="Jenny's Glow Homepage"
@@ -284,17 +291,14 @@ const Header = () => {
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
-                    display={{ base: "none", sm: "none", md: "flex" }}
+                    // display={{ base: "none", sm: "none", md: "flex" }}
                     focusRing={"none"}
                     variant="plain"
                     size="sm"
                     gap={1}
                     px={0}
                     fontSize={{
-                      base: "12px",
-                      sm: "12px",
-                      md: "12px",
-                      lg: "14px",
+                      base: "16px",
                       "2xl": "16px",
                     }}
                     textTransform={"uppercase"}
@@ -304,7 +308,7 @@ const Header = () => {
                     {currency}
                     <Icon
                       as={IoIosArrowDown}
-                      boxSize={{ base: 4, sm: 4, md: 6 }}
+                      boxSize={{ base: 5, sm: 6, md: 6 }}
                       color={"#666"}
                     />
                   </Button>
@@ -379,17 +383,115 @@ const Header = () => {
               {/* Hover card */}
               <HoverCard.Root
                 size="sm"
-                open={isHoverCardOpen}
+                open={!isMobile && isHoverCardOpen}
                 onOpenChange={(e) => setIsHoverCardOpen(e.open)}
               >
-                <HoverCard.Trigger asChild>
-                  <Image
-                    src="/user.svg"
-                    alt="user"
-                    width={"22px"}
-                    height={"22px"}
-                    onClick={() => setIsHoverCardOpen(true)}
-                  />
+                <HoverCard.Trigger asChild hideBelow={"md"}>
+                  {isAuthenticated ? (
+                    <HStack
+                      gap={0}
+                      color={"#575757"}
+                      cursor={"pointer"}
+                      onClick={() => setIsHoverCardOpen(true)}
+                    >
+                      <Text>Hi, {user?.firstName}</Text>
+                      <GoTriangleDown />
+                    </HStack>
+                  ) : (
+                    <HStack gap={1}>
+                      <Image
+                        src="/user.svg"
+                        alt="user"
+                        width={"22px"}
+                        height={"22px"}
+                        onClick={() => setIsHoverCardOpen(true)}
+                      />
+                      <GoTriangleDown />
+                    </HStack>
+                  )}
+                </HoverCard.Trigger>
+                <Portal>
+                  <HoverCard.Positioner>
+                    <HoverCard.Content minWidth="300px" boxShadow={"lg"}>
+                      <HeaderHoverCard
+                        setIsHoverCardOpen={setIsHoverCardOpen}
+                      />
+                    </HoverCard.Content>
+                  </HoverCard.Positioner>
+                </Portal>
+              </HoverCard.Root>
+            </HStack>
+          </HStack>
+
+          {/* MOBILE ONLY */}
+          <HStack
+            hideFrom={"md"}
+            gap={4}
+            align={"center"}
+            justify={"space-between"}
+          >
+            <HStack gap={2} align={"center"} justify={"space-between"}>
+              <IconButton
+                variant={"plain"}
+                size={"md"}
+                p={0}
+                display={{ base: "flex", sm: "flex", md: "none" }}
+                onClick={() => setOpenMobileMenu(true)}
+              >
+                <RxHamburgerMenu />
+              </IconButton>
+              <Link
+                href="/"
+                aria-label="Jenny's Glow Homepage"
+                border={"none"}
+                focusRing={"none"}
+                textDecoration={"none"}
+                hideBelow={"md"}
+              >
+                <Image
+                  src="/logo.svg"
+                  alt="Logo"
+                  width={{ base: "123px", sm: "123px", md: "190px" }}
+                  height={{ base: "21px", sm: "21px", md: "35px" }}
+                />
+              </Link>
+            </HStack>
+
+            {/* ICONS */}
+            <HStack
+              align={"center"}
+              gap={{ base: 6, sm: 4, md: 4, lg: 8 }}
+              hideFrom={"md"}
+            >
+              {/* Hover card */}
+              <HoverCard.Root
+                size="sm"
+                open={isMobile && isHoverCardOpen}
+                onOpenChange={(e) => setIsHoverCardOpen(e.open)}
+              >
+                <HoverCard.Trigger asChild hideFrom={"md"}>
+                  {isAuthenticated ? (
+                    <HStack
+                      gap={0}
+                      color={"#575757"}
+                      cursor={"pointer"}
+                      onClick={() => setIsHoverCardOpen(true)}
+                    >
+                      <Text>Hi, {user?.firstName}</Text>
+                      <GoTriangleDown />
+                    </HStack>
+                  ) : (
+                    <HStack gap={1}>
+                      <Image
+                        src="/user.svg"
+                        alt="user"
+                        width={"22px"}
+                        height={"22px"}
+                        onClick={() => setIsHoverCardOpen(true)}
+                      />
+                      <GoTriangleDown />
+                    </HStack>
+                  )}
                 </HoverCard.Trigger>
                 <Portal>
                   <HoverCard.Positioner>
