@@ -1,3 +1,10 @@
+import "axios";
+
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    skipAuth?: boolean;
+  }
+}
 import API from "@/utils/axios";
 import { GenericResponse, IDeliveryOptionsResponse } from "@/utils/types";
 
@@ -37,6 +44,7 @@ export const getDeliveryOptionsFn = async (state: string, country: string) => {
   const response = await API.get<IDeliveryOptionsResponse>(
     `/sales/delivery-options?state=${state}&country=${country}`
   );
+
   return response.data;
 };
 
