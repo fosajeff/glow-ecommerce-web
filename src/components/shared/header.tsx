@@ -45,9 +45,7 @@ import {
 import { useAuth } from "@/features/auth/useAuth";
 import NextLink from "next/link";
 import { useWishlist } from "@/features/wishlist/useWishlist";
-import { LuAArrowDown } from "react-icons/lu";
 import { GoTriangleDown } from "react-icons/go";
-import { FaUserCheck } from "react-icons/fa";
 
 const Header = () => {
   const pathname = usePathname();
@@ -92,6 +90,7 @@ const Header = () => {
         label: cat.name,
       };
     });
+  // console.log("dfgjhklk", categories); // categories
 
   const bathAndBodyOptions = categories
     ?.filter((cat) => cat.type === "BATH & BODY")
@@ -157,11 +156,7 @@ const Header = () => {
     },
     {
       label: "About Us",
-      submenu: true,
-      submenuItems: [
-        { path: "/company", label: "Company" },
-        { path: "/ceo", label: "CEO" },
-      ],
+      path: "/company",
     },
     { path: "/contact-us", label: "Contact Us" },
   ];

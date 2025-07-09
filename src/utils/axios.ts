@@ -32,10 +32,18 @@ API.interceptors.response.use(
     return response;
   },
   (error) => {
-    // If the error response has a status code of 403, redirect to /login
-    if (error.response && error.response.status === 401) {
+    const isShippingEndpoint = error.config.url.includes(
+      "/customers/shipping-addresses"
+    );
+
+    // Skip logout for 401 on this specific endpoint
+    if (error.response?.status === 401 && !isShippingEndpoint) {
       triggerLogoutHandler();
     }
+    // // If the error response has a status code of 403, redirect to /login
+    // if (error.response && error.response.status === 401) {
+    //   triggerLogoutHandler();
+    // }
     // Return the error so that the calling code can handle it if needed
     return Promise.reject(error);
   }
