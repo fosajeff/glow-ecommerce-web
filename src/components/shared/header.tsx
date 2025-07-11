@@ -29,7 +29,7 @@ import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IoIosArrowDown } from "react-icons/io";
-import { motion } from "framer-motion";
+import { m, motion } from "framer-motion";
 import HeaderWrapper from "../home/headerWrapper";
 import { RxHamburgerMenu } from "react-icons/rx";
 
@@ -256,7 +256,7 @@ const Header = () => {
           <HStack gap={4} align={"center"} justify={"space-between"}>
             <HStack gap={2} align={"center"} justify={"space-between"}>
               {/* LOGO */}
-              {/* <IconButton
+              <IconButton
                 variant={"plain"}
                 size={"md"}
                 p={0}
@@ -264,7 +264,7 @@ const Header = () => {
                 onClick={() => setOpenMobileMenu(true)}
               >
                 <RxHamburgerMenu />
-              </IconButton> */}
+              </IconButton>
               <Link
                 href="/"
                 aria-label="Jenny's Glow Homepage"
@@ -282,11 +282,11 @@ const Header = () => {
             </HStack>
 
             {/* ICONS */}
-            <HStack align={"center"} gap={{ base: 6, sm: 4, md: 4, lg: 8 }}>
+            <HStack align={"center"} gap={{ base: 3, sm: 4, md: 4, lg: 8 }}>
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
-                    // display={{ base: "none", sm: "none", md: "flex" }}
+                    display={{ base: "none", sm: "none", md: "none" }}
                     focusRing={"none"}
                     variant="plain"
                     size="sm"
@@ -336,6 +336,7 @@ const Header = () => {
                 href="/cart"
                 customProp={{
                   position: "relative",
+                  mr: 3,
                 }}
                 aria-label={`Shopping cart with ${totalItems} items`}
               >
@@ -345,25 +346,25 @@ const Header = () => {
                   width={"22px"}
                   height={"22px"}
                 />
-                {totalItems > 0 && (
-                  <Badge
-                    position={"absolute"}
-                    top={-3}
-                    right={-3}
-                    bg="primary"
-                    color={"white"}
-                    borderRadius="full"
-                    minW={5}
-                    h={5}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    fontSize="xs"
-                    aria-hidden="true"
-                  >
-                    {totalItems}
-                  </Badge>
-                )}
+                {/* {totalItems > 0 && ( */}
+                <Badge
+                  position={"absolute"}
+                  top={-3}
+                  right={-3}
+                  bg="primary"
+                  color={"white"}
+                  borderRadius="full"
+                  minW={5}
+                  h={5}
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                  fontSize="xs"
+                  aria-hidden="true"
+                >
+                  {totalItems ?? 0}
+                </Badge>
+                {/* )} */}
               </CustomLink>
 
               <CustomLink href="/wishlist" aria-label={`View wishlist items`}>
@@ -378,10 +379,10 @@ const Header = () => {
               {/* Hover card */}
               <HoverCard.Root
                 size="sm"
-                open={!isMobile && isHoverCardOpen}
+                open={isHoverCardOpen}
                 onOpenChange={(e) => setIsHoverCardOpen(e.open)}
               >
-                <HoverCard.Trigger asChild hideBelow={"md"}>
+                <HoverCard.Trigger asChild>
                   {isAuthenticated ? (
                     <HStack
                       gap={0}
@@ -389,11 +390,21 @@ const Header = () => {
                       cursor={"pointer"}
                       onClick={() => setIsHoverCardOpen(true)}
                     >
-                      <Text>Hi, {user?.firstName}</Text>
+                      <Text
+                        minW="40px"
+                        maxW={{ base: "50px", sm: "80px", md: "full" }}
+                        overflow="hidden"
+                        textOverflow="ellipsis"
+                        whiteSpace="nowrap"
+                        wordBreak="normal"
+                        title={user?.firstName as string}
+                      >
+                        Hi, {user?.firstName}
+                      </Text>
                       <GoTriangleDown />
                     </HStack>
                   ) : (
-                    <HStack gap={1}>
+                    <HStack gap={0}>
                       <Image
                         src="/user.svg"
                         alt="user"
@@ -419,7 +430,7 @@ const Header = () => {
           </HStack>
 
           {/* MOBILE ONLY */}
-          <HStack
+          {/* <HStack
             hideFrom={"md"}
             gap={4}
             align={"center"}
@@ -452,13 +463,11 @@ const Header = () => {
               </Link>
             </HStack>
 
-            {/* ICONS */}
             <HStack
               align={"center"}
               gap={{ base: 6, sm: 4, md: 4, lg: 8 }}
               hideFrom={"md"}
             >
-              {/* Hover card */}
               <HoverCard.Root
                 size="sm"
                 open={isMobile && isHoverCardOpen}
@@ -499,7 +508,7 @@ const Header = () => {
                 </Portal>
               </HoverCard.Root>
             </HStack>
-          </HStack>
+          </HStack> */}
           <Box
             width={"full"}
             height={"0.5px"}
