@@ -1,8 +1,8 @@
 "use client";
 
 import CompanyLayout from "@/components/company/layout";
+import ProgressLink from "@/components/shared/progressLink";
 import { Button, Stack, Text } from "@chakra-ui/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
@@ -27,11 +27,11 @@ const OurLocation = () => {
           experience beauty, redefined.
         </Text>
 
-        <Link href={"/stores"}>
+        <ProgressLink href={"/stores"}>
           <Button borderRadius={"3xl"} bgColor={"primary"}>
             See Locations
           </Button>
-        </Link>
+        </ProgressLink>
       </Stack>
     </CompanyLayout>
   );

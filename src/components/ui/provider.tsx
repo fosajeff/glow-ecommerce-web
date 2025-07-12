@@ -28,7 +28,7 @@ export function AppProvider(props: ColorModeProviderProps) {
       <ChakraProvider value={system}>
         <QueryClientProvider client={queryClient}>
           <ColorModeProvider defaultTheme="light" {...props} />
-          <ReactQueryDevtools initialIsOpen={false} />
+          {/* <ReactQueryDevtools initialIsOpen={false} /> */}
         </QueryClientProvider>
       </ChakraProvider>
     </Provider>

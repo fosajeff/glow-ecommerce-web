@@ -2,6 +2,7 @@ import { IProductCategory } from "@/utils/types";
 import { Box, Flex, Image, Stack, Text, VStack } from "@chakra-ui/react";
 import Link from "next/link";
 import React from "react";
+import ProgressLink from "../shared/progressLink";
 
 type Props = {
   category: IProductCategory;
@@ -17,10 +18,10 @@ const CategoryCard = ({ category }: Props) => {
       : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
 
   return (
-    <Link
+    <ProgressLink
       href={`/shop?category=${encodeURIComponent(name)}`}
       aria-label={`View products for ${name}`}
-      itemProp="url"
+      // itemProp="url"
     >
       <Flex
         minHeight={{ base: "150px", md: "200px" }}
@@ -61,7 +62,7 @@ const CategoryCard = ({ category }: Props) => {
           </Text>
         </Stack>
       </Flex>
-    </Link>
+    </ProgressLink>
   );
 };
 

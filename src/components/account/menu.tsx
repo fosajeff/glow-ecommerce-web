@@ -5,6 +5,7 @@ import { Stack, Button, Text } from "@chakra-ui/react";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 import Link from "next/link";
+import ProgressLink from "../shared/progressLink";
 
 type Props = {};
 
@@ -54,7 +55,7 @@ const AccountMenu = (props: Props) => {
         const isActiveItem = mobileMenu.value === pathname;
 
         return (
-          <Link key={index} href={mobileMenu.value}>
+          <ProgressLink key={index} href={mobileMenu.value}>
             <Text
               style={{
                 textDecoration: "none",
@@ -77,7 +78,7 @@ const AccountMenu = (props: Props) => {
             >
               {mobileMenu.title}
             </Text>
-          </Link>
+          </ProgressLink>
         );
       })}
 

@@ -171,7 +171,7 @@ const ContactUsSection = () => {
             >
               <Text
                 fontSize={{ base: "12px", md: "16px" }}
-                lineHeight={{ base: "18px", sm: "18px", md: "28px" }}
+                lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
                 fontWeight={700}
                 color="white"
                 padding="20px"

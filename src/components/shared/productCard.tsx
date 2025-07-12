@@ -18,6 +18,7 @@ import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
 import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
+import ProgressLink from "./progressLink";
 
 interface Props {
   product: IProduct;
@@ -83,10 +84,10 @@ const ProductCard = ({ product }: Props) => {
 
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      <Link
+      <ProgressLink
         href={`/shop/${name}`}
         aria-label={`View details for ${name}`}
-        itemProp="url"
+        // itemProp="url"
       >
         <Image
           width={"full"}
@@ -103,7 +104,7 @@ const ProductCard = ({ product }: Props) => {
           itemProp="image"
           loading="lazy"
         />
-      </Link>
+      </ProgressLink>
 
       <Stack
         py={{ base: 2, sm: 4 }}

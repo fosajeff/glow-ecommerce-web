@@ -46,6 +46,7 @@ import { useAuth } from "@/features/auth/useAuth";
 import NextLink from "next/link";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { GoTriangleDown } from "react-icons/go";
+import ProgressLink from "./progressLink";
 
 const Header = () => {
   const pathname = usePathname();
@@ -265,20 +266,16 @@ const Header = () => {
               >
                 <RxHamburgerMenu />
               </IconButton>
-              <Link
-                href="/"
-                aria-label="Jenny's Glow Homepage"
-                border={"none"}
-                focusRing={"none"}
-                textDecoration={"none"}
-              >
-                <Image
-                  src="/logo.svg"
-                  alt="Logo"
-                  width={{ base: "123px", sm: "123px", md: "190px" }}
-                  height={{ base: "21px", sm: "21px", md: "35px" }}
-                />
-              </Link>
+              <ProgressLink href="/" aria-label="Jenny's Glow Homepage">
+                <Box border={"none"} focusRing={"none"} textDecoration={"none"}>
+                  <Image
+                    src="/logo.svg"
+                    alt="Logo"
+                    width={{ base: "123px", sm: "123px", md: "190px" }}
+                    height={{ base: "21px", sm: "21px", md: "35px" }}
+                  />
+                </Box>
+              </ProgressLink>
             </HStack>
 
             {/* ICONS */}
@@ -429,86 +426,6 @@ const Header = () => {
             </HStack>
           </HStack>
 
-          {/* MOBILE ONLY */}
-          {/* <HStack
-            hideFrom={"md"}
-            gap={4}
-            align={"center"}
-            justify={"space-between"}
-          >
-            <HStack gap={2} align={"center"} justify={"space-between"}>
-              <IconButton
-                variant={"plain"}
-                size={"md"}
-                p={0}
-                display={{ base: "flex", sm: "flex", md: "none" }}
-                onClick={() => setOpenMobileMenu(true)}
-              >
-                <RxHamburgerMenu />
-              </IconButton>
-              <Link
-                href="/"
-                aria-label="Jenny's Glow Homepage"
-                border={"none"}
-                focusRing={"none"}
-                textDecoration={"none"}
-                hideBelow={"md"}
-              >
-                <Image
-                  src="/logo.svg"
-                  alt="Logo"
-                  width={{ base: "123px", sm: "123px", md: "190px" }}
-                  height={{ base: "21px", sm: "21px", md: "35px" }}
-                />
-              </Link>
-            </HStack>
-
-            <HStack
-              align={"center"}
-              gap={{ base: 6, sm: 4, md: 4, lg: 8 }}
-              hideFrom={"md"}
-            >
-              <HoverCard.Root
-                size="sm"
-                open={isMobile && isHoverCardOpen}
-                onOpenChange={(e) => setIsHoverCardOpen(e.open)}
-              >
-                <HoverCard.Trigger asChild hideFrom={"md"}>
-                  {isAuthenticated ? (
-                    <HStack
-                      gap={0}
-                      color={"#575757"}
-                      cursor={"pointer"}
-                      onClick={() => setIsHoverCardOpen(true)}
-                    >
-                      <Text>Hi, {user?.firstName}</Text>
-                      <GoTriangleDown />
-                    </HStack>
-                  ) : (
-                    <HStack gap={1}>
-                      <Image
-                        src="/user.svg"
-                        alt="user"
-                        width={"22px"}
-                        height={"22px"}
-                        onClick={() => setIsHoverCardOpen(true)}
-                      />
-                      <GoTriangleDown />
-                    </HStack>
-                  )}
-                </HoverCard.Trigger>
-                <Portal>
-                  <HoverCard.Positioner>
-                    <HoverCard.Content minWidth="300px" boxShadow={"lg"}>
-                      <HeaderHoverCard
-                        setIsHoverCardOpen={setIsHoverCardOpen}
-                      />
-                    </HoverCard.Content>
-                  </HoverCard.Positioner>
-                </Portal>
-              </HoverCard.Root>
-            </HStack>
-          </HStack> */}
           <Box
             width={"full"}
             height={"0.5px"}
@@ -625,52 +542,59 @@ const Header = () => {
                         {searchResults?.data?.data
                           ?.slice(0, 5)
                           .map((product: IProduct) => (
-                            <Link
-                              border={"none"}
-                              focusRing={"none"}
-                              textDecoration={"none"}
+                            <ProgressLink
                               key={product.id}
                               href={`/shop/${product.name}`}
-                              p={2}
-                              _hover={{ bg: "gray.50" }}
                               onClick={clearSearch}
                             >
-                              <Flex align="center">
-                                <Image
-                                  src={
-                                    product?.images[0] ||
-                                    "/placeholder-product.jpg"
-                                  }
-                                  alt={product?.name}
-                                  boxSize="40px"
-                                  objectFit="cover"
-                                  mr={3}
-                                  borderRadius="md"
-                                />
-                                <Box>
-                                  <Text fontWeight="medium" fontSize={"14px"}>
-                                    {product?.name}
-                                  </Text>
-                                  <Text fontSize="sm" color="gray.600">
-                                    ₦{product?.price?.toLocaleString()}
-                                  </Text>
-                                </Box>
-                              </Flex>
-                            </Link>
+                              <Box
+                                border={"none"}
+                                focusRing={"none"}
+                                textDecoration={"none"}
+                                p={2}
+                                _hover={{ bg: "gray.50" }}
+                              >
+                                <Flex align="center">
+                                  <Image
+                                    src={
+                                      product?.images[0] ||
+                                      "/placeholder-product.jpg"
+                                    }
+                                    alt={product?.name}
+                                    boxSize="40px"
+                                    objectFit="cover"
+                                    mr={3}
+                                    borderRadius="md"
+                                  />
+                                  <Box>
+                                    <Text fontWeight="medium" fontSize={"14px"}>
+                                      {product?.name}
+                                    </Text>
+                                    <Text fontSize="sm" color="gray.600">
+                                      ₦{product?.price?.toLocaleString()}
+                                    </Text>
+                                  </Box>
+                                </Flex>
+                              </Box>
+                            </ProgressLink>
                           ))}
                       </Stack>
                       <HStack justify={"center"}>
-                        <Link
+                        <ProgressLink
                           href={`/shop?name=${encodeURIComponent(searchQuery)}`}
-                          p={2}
-                          textAlign="center"
-                          fontWeight="medium"
-                          color="primary"
-                          border={"none"}
-                          focusRing={"none"}
                         >
-                          View all results
-                        </Link>
+                          <Box
+                            p={2}
+                            textAlign="center"
+                            fontWeight="medium"
+                            color="primary"
+                            border={"none"}
+                            focusRing={"none"}
+                            textDecoration={"underline"}
+                          >
+                            View all results
+                          </Box>
+                        </ProgressLink>
                       </HStack>
                     </>
                   ) : debouncedQuery ? (
@@ -815,24 +739,26 @@ const MobileMenuItem = ({
   }
 
   return (
-    <Link
-      href={mobileMenu.path}
-      style={{ textDecoration: "none" }}
-      focusRing={"none"}
-      variant="plain"
-      width="100%"
-      height={"30px"}
-      px={2}
-      justifyContent={"flex-start"}
-      fontSize={"16px"}
-      textTransform={"uppercase"}
-      fontWeight={500}
-      borderRadius={"none"}
-      color={isActiveItem ? "primary" : "#575757"}
-      borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
-    >
-      {mobileMenu.label}
-    </Link>
+    <ProgressLink href={mobileMenu.path}>
+      <Box
+        style={{ textDecoration: "none" }}
+        focusRing={"none"}
+        width="100%"
+        height={"30px"}
+        px={2}
+        justifyContent={"flex-start"}
+        fontSize={"16px"}
+        textTransform={"uppercase"}
+        fontWeight={500}
+        borderRadius={"none"}
+        color={isActiveItem ? "primary" : "#575757"}
+        borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
+        display={"flex"}
+        alignItems={"center"}
+      >
+        {mobileMenu.label}
+      </Box>
+    </ProgressLink>
   );
 };
 
@@ -844,15 +770,13 @@ const SubMenuItem = ({ item, pathname }: { item: any; pathname: string }) => {
   }, [pathname, item.path]);
 
   return (
-    <Box>
-      <Link
-        href={item.path}
+    <ProgressLink href={item.path}>
+      <Box
         style={{ textDecoration: "none" }}
         focusRing={"none"}
         pl="6"
         height={"30px"}
         _hover={{ bgColor: "gray.100" }}
-        variant="plain"
         textAlign={"start"}
         justifyContent={"flex-start"}
         width="100%"
@@ -860,10 +784,12 @@ const SubMenuItem = ({ item, pathname }: { item: any; pathname: string }) => {
         fontWeight={500}
         color={isActiveSubItem ? "primary" : "#575757"}
         borderLeft={isActiveSubItem ? "2px solid #3A6E3D" : "none"}
+        display={"flex"}
+        alignItems={"center"}
       >
         {item.label}
-      </Link>
-    </Box>
+      </Box>
+    </ProgressLink>
   );
 };
 
@@ -933,7 +859,7 @@ const NavLinkMenu = React.memo(({ title, links }: NavProps) => {
       </MenuTrigger>
       <MenuContent borderRadius={"lg"} mt={-2}>
         {links.map((link, index) => (
-          <NextLink href={`/${link.path}`} key={index}>
+          <ProgressLink href={`/${link.path}`} key={index}>
             <MenuItem
               value={link.path}
               cursor={"pointer"}
@@ -945,7 +871,7 @@ const NavLinkMenu = React.memo(({ title, links }: NavProps) => {
             >
               {link.label}
             </MenuItem>
-          </NextLink>
+          </ProgressLink>
         ))}
       </MenuContent>
     </MenuRoot>
@@ -957,7 +883,7 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
   const isActive = pathname === href;
 
   return (
-    <NextLink href={href}>
+    <ProgressLink href={href}>
       <Box position="relative" display="inline-block">
         <Text
           fontSize={{ base: "12px", lg: "14px", "2xl": "16px" }}
@@ -978,7 +904,7 @@ const NavLink = ({ href, title }: { href: string; title: string }) => {
           />
         )}
       </Box>
-    </NextLink>
+    </ProgressLink>
   );
 };
 
@@ -992,10 +918,10 @@ const CustomLink = ({
   customProp?: any;
 }) => {
   return (
-    <NextLink href={href}>
+    <ProgressLink href={href}>
       <Box style={{ textDecoration: "none", border: "none" }} {...customProp}>
         {children}
       </Box>
-    </NextLink>
+    </ProgressLink>
   );
 };

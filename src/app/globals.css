@@ -77,3 +77,7 @@ html {
     padding-right: none;
   }
 }
+
+#nprogress .bar {
+  z-index: 9999; /* sit above modals / headers */
+}

@@ -2,6 +2,7 @@ import { Button, Flex, Image, Stack, Text } from "@chakra-ui/react";
 import Link from "next/link";
 import React from "react";
 import { LiaAngleRightSolid } from "react-icons/lia";
+import ProgressLink from "../shared/progressLink";
 
 type Props = {
   isPrimary?: boolean;
@@ -56,7 +57,7 @@ const DiscountCard = ({ isPrimary, details }: Props) => {
           {details.description}
         </Text>
       </Stack>
-      <Link href={"/shop"}>
+      <ProgressLink href={"/shop"}>
         <Button
           bg={isPrimary ? "white" : "primary"}
           color={isPrimary ? "#1E1E1E" : "white"}
@@ -69,7 +70,7 @@ const DiscountCard = ({ isPrimary, details }: Props) => {
           Shop now
           <LiaAngleRightSolid size={14} />
         </Button>
-      </Link>
+      </ProgressLink>
 
       <Image
         src={details.image}

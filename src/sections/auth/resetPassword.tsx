@@ -25,6 +25,7 @@ import { MessageDialog } from "@/components/shared/dialog";
 import { resetPasswordFn } from "@/features/auth/authApi";
 import NextLink from "next/link";
 import LoadingItem from "@/components/shared/loadingItem";
+import ProgressLink from "@/components/shared/progressLink";
 
 interface IResetPassword {
   password: string;
@@ -158,11 +159,11 @@ const ResetPasswordContent = () => {
               <Text fontSize={"14px"} color={"#575757"}>
                 Already have an account?
               </Text>
-              <NextLink href="/signin">
+              <ProgressLink href="/signin">
                 <Text focusRing={"none"} border={"none"} color={"primary"}>
                   Sign in
                 </Text>
-              </NextLink>
+              </ProgressLink>
             </HStack>
           </Stack>
         </AuthWrapper>
@@ -187,7 +188,7 @@ const ResetPasswordContent = () => {
             Your password has been successfully reset. You can now sign in with
             your new password.
           </Text>
-          <Link href="/signin">
+          <ProgressLink href="/signin">
             <Button
               width={"full"}
               borderRadius={"20px"}
@@ -197,7 +198,7 @@ const ResetPasswordContent = () => {
             >
               Sign in
             </Button>
-          </Link>
+          </ProgressLink>
         </Stack>
       </MessageDialog>
     </>

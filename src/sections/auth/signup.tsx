@@ -24,7 +24,7 @@ import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
 import { useRouter } from "next/navigation";
 import { signupFn } from "@/features/auth/authApi";
-import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
 
 interface ISignup {
   email: string;
@@ -264,7 +264,7 @@ const SignupSection = () => {
               <Text fontSize={"14px"} color={"#575757"}>
                 Already have an account?
               </Text>
-              <Link href="/signin">
+              <ProgressLink href="/signin">
                 <Text
                   focusRing={"none"}
                   border={"none"}
@@ -273,7 +273,7 @@ const SignupSection = () => {
                 >
                   Sign in
                 </Text>
-              </Link>
+              </ProgressLink>
             </HStack>
           </Stack>
         </AuthWrapper>
@@ -302,7 +302,7 @@ const SignupSection = () => {
             . Please click on the link to complete signup
           </Text>
 
-          <Link href={"/signin"}>
+          <ProgressLink href={"/signin"}>
             <Button
               width={"full"}
               borderRadius={"20px"}
@@ -312,7 +312,7 @@ const SignupSection = () => {
             >
               Sign in
             </Button>
-          </Link>
+          </ProgressLink>
         </Stack>
       </MessageDialog>
     </>
