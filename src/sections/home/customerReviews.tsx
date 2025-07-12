@@ -234,7 +234,7 @@ const CustomerReviews = () => {
             >
               {/* Image */}
               <Image
-                src="/customer-review.webp"
+                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/customer-review.webp"
                 alt="Hero Image"
                 width="100%"
                 height="100%"
@@ -252,7 +252,7 @@ const CustomerReviews = () => {
               />
 
               <Image
-                src="/left.png"
+                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/left.png"
                 alt="left"
                 width="35%"
                 height="35%"
@@ -263,7 +263,7 @@ const CustomerReviews = () => {
               />
 
               <Image
-                src="/right.png"
+                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/right.png"
                 alt="right"
                 width="35%"
                 height="35%"

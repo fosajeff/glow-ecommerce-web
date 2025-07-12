@@ -54,7 +54,6 @@ const ReviewCard = ({
       {reviewImages && reviewImages?.length > 0 && (
         <Flex gap={3} mt={2}>
           {reviewImages?.map((image, index) => {
-            console.log(image);
             return (
               <Image
                 key={index}

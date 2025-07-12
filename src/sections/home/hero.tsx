@@ -2,31 +2,64 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
+import {
+  Box,
+  Flex,
+  HStack,
+  IconButton,
+  useBreakpointValue,
+} from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 import Image from "next/image";
 
-const heroImages = [
+const desktopHeroImages = [
   {
-    src: "/hero1.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide1.webp",
     alt: "Premium skincare products collection",
     title: "Luxury Skincare Essentials",
     description: "Discover our best-selling skincare products",
   },
   {
-    src: "/hero2.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide2.webp",
     alt: "Natural body care products",
     title: "Organic Body Care",
     description: "Nourish your skin with our natural formulations",
   },
   {
-    src: "/hero3.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide3.webp",
     alt: "Special offer on beauty products",
     title: "Limited Time Offers",
     description: "Save on our premium beauty collections",
   },
   {
-    src: "/hero4.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide4.webp",
+    alt: "Gift sets and bundles",
+    title: "Perfect Gift Sets",
+    description: "Curated bundles for every skin type",
+  },
+];
+
+const mobileHeroImages = [
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide1-mobile.webp",
+    alt: "Premium skincare products collection",
+    title: "Luxury Skincare Essentials",
+    description: "Discover our best-selling skincare products",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide2-mobile.webp",
+    alt: "Natural body care products",
+    title: "Organic Body Care",
+    description: "Nourish your skin with our natural formulations",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide3-mobile.webp",
+    alt: "Special offer on beauty products",
+    title: "Limited Time Offers",
+    description: "Save on our premium beauty collections",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide4-mobile.webp",
     alt: "Gift sets and bundles",
     title: "Perfect Gift Sets",
     description: "Curated bundles for every skin type",
@@ -37,6 +70,8 @@ const HeroSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isMobile = useBreakpointValue({ base: true, md: false });
+  const heroImages = isMobile ? mobileHeroImages : desktopHeroImages;
 
   // Start or restart the auto-rotation timer
   const startTimer = () => {

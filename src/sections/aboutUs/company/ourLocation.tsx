@@ -12,7 +12,7 @@ const OurLocation = () => {
     <CompanyLayout
       header="Our locations"
       mainHeader="Glow Within Reach"
-      image="location.webp"
+      image="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/location.webp"
       imageDirection="right"
       location
     >

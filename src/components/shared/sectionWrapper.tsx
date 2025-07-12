@@ -20,7 +20,7 @@ const SectionWrapper = ({
     >
       {showIcons && (
         <Image
-          src="/leftLeaf.webp"
+          src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/leftLeaf.webp"
           position={"absolute"}
           top={"40%"}
           left={0}
@@ -42,7 +42,7 @@ const SectionWrapper = ({
       </Flex>
       {showIcons && (
         <Image
-          src="/rightLeaf.webp"
+          src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/rightLeaf.webp"
           position={"absolute"}
           top={"40%"}
           right={0}

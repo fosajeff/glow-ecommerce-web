@@ -128,7 +128,7 @@ const ContactUsSection = () => {
             overflow="hidden"
           >
             <Image
-              src="/contact.webp"
+              src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/contact.webp"
               height={{ base: "300px", sm: "350px", md: "full" }}
               width="full"
               objectFit="cover"

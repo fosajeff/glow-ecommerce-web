@@ -40,7 +40,7 @@ const TrackOrderSection = (props: Props) => {
         <Stack gap={12} maxWidth={{ base: "full", md: "663px" }}>
           <Box width={"full"}>
             <Image
-              src="/trackOrder.png"
+              src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/trackOrder.png"
               width={"full"}
               height={{ base: "auto", md: "316px" }}
               objectFit={"cover"}

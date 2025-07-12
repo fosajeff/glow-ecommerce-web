@@ -28,7 +28,10 @@ const ProductCard = ({ product }: Props) => {
 
   const { id, name, price, images, status } = product;
 
-  const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
+  const imageUrl =
+    images?.length > 0
+      ? images?.[0]
+      : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
@@ -94,7 +97,8 @@ const ProductCard = ({ product }: Props) => {
           onError={(e) => {
             const target = e.currentTarget;
             target.onerror = null;
-            target.src = "/fallback.png";
+            target.src =
+              "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
           }}
           itemProp="image"
           loading="lazy"

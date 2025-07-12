@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import ScrollToTop from "@/components/shared/scrollToTop";
 import ClientLayout from "@/components/shared/clientLayout";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const dm_serif_display = DM_Serif_Display({
   variable: "--font-dm-serif-display",
@@ -53,6 +54,9 @@ export default function RootLayout({
           <ScrollToTop />
         </AppProvider>
       </body>
+      {process.env.NODE_ENV === "production" && (
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
+      )}
     </html>
   );
 }

@@ -11,7 +11,10 @@ const CategoryCard = ({ category }: Props) => {
   if (!category) return null;
 
   const { name, images } = category;
-  const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
+  const imageUrl =
+    images?.length > 0
+      ? images?.[0]
+      : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
 
   return (
     <Link

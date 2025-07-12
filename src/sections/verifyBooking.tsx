@@ -22,7 +22,7 @@ const VerifyBookingSection = (props: Props) => {
         <Stack gap={12} maxWidth={{ base: "full", md: "663px" }}>
           <Box width={"full"}>
             <Image
-              src="/verifyBooking.png"
+              src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/verifyBooking.png"
               width={"full"}
               height={{ base: "auto", md: "316px" }}
               objectFit={"cover"}
