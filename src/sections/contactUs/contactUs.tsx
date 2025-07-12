@@ -9,11 +9,13 @@ import { useFormik } from "formik";
 import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { contactUsFn } from "@/features/others/otherApi";
+import ReCAPTCHA from "react-google-recaptcha";
 
 interface IContactUs {
   email: string;
   name: string;
   message: string;
+  token: string;
 }
 
 const ContactUsSection = () => {
@@ -23,6 +25,10 @@ const ContactUsSection = () => {
       .required("Email is required"),
     name: Yup.string().required("Name is required"),
     message: Yup.string().required("Message is required"),
+    token:
+      process.env.NODE_ENV === "production"
+        ? Yup.string().required("Captcha is required")
+        : Yup.string().nullable(),
   });
 
   const formik = useFormik<IContactUs>({
@@ -30,6 +36,7 @@ const ContactUsSection = () => {
       email: "",
       name: "",
       message: "",
+      token: "",
     },
     validationSchema: schema,
     validateOnChange: true,
@@ -59,6 +66,7 @@ const ContactUsSection = () => {
       });
     },
   });
+
   return (
     <form onSubmit={formik.handleSubmit} noValidate>
       <SectionWrapper>
@@ -110,6 +118,13 @@ const ContactUsSection = () => {
                 ...formik.getFieldProps("message"),
               }}
             />
+            {process.env.NODE_ENV === "production" && (
+              <ReCAPTCHA
+                sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY as string}
+                onChange={(token) => formik.setFieldValue("token", token || "")}
+              />
+            )}
+
             <Button
               borderRadius={"3xl"}
               bgColor={"primary"}

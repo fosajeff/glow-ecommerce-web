@@ -158,6 +158,7 @@ export interface IContactUsPayload {
   email: string;
   name: string;
   message: string;
+  token: string;
 }
 export interface IAddressPayload {
   country: string;

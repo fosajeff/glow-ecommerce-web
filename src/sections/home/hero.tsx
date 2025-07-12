@@ -120,11 +120,11 @@ const HeroSection = () => {
       position="relative"
       width="100%"
       height={{
-        base: "350px",
-        sm: "400px",
-        md: "450px",
-        lg: "500px",
-        "2xl": "600px",
+        base: "450px",
+        sm: "650px",
+        md: "550",
+        lg: "550px",
+        "2xl": "700px",
       }}
       overflow="hidden"
       // mt={"120px"}
