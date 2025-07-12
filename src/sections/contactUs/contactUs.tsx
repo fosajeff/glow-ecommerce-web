@@ -120,7 +120,7 @@ const ContactUsSection = () => {
             />
             {process.env.NODE_ENV === "production" && (
               <ReCAPTCHA
-                sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY as string}
+                sitekey={process.env.NEXT_PUBLIC_CAPTCHA_SITE_KEY as string}
                 onChange={(token) => formik.setFieldValue("token", token || "")}
               />
             )}
