@@ -11,6 +11,7 @@ import {
 } from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 import Image from "next/image";
+import ProgressLink from "@/components/shared/progressLink";
 
 const desktopHeroImages = [
   {
@@ -158,41 +159,43 @@ const HeroSection = () => {
         />
       )}
 
-      <AnimatePresence mode="sync">
-        {!isInitialLoad && (
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-            }}
-          >
-            <Image
-              src={heroImages[currentIndex].src}
-              alt={heroImages[currentIndex].alt}
-              fill
-              style={{ objectFit: "cover" }}
-              priority={currentIndex === 0}
-              quality={85}
-              // title={heroImages[currentIndex].title}
-              aria-label={heroImages[currentIndex].description}
-            />
+      <ProgressLink href={"/shop"}>
+        <AnimatePresence mode="sync">
+          {!isInitialLoad && (
+            <motion.div
+              key={currentIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1 }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+              }}
+            >
+              <Image
+                src={heroImages[currentIndex].src}
+                alt={heroImages[currentIndex].alt}
+                fill
+                style={{ objectFit: "cover" }}
+                priority={currentIndex === 0}
+                quality={85}
+                // title={heroImages[currentIndex].title}
+                aria-label={heroImages[currentIndex].description}
+              />
 
-            {/* Hidden heading for screen readers */}
-            <h2 className="sr-only">
-              {heroImages[currentIndex].title} -{" "}
-              {heroImages[currentIndex].description}
-            </h2>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {/* Hidden heading for screen readers */}
+              <h2 className="sr-only">
+                {heroImages[currentIndex].title} -{" "}
+                {heroImages[currentIndex].description}
+              </h2>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ProgressLink>
 
       {/* Rest of your existing UI (indicators, buttons) */}
       <Flex

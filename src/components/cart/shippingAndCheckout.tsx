@@ -719,7 +719,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                                 selectedShippingMethod?.id ===
                                                 item.id
                                                   ? "white"
-                                                  : "secondary",
+                                                  : "white",
                                             }}
                                             // borderColor={
                                             //   selectedShippingMethod?.id ===
@@ -730,7 +730,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                             bg={
                                               selectedShippingMethod?.id ===
                                               item.id
-                                                ? "white"
+                                                ? "secondary"
                                                 : "white"
                                             }
                                           >
