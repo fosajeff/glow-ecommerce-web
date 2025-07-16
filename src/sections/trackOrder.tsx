@@ -4,9 +4,21 @@ import OrderStatusTracker from "@/components/account/orderStatus";
 import { CustomInput } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { getMyOrdersFn } from "@/features/orders/orderApi";
+import { gramsToKg } from "@/utils/constants";
 import { IProductQueryParams } from "@/utils/types";
-import { Box, Button, HStack, Image, Stack } from "@chakra-ui/react";
+import {
+  Badge,
+  Box,
+  Button,
+  Flex,
+  HStack,
+  Image,
+  Stack,
+  Table,
+  Text,
+} from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
+import moment from "moment";
 import React, { useState } from "react";
 
 type Props = {};
@@ -33,6 +45,8 @@ const TrackOrderSection = (props: Props) => {
     },
     enabled: false,
   });
+
+  const order = myOrders?.data?.data?.[0];
 
   return (
     <SectionWrapper bg={"white"}>
@@ -64,11 +78,183 @@ const TrackOrderSection = (props: Props) => {
               Track Order
             </Button>
           </HStack>
-          {myOrders?.data?.pagination.total! > 0 && (
+          {/* {myOrders?.data?.pagination.total! > 0 && (
             <OrderStatusTracker
               status={myOrders?.data?.data?.[0]!?.shippingStatus as OrderStatus}
             />
-          )}
+          )} */}
+
+          {myOrders?.data?.pagination.total! > 0 ? (
+            order?.shippingStatus === "DELIVERED" ||
+            order?.shippingStatus === "SHIPPED" ? (
+              <Stack gap={4}>
+                <Flex
+                  direction={{ base: "column-reverse", sm: "row" }}
+                  justify={"space-between"}
+                  border={"1px solid rgba(135, 135, 135, 0.3)"}
+                  borderRadius={"3xl"}
+                  gap={4}
+                  p={4}
+                >
+                  <Stack>
+                    <HStack>
+                      <Text fontSize="sm">Customer Name:</Text>
+                      <Text
+                        fontSize="sm"
+                        fontWeight={600}
+                      >{`${order?.customer?.lastName} ${order?.customer?.firstName}`}</Text>
+                    </HStack>
+                    <HStack align={"flex-start"}>
+                      <Text fontSize="sm" flexShrink={0}>
+                        Shipping Address:
+                      </Text>
+                      <Text
+                        fontSize="sm"
+                        fontWeight={600}
+                      >{`${order?.deliveryAddress?.address}, ${order?.deliveryAddress?.city}, ${order?.deliveryAddress?.state}, ${order?.deliveryAddress?.country}`}</Text>
+                    </HStack>
+                    <HStack>
+                      <Text fontSize="sm">Order Status:</Text>
+                      <Badge
+                        ml={2}
+                        colorPalette={
+                          order?.shippingStatus === "DELIVERED"
+                            ? "green"
+                            : order?.shippingStatus == "SHIPPED"
+                            ? "blue"
+                            : "yellow"
+                        }
+                      >
+                        {order?.shippingStatus}
+                      </Badge>
+                    </HStack>
+                    <HStack>
+                      <Text fontSize="sm">Order Date:</Text>
+                      <Text fontSize="sm" fontWeight={600}>
+                        {moment(order?.createdAt).format("Do MMMM YYYY h:mm A")}{" "}
+                      </Text>
+                    </HStack>
+                    <HStack>
+                      <Text fontSize="sm">Order Value:</Text>
+                      <Text fontSize="sm" fontWeight={600}>
+                        ₦{order?.amount?.toLocaleString()}
+                      </Text>
+                    </HStack>
+                    <HStack>
+                      <Text fontSize="sm">Shipping Fee:</Text>
+                      <Text fontSize="sm" fontWeight={600}>
+                        ₦{order?.deliveryAmount?.toLocaleString()}
+                      </Text>
+                    </HStack>
+                    <HStack>
+                      <Text fontSize="sm" fontWeight={600}>
+                        Total Paid (+VAT):
+                      </Text>
+                      <Text fontSize="md" fontWeight={700}>
+                        ₦{order?.totalAmount?.toLocaleString()}
+                      </Text>
+                    </HStack>
+                  </Stack>
+
+                  <Stack>
+                    <Text
+                      color={"primary"}
+                      // textAlign={"center"}
+                      fontSize={"14px"}
+                      fontWeight={600}
+                    >
+                      Dispatch Evidence
+                    </Text>
+                    <Image
+                      src={order?.dispatchImageUrl as string}
+                      width={"150px"}
+                      height={"150px"}
+                      borderRadius={"md"}
+                      objectFit={"cover"}
+                    />
+                  </Stack>
+                </Flex>
+
+                <Table.ScrollArea borderWidth="1px" borderRadius={"2xl"}>
+                  <Table.Root size="sm" variant="outline" showColumnBorder>
+                    <Table.Header>
+                      <Table.Row>
+                        <Table.ColumnHeader
+                          p={2}
+                          fontSize={"14px"}
+                          fontWeight={600}
+                          textTransform={"uppercase"}
+                        >
+                          Product
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader
+                          p={2}
+                          fontSize={"14px"}
+                          fontWeight={600}
+                          textTransform={"uppercase"}
+                        >
+                          Category
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader
+                          p={2}
+                          fontSize={"14px"}
+                          fontWeight={600}
+                          textTransform={"uppercase"}
+                        >
+                          Qty
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader
+                          p={2}
+                          fontSize={"14px"}
+                          fontWeight={600}
+                          textTransform={"uppercase"}
+                        >
+                          Amount (NGN)
+                        </Table.ColumnHeader>
+                        <Table.ColumnHeader
+                          p={2}
+                          fontSize={"14px"}
+                          fontWeight={600}
+                          textTransform={"uppercase"}
+                        >
+                          Weight (kg)
+                        </Table.ColumnHeader>
+                      </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                      {order?.stocks?.map((item) => (
+                        <Table.Row key={item?.id}>
+                          <Table.Cell gap={2}>
+                            <Image
+                              src={item?.images[0] as string}
+                              alt={item?.name}
+                              width={"50px"}
+                              height={"50px"}
+                              borderRadius={"md"}
+                              objectFit={"cover"}
+                            />
+                            {item.name}
+                          </Table.Cell>
+                          <Table.Cell>{}</Table.Cell>
+                          <Table.Cell>{item?.quantity}</Table.Cell>
+                          <Table.Cell>
+                            ₦{item?.price?.toLocaleString()}
+                          </Table.Cell>
+                          <Table.Cell>{gramsToKg(item?.weight)}</Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                  </Table.Root>
+                </Table.ScrollArea>
+              </Stack>
+            ) : (
+              <OrderStatusTracker
+                status={
+                  myOrders?.data?.data?.[0]!?.shippingStatus as OrderStatus
+                }
+              />
+            )
+          ) : null}
         </Stack>
       </Stack>
     </SectionWrapper>

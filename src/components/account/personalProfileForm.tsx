@@ -92,13 +92,13 @@ const PersonalProfileForm = ({ setIsProfileOpen, profileData }: Props) => {
               ...formik.getFieldProps("phoneNumber"),
             }}
           />
-          {/* <CustomInput
-            label="Facebook"
+          <CustomInput
+            label="Social handle"
             inputProps={{
-              placeholder: "Enter facebook username",
-              ...formik.getFieldProps("facebook"),
+              placeholder: "Enter social handle",
+              ...formik.getFieldProps("socialHandle"),
             }}
-          /> */}
+          />
         </Flex>
 
         {/* <Flex direction={{ base: "column", md: "row" }} gap={4}>
