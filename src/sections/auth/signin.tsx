@@ -25,6 +25,7 @@ import { useDispatch } from "react-redux";
 import { authLogin } from "@/features/auth/authSlice";
 import Link from "next/link";
 import LoadingItem from "@/components/shared/loadingItem";
+import ProgressLink from "@/components/shared/progressLink";
 
 interface ISignin {
   email: string;
@@ -134,7 +135,7 @@ const SignInForm = () => {
             </Checkbox.Label>
           </Checkbox.Root>
 
-          <Link href="/forgot-password">
+          <ProgressLink href="/forgot-password">
             <Text
               focusRing={"none"}
               border={"none"}
@@ -143,7 +144,7 @@ const SignInForm = () => {
             >
               Forgot Password?
             </Text>
-          </Link>
+          </ProgressLink>
         </HStack>
         <Button
           flex={1}

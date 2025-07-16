@@ -33,7 +33,8 @@ const Discount = async () => {
                 title: "Ebony Essentials",
                 description:
                   "Explore our suite for dark skinned beauty queens who want to maintain a glowing melanin skin!",
-                image: "/ebony.webp",
+                image:
+                  "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/ebony.webp",
               }}
             />
             <DiscountCard

@@ -9,7 +9,7 @@ const EmptyItem = ({ children }: Props) => {
   return (
     <VStack gap={4}>
       <Image
-        src="/empty.png"
+        src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/empty.png"
         alt="No item image"
         width={{ base: "210px", md: "300px" }}
         height={{ base: "180px", md: "260px" }}

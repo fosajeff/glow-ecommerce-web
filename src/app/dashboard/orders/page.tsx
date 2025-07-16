@@ -15,10 +15,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import LoadingItem from "@/components/shared/loadingItem";
 import { verifyPayment } from "@/features/orders/orderApi";
-import Link from "next/link";
 import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import ProgressLink from "@/components/shared/progressLink";
 
 // Wrap the main component in Suspense
 const DashboardOrdersContent = () => {
@@ -50,7 +50,7 @@ const DashboardOrdersContent = () => {
   const NavButtons = () => {
     return (
       <HStack width={"full"} gap={4}>
-        <Link href={"/shop"} style={{ width: "100%" }}>
+        <ProgressLink href={"/shop"} style={{ width: "100%" }}>
           <Button
             width={"full"}
             borderRadius={"20px"}
@@ -60,8 +60,8 @@ const DashboardOrdersContent = () => {
           >
             Go to Shop
           </Button>
-        </Link>
-        <Link href={"/orders"} style={{ width: "100%" }}>
+        </ProgressLink>
+        <ProgressLink href={"/orders"} style={{ width: "100%" }}>
           <Button
             width={"full"}
             borderRadius={"20px"}
@@ -72,7 +72,7 @@ const DashboardOrdersContent = () => {
           >
             Go to Order
           </Button>
-        </Link>
+        </ProgressLink>
       </HStack>
     );
   };

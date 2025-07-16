@@ -12,6 +12,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 import LoadingItem from "@/components/shared/loadingItem";
 import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
 
 // Wrap the main component in Suspense
 const VerifyAccountContent = () => {
@@ -86,7 +87,7 @@ const VerifyAccountContent = () => {
             Congratulations! Your account has been verified... Sign in to
             continue
           </Text>
-          <Link href={"/signin"}>
+          <ProgressLink href={"/signin"}>
             <Button
               width={"full"}
               borderRadius={"20px"}
@@ -97,7 +98,7 @@ const VerifyAccountContent = () => {
             >
               Sign in
             </Button>
-          </Link>
+          </ProgressLink>
         </Stack>
       </MessageDialog>
 

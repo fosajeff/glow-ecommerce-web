@@ -20,6 +20,7 @@ import { toaster } from "@/components/ui/toaster";
 import { forgotPasswordFn } from "@/features/auth/authApi";
 import Link from "next/link";
 import { MessageDialog } from "@/components/shared/dialog";
+import ProgressLink from "@/components/shared/progressLink";
 
 interface IForgotPassword {
   email: string;
@@ -118,11 +119,11 @@ const ForgotPasswordSection = () => {
             <Text fontSize={"14px"} color={"#575757"}>
               Already have an account?
             </Text>
-            <Link href="/signin">
+            <ProgressLink href="/signin">
               <Text focusRing={"none"} border={"none"} color={"primary"}>
                 Sign in
               </Text>
-            </Link>
+            </ProgressLink>
           </HStack>
         </Stack>
       </AuthWrapper>

@@ -16,6 +16,7 @@ import {
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import NextLink from "next/link";
+import ProgressLink from "./progressLink";
 
 const HeaderHoverCard = ({
   setIsHoverCardOpen,
@@ -101,7 +102,7 @@ const HeaderHoverCard = ({
           </HStack>
           <Separator />
           {hoverCardLinks?.map((item) => (
-            <NextLink key={item.value} href={item.value}>
+            <ProgressLink key={item.value} href={item.value}>
               <Text
                 style={{
                   textDecoration: "none",
@@ -117,11 +118,11 @@ const HeaderHoverCard = ({
               >
                 {item.label}
               </Text>
-            </NextLink>
+            </ProgressLink>
           ))}
         </>
       ) : (
-        <NextLink href={"/signin"}>
+        <ProgressLink href={"/signin"}>
           <Button
             width={"full"}
             borderRadius={"20px"}
@@ -134,7 +135,7 @@ const HeaderHoverCard = ({
           >
             Sign in
           </Button>
-        </NextLink>
+        </ProgressLink>
       )}
     </Stack>
   );

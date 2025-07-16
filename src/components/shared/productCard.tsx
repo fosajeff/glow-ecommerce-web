@@ -18,6 +18,7 @@ import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
 import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
+import ProgressLink from "./progressLink";
 
 interface Props {
   product: IProduct;
@@ -28,7 +29,10 @@ const ProductCard = ({ product }: Props) => {
 
   const { id, name, price, images, status } = product;
 
-  const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
+  const imageUrl =
+    images?.length > 0
+      ? images?.[0]
+      : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
@@ -80,10 +84,10 @@ const ProductCard = ({ product }: Props) => {
 
         <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
       </Icon>
-      <Link
+      <ProgressLink
         href={`/shop/${name}`}
         aria-label={`View details for ${name}`}
-        itemProp="url"
+        // itemProp="url"
       >
         <Image
           width={"full"}
@@ -94,12 +98,13 @@ const ProductCard = ({ product }: Props) => {
           onError={(e) => {
             const target = e.currentTarget;
             target.onerror = null;
-            target.src = "/fallback.png";
+            target.src =
+              "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
           }}
           itemProp="image"
           loading="lazy"
         />
-      </Link>
+      </ProgressLink>
 
       <Stack
         py={{ base: 2, sm: 4 }}

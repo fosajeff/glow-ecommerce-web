@@ -1,5 +1,5 @@
+import ProgressLink from "@/components/shared/progressLink";
 import { Stack, Text } from "@chakra-ui/react";
-import Link from "next/link";
 
 export default function NotFound() {
   return (
@@ -17,7 +17,7 @@ export default function NotFound() {
         Page Not Found
       </Text>
 
-      <Link href="/">
+      <ProgressLink href="/">
         <Text
           py={2}
           px={6}
@@ -34,7 +34,7 @@ export default function NotFound() {
         >
           Return Home
         </Text>
-      </Link>
+      </ProgressLink>
     </Stack>
   );
 }

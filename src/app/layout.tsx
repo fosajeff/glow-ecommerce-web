@@ -5,6 +5,10 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import ScrollToTop from "@/components/shared/scrollToTop";
 import ClientLayout from "@/components/shared/clientLayout";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import WhatsAppButton from "@/components/shared/whatsappButton";
+import "nprogress/nprogress.css";
+import { ProgressBar, RouteProgress } from "@/components/shared/progressBar";
 
 const dm_serif_display = DM_Serif_Display({
   variable: "--font-dm-serif-display",
@@ -47,12 +51,18 @@ export default function RootLayout({
   return (
     <html suppressHydrationWarning>
       <body className={`${dm_serif_display.variable} ${raleway.variable}`}>
+        <ProgressBar />
+        <RouteProgress />
         <AppProvider>
           <ClientLayout>{children}</ClientLayout>
           <Toaster />
-          <ScrollToTop />
+          <WhatsAppButton />
+          {/* <ScrollToTop /> */}
         </AppProvider>
       </body>
+      {process.env.NODE_ENV === "production" && (
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
+      )}
     </html>
   );
 }

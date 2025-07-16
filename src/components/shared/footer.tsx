@@ -21,6 +21,7 @@ import { toaster } from "../ui/toaster";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import NextLink from "next/link";
+import ProgressLink from "./progressLink";
 
 const Footer = () => {
   const schema = Yup.object().shape({
@@ -222,7 +223,7 @@ const FooterLink = ({
   children: React.ReactNode;
 }) => {
   return (
-    <NextLink href={href}>
+    <ProgressLink href={href}>
       <Text
         color={"#1E1E1E"}
         textTransform={"uppercase"}
@@ -238,6 +239,6 @@ const FooterLink = ({
       >
         {children}
       </Text>
-    </NextLink>
+    </ProgressLink>
   );
 };
