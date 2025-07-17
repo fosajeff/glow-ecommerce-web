@@ -13,11 +13,9 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import Link from "next/link";
 import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
-import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
 import ProgressLink from "./progressLink";
 
 interface Props {

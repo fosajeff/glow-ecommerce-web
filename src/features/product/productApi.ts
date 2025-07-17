@@ -11,7 +11,13 @@ import {
 
 export const getFeaturedProductsFn = async () => {
   const response = await API.get<GenericResponse<DataResponse<IProduct[]>>>(
-    `/stocks/online-store?page=1&limit=20&featured=true`
+    `/stocks/online-store?page=1&limit=20&featured=true`,
+    {
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+    }
   );
   return response.data;
 };
@@ -19,13 +25,24 @@ export const getFeaturedProductsFn = async () => {
 export const getProductCategoriesFn = async () => {
   const response = await API.get<
     GenericResponse<DataResponse<IProductCategory[]>>
-  >(`/categories?page=1&limit=100`);
+  >(`/categories?page=1&limit=100`, {
+    headers: {
+      "Cache-Control": "no-cache",
+      Pragma: "no-cache",
+    },
+  });
   return response.data;
 };
 
 export const getBestSellerProductsFn = async () => {
   const response = await API.get<IProductStatsResponse>(
-    `/sales/most-performing-online-store`
+    `/sales/most-performing-online-store`,
+    {
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+    }
   );
   return response.data;
 };

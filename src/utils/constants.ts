@@ -303,3 +303,9 @@ export const countryOptions: ISelectOptions[] = countries.map((country) => ({
   label: country,
   value: country,
 }));
+
+export function gramsToKg(grams: number, decimalPlaces: number = 2): number {
+  if (isNaN(grams)) return 0;
+  const kg = grams / 1000;
+  return parseFloat(kg.toFixed(decimalPlaces));
+}

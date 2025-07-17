@@ -5,7 +5,6 @@ import { Flex, Stack, Text, VStack } from "@chakra-ui/react";
 import CategoryCard from "@/components/home/categoryCard";
 import { getProductCategoriesFn } from "@/features/product/productApi";
 import { IProductCategory } from "@/utils/types";
-import Link from "next/link";
 import ProgressLink from "@/components/shared/progressLink";
 
 const ProductCategories = async () => {
