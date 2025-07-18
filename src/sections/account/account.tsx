@@ -173,7 +173,7 @@ const AccountSection = (props: Props) => {
                     fontWeight={600}
                     fontSize={{ base: "14px", sm: "16px" }}
                   >
-                    {profileData?.data?.phoneNumber}
+                    {profileData?.data?.socialMediaUrl}
                   </Text>
                 </HStack>
               </Stack>

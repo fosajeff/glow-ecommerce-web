@@ -34,7 +34,7 @@ interface ISignup {
   firstName: string;
   lastName: string;
   phoneNumber: string;
-  socialMedia: string;
+  socialMediaUrl: string;
 }
 
 const SignupSection = () => {
@@ -59,7 +59,7 @@ const SignupSection = () => {
         }
         return isValidPhoneNumber(value, "NG");
       }),
-    socialMedia: Yup.string().required("Social media is required"),
+    socialMediaUrl: Yup.string().required("Social media is required"),
     password: Yup.string().required("Password is required"),
     confirmPassword: Yup.string()
       .required("Confirm password")
@@ -74,7 +74,7 @@ const SignupSection = () => {
       confirmPassword: "",
       email: "",
       phoneNumber: "",
-      socialMedia: "",
+      socialMediaUrl: "",
     },
     validationSchema: schema,
     validateOnChange: true,
@@ -243,7 +243,7 @@ const SignupSection = () => {
                         placeholder: "Enter your handle",
                         "aria-label": "Social Media",
                         // required: true,
-                        ...formik.getFieldProps("socialMedia"),
+                        ...formik.getFieldProps("socialMediaUrl"),
                       }}
                     />
                   </Box>
