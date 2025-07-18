@@ -29,6 +29,7 @@ export interface ISignup {
   firstName: string;
   lastName: string;
   phoneNumber: string;
+  socialMedia: string;
 }
 
 export interface ISignin {
