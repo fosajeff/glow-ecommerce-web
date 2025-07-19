@@ -14,6 +14,7 @@ interface IPersonalProfile {
   lastName: string | null;
   profilePicture: string | null;
   phoneNumber: string | null;
+  socialMediaUrl: string | null;
   // facebook: string | null;
   // twitter: string | null;
   // instagram: string | null;
@@ -33,6 +34,7 @@ const PersonalProfileForm = ({ setIsProfileOpen, profileData }: Props) => {
       lastName: profileData?.lastName || "",
       profilePicture: null,
       phoneNumber: profileData?.phoneNumber || null,
+      socialMediaUrl: profileData?.socialMediaUrl || null,
       // facebook: profileData?.socialMedia?.facebook || null,
       // twitter: profileData?.socialMedia?.twitter || null,
       // instagram: profileData?.socialMedia?.instagram || null,
@@ -96,7 +98,7 @@ const PersonalProfileForm = ({ setIsProfileOpen, profileData }: Props) => {
             label="Social handle"
             inputProps={{
               placeholder: "Enter social handle",
-              ...formik.getFieldProps("socialHandle"),
+              ...formik.getFieldProps("socialMediaUrl"),
             }}
           />
         </Flex>

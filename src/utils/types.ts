@@ -29,6 +29,7 @@ export interface ISignup {
   firstName: string;
   lastName: string;
   phoneNumber: string;
+  socialMediaUrl: string;
 }
 
 export interface ISignin {
@@ -55,6 +56,7 @@ export interface IPersonalProfile {
   lastName: string;
   profilePicture: string;
   phoneNumber: string;
+  socialMediaUrl: string;
   facebook: string;
   twitter: string;
   instagram: string;
@@ -187,6 +189,7 @@ export interface Customer {
   phoneNumber: string;
   verified: boolean;
   socialMedia: SocialMedia;
+  socialMediaUrl: string;
   status: string;
   createdAt: string;
   updatedAt: string;
