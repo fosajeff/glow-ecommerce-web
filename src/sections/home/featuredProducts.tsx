@@ -6,7 +6,7 @@ import SectionWrapper from "@/components/shared/sectionWrapper";
 import { Box, Stack, Text, VStack } from "@chakra-ui/react";
 import { getFeaturedProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
-import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
 
 const FeaturedProducts = async () => {
   let productList: IProduct[] = [];
@@ -74,7 +74,7 @@ const FeaturedProducts = async () => {
         </Box>
 
         <VStack>
-          <Link href="/shop">
+          <ProgressLink href="/shop">
             <Text
               borderRadius={"full"}
               border={"1px solid #1E1E1E80"}
@@ -88,7 +88,7 @@ const FeaturedProducts = async () => {
             >
               See all products
             </Text>
-          </Link>
+          </ProgressLink>
         </VStack>
       </Stack>
     </SectionWrapper>

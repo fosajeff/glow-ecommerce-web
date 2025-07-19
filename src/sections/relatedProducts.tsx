@@ -5,6 +5,7 @@ import { Box, Stack, Text, VStack } from "@chakra-ui/react";
 import { getFeaturedProductsFn } from "@/features/product/productApi";
 import { IProduct } from "@/utils/types";
 import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
 
 type Props = {
   title: string;
@@ -61,7 +62,7 @@ const RelatedProducts = async ({ title }: Props) => {
         </Box>
 
         <VStack>
-          <Link href="/shop">
+          <ProgressLink href="/shop">
             <Text
               border={"none"}
               focusRing={"none"}
@@ -72,7 +73,7 @@ const RelatedProducts = async ({ title }: Props) => {
             >
               See all products
             </Text>
-          </Link>
+          </ProgressLink>
         </VStack>
       </Stack>
     </SectionWrapper>

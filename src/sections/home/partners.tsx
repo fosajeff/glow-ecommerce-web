@@ -49,37 +49,37 @@ const Partners = () => {
           rowGap={{ base: 8, sm: 8, md: 8 }}
         >
           <Image
-            src="/paystack.svg"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/partners/paystack.svg"
             alt="Paystack logo"
             width={{ base: "110px", sm: "150px", md: "200px" }}
             height={{ base: "18px", sm: "25px", md: "35px" }}
           />
           <Image
-            src="/uba.svg"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/partners/uba.svg"
             alt="UBA bank logo"
             width={{ base: "60px", sm: "80px", md: "80px" }}
             height={{ base: "25px", sm: "25px", md: "35px" }}
           />
           <Image
-            src="/zenith.svg"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/partners/zenith.svg"
             alt="Zenith bank logo"
             width={{ base: "60px", sm: "80px", md: "80px" }}
             height={{ base: "25px", sm: "25px", md: "35px" }}
           />
           <Image
-            src="/fidelity.svg"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/partners/fidelity.svg"
             alt="Fidelity bank logo"
             width={{ base: "100px", sm: "100px", md: "120px" }}
             height={{ base: "25px", sm: "25px", md: "35px" }}
           />
           <Image
-            src="/gtb.svg"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/partners/gtb.svg"
             alt="GTBank logo"
             width={{ base: "70px", sm: "80px", md: "100px" }}
             height={{ base: "25px", sm: "25px", md: "35px" }}
           />
           <Image
-            src="/dhl.svg"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/partners/dhl.svg"
             alt="DHL logo"
             width={{ base: "140px", sm: "140px", md: "160px" }}
             height={{ base: "25px", sm: "25px", md: "35px" }}

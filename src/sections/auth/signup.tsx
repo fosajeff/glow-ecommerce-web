@@ -24,7 +24,8 @@ import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
 import { useRouter } from "next/navigation";
 import { signupFn } from "@/features/auth/authApi";
-import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
+import { isValidPhoneNumber } from "libphonenumber-js";
 
 interface ISignup {
   email: string;
@@ -33,6 +34,7 @@ interface ISignup {
   firstName: string;
   lastName: string;
   phoneNumber: string;
+  socialMediaUrl: string;
 }
 
 const SignupSection = () => {
@@ -47,7 +49,17 @@ const SignupSection = () => {
     email: Yup.string()
       .email("Enter a valid email")
       .required("Email is required"),
-    phoneNumber: Yup.string().required("Phone Number is required"),
+    // phoneNumber: Yup.string().required("Phone Number is required"),
+    phoneNumber: Yup.string()
+      .required("Phone Number is required")
+      .test("is-valid-phone", "Enter a valid phone number", (value) => {
+        if (!value) return false;
+        if (value.startsWith("+")) {
+          return isValidPhoneNumber(value);
+        }
+        return isValidPhoneNumber(value, "NG");
+      }),
+    socialMediaUrl: Yup.string().required("Social media is required"),
     password: Yup.string().required("Password is required"),
     confirmPassword: Yup.string()
       .required("Confirm password")
@@ -62,6 +74,7 @@ const SignupSection = () => {
       confirmPassword: "",
       email: "",
       phoneNumber: "",
+      socialMediaUrl: "",
     },
     validationSchema: schema,
     validateOnChange: true,
@@ -230,7 +243,7 @@ const SignupSection = () => {
                         placeholder: "Enter your handle",
                         "aria-label": "Social Media",
                         // required: true,
-                        ...formik.getFieldProps("socialMedia"),
+                        ...formik.getFieldProps("socialMediaUrl"),
                       }}
                     />
                   </Box>
@@ -264,7 +277,7 @@ const SignupSection = () => {
               <Text fontSize={"14px"} color={"#575757"}>
                 Already have an account?
               </Text>
-              <Link href="/signin">
+              <ProgressLink href="/signin">
                 <Text
                   focusRing={"none"}
                   border={"none"}
@@ -273,7 +286,7 @@ const SignupSection = () => {
                 >
                   Sign in
                 </Text>
-              </Link>
+              </ProgressLink>
             </HStack>
           </Stack>
         </AuthWrapper>
@@ -302,7 +315,7 @@ const SignupSection = () => {
             . Please click on the link to complete signup
           </Text>
 
-          <Link href={"/signin"}>
+          <ProgressLink href={"/signin"}>
             <Button
               width={"full"}
               borderRadius={"20px"}
@@ -312,7 +325,7 @@ const SignupSection = () => {
             >
               Sign in
             </Button>
-          </Link>
+          </ProgressLink>
         </Stack>
       </MessageDialog>
     </>

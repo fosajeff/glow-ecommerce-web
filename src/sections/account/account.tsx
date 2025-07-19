@@ -161,6 +161,21 @@ const AccountSection = (props: Props) => {
                     {profileData?.data?.phoneNumber}
                   </Text>
                 </HStack>
+                <HStack justify={"space-between"}>
+                  <Text
+                    fontWeight={400}
+                    color={"#575757"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                  >
+                    Social Handle:
+                  </Text>
+                  <Text
+                    fontWeight={600}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                  >
+                    {profileData?.data?.socialMediaUrl}
+                  </Text>
+                </HStack>
               </Stack>
             )}
           </Stack>

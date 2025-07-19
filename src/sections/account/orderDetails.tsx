@@ -2,7 +2,7 @@
 
 import AccountMenu from "@/components/account/menu";
 import { CustomDialog, MessageDialog } from "@/components/shared/dialog";
-import { CustomInput, CustomTextArea } from "@/components/shared/inputs";
+import { CustomTextArea } from "@/components/shared/inputs";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import CustomTag from "@/components/shared/tag";
@@ -27,7 +27,7 @@ import { toaster } from "@/components/ui/toaster";
 import { StockSelect } from "@/components/products/selectProduct";
 import { Stock } from "@/utils/types";
 import ImageUploader from "@/components/shared/imageUploader";
-import { uploadImage } from "@/features/others/otherApi";
+import { uploadFile } from "@/features/others/uploadFile";
 
 const OrderDetailsSection = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -80,7 +80,7 @@ const OrderDetailsSection = () => {
 
   const handlePictureUpload = useMutation<string[], Error, File[]>({
     mutationFn: async (vals: File[]) => {
-      const resp = await Promise.all(vals.map((val) => uploadImage(val)));
+      const resp = await Promise.all(vals.map((val) => uploadFile(val)));
       const newUrls = resp.map((x) => x);
 
       const updatedUrls = [...formik.values.images, ...newUrls];

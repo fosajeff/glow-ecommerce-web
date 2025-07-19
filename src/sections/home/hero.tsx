@@ -2,31 +2,65 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
+import {
+  Box,
+  Flex,
+  HStack,
+  IconButton,
+  useBreakpointValue,
+} from "@chakra-ui/react";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 import Image from "next/image";
+import ProgressLink from "@/components/shared/progressLink";
 
-const heroImages = [
+const desktopHeroImages = [
   {
-    src: "/hero1.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide1.webp",
     alt: "Premium skincare products collection",
     title: "Luxury Skincare Essentials",
     description: "Discover our best-selling skincare products",
   },
   {
-    src: "/hero2.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide2.webp",
     alt: "Natural body care products",
     title: "Organic Body Care",
     description: "Nourish your skin with our natural formulations",
   },
   {
-    src: "/hero3.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide3.webp",
     alt: "Special offer on beauty products",
     title: "Limited Time Offers",
     description: "Save on our premium beauty collections",
   },
   {
-    src: "/hero4.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide4.webp",
+    alt: "Gift sets and bundles",
+    title: "Perfect Gift Sets",
+    description: "Curated bundles for every skin type",
+  },
+];
+
+const mobileHeroImages = [
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide1-mobile.webp",
+    alt: "Premium skincare products collection",
+    title: "Luxury Skincare Essentials",
+    description: "Discover our best-selling skincare products",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide2-mobile.webp",
+    alt: "Natural body care products",
+    title: "Organic Body Care",
+    description: "Nourish your skin with our natural formulations",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide3-mobile.webp",
+    alt: "Special offer on beauty products",
+    title: "Limited Time Offers",
+    description: "Save on our premium beauty collections",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide4-mobile.webp",
     alt: "Gift sets and bundles",
     title: "Perfect Gift Sets",
     description: "Curated bundles for every skin type",
@@ -37,6 +71,8 @@ const HeroSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isMobile = useBreakpointValue({ base: true, md: false });
+  const heroImages = isMobile ? mobileHeroImages : desktopHeroImages;
 
   // Start or restart the auto-rotation timer
   const startTimer = () => {
@@ -85,11 +121,11 @@ const HeroSection = () => {
       position="relative"
       width="100%"
       height={{
-        base: "350px",
-        sm: "400px",
-        md: "450px",
-        lg: "500px",
-        "2xl": "600px",
+        base: "450px",
+        sm: "650px",
+        md: "550",
+        lg: "550px",
+        "2xl": "700px",
       }}
       overflow="hidden"
       // mt={"120px"}
@@ -123,41 +159,43 @@ const HeroSection = () => {
         />
       )}
 
-      <AnimatePresence mode="sync">
-        {!isInitialLoad && (
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-            }}
-          >
-            <Image
-              src={heroImages[currentIndex].src}
-              alt={heroImages[currentIndex].alt}
-              fill
-              style={{ objectFit: "cover" }}
-              priority={currentIndex === 0}
-              quality={85}
-              // title={heroImages[currentIndex].title}
-              aria-label={heroImages[currentIndex].description}
-            />
+      <ProgressLink href={"/shop"}>
+        <AnimatePresence mode="sync">
+          {!isInitialLoad && (
+            <motion.div
+              key={currentIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1 }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+              }}
+            >
+              <Image
+                src={heroImages[currentIndex].src}
+                alt={heroImages[currentIndex].alt}
+                fill
+                style={{ objectFit: "cover" }}
+                priority={currentIndex === 0}
+                quality={85}
+                // title={heroImages[currentIndex].title}
+                aria-label={heroImages[currentIndex].description}
+              />
 
-            {/* Hidden heading for screen readers */}
-            <h2 className="sr-only">
-              {heroImages[currentIndex].title} -{" "}
-              {heroImages[currentIndex].description}
-            </h2>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {/* Hidden heading for screen readers */}
+              <h2 className="sr-only">
+                {heroImages[currentIndex].title} -{" "}
+                {heroImages[currentIndex].description}
+              </h2>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ProgressLink>
 
       {/* Rest of your existing UI (indicators, buttons) */}
       <Flex

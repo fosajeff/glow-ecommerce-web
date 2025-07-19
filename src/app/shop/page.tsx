@@ -111,7 +111,9 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
         "@type": "Product",
         name: product.name,
         url: `https://jennysglow.com/products/${product.name}`,
-        image: product.images?.[0] || "/fallback.jpg",
+        image:
+          product.images?.[0] ||
+          "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png",
         description: product.description,
         offers: {
           "@type": "Offer",
