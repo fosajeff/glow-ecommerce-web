@@ -183,6 +183,14 @@ const TrackOrderSection = (props: Props) => {
                       border={"1px solid rgba(135, 135, 135, 0.3)"}
                     />
                   </Stack>
+                  {!!order?.dispatchNote && (
+                    <HStack>
+                      <Text fontSize="sm">Note:</Text>
+                      <Text fontSize="sm" fontWeight={600}>
+                        {order?.dispatchNote}
+                      </Text>
+                    </HStack>
+                  )}
                 </Flex>
 
                 <Table.ScrollArea borderWidth="1px" borderRadius={"2xl"}>
