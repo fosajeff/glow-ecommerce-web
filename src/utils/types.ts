@@ -290,6 +290,7 @@ export interface Order {
   deliveryAmount: number;
   dispatchedAt: string | null;
   dispatchImageUrl: string | null;
+  dispatchTrackingNumber: string | null;
   deliveryAddress: DeliveryAddress;
   status: string;
   deliveryType: string;
