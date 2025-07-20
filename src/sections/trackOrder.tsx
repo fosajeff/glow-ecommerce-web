@@ -97,6 +97,15 @@ const TrackOrderSection = (props: Props) => {
                   p={4}
                 >
                   <Stack>
+                    {order?.dispatchTrackingNumber && (
+                      <HStack>
+                        <Text fontSize="sm">Tracking Number:</Text>
+                        <Text
+                          fontSize="sm"
+                          fontWeight={600}
+                        >{`${order?.dispatchTrackingNumber}`}</Text>
+                      </HStack>
+                    )}
                     <HStack>
                       <Text fontSize="sm">Customer Name:</Text>
                       <Text
@@ -171,8 +180,17 @@ const TrackOrderSection = (props: Props) => {
                       height={"150px"}
                       borderRadius={"md"}
                       objectFit={"cover"}
+                      border={"1px solid rgba(135, 135, 135, 0.3)"}
                     />
                   </Stack>
+                  {!!order?.dispatchNote && (
+                    <HStack>
+                      <Text fontSize="sm">Note:</Text>
+                      <Text fontSize="sm" fontWeight={600}>
+                        {order?.dispatchNote}
+                      </Text>
+                    </HStack>
+                  )}
                 </Flex>
 
                 <Table.ScrollArea borderWidth="1px" borderRadius={"2xl"}>
