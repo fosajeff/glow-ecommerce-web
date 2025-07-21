@@ -6,8 +6,8 @@ const customConfig = defineConfig({
     tokens: {
       colors: {
         ...chakra_theme_colors,
-        primary: { value: "#3A6E3D" },
-        secondary: { value: "#E8F2E5" },
+        primary: { value: "#97a97c" },
+        secondary: { value: "#e9f5db" },
       },
     },
     // breakpoints: {
@@ -22,11 +22,11 @@ const customConfig = defineConfig({
     "html, body": {
       margin: 0,
       padding: 0,
-      // bg: "#E8F2E5",
+      // bg: "#e9f5db",
       bg: "#fff",
       fontFamily: "var(--font-raleway)",
       scrollbarWidth: "thin",
-      scrollbarColor: "#3A6E3D",
+      scrollbarColor: "#97a97c",
     },
   },
 });
