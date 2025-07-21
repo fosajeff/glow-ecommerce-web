@@ -76,7 +76,7 @@ export const CustomDialog = ({
                     {title}
                   </Dialog.Title>
                   <Image
-                    src="/2.svg"
+                    src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/2.svg"
                     alt="leaf"
                     width={{ base: "22px", sm: "30px" }}
                     height={{ base: "22px", sm: "32px" }}
