@@ -156,7 +156,7 @@ const ProductDetails = ({ product }: Props) => {
       0,
   } as const;
 
-  const reviewTotal = reviewData?.data?.pagination?.total || 1;
+  const reviewTotal = reviewData?.data?.pagination?.total || 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
