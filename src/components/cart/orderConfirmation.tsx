@@ -222,7 +222,7 @@ const OrderConfirmation = (props: Props) => {
                 />
 
                 <Button
-                  border={"1px solid #3A6E3D4D"}
+                  border={"1px solid #97a97c"}
                   color={"primary"}
                   borderRadius={"20px"}
                   bg={"secondary"}

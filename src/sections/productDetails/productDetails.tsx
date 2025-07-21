@@ -224,7 +224,7 @@ const ProductDetails = ({ product }: Props) => {
                     borderRadius={{ base: "xl", sm: "xl", md: "2xl" }}
                     cursor="pointer"
                     border={
-                      mainImage === src ? "2px solid #3a6e3d" : "1px solid gray"
+                      mainImage === src ? "2px solid #97a97c" : "1px solid gray"
                     }
                     transition="all 0.2s ease"
                     transform={mainImage === src ? "scale(1.02)" : "scale(1)"}

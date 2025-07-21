@@ -9,7 +9,7 @@ type Props = {
 const LoadingItem = ({ children }: Props) => {
   return (
     <VStack gap={4}>
-      <FadeLoader color="#3a6e3d" />
+      <FadeLoader color="#97a97c" />
       <Box
         fontFamily={"var(--font-dm-serif-display)"}
         fontSize={{ base: "16px", md: "18px" }}

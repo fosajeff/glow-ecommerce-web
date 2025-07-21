@@ -718,7 +718,7 @@ const MobileMenuItem = ({
             borderRadius={"none"}
             color={isActiveItem || isSubItemActive ? "primary" : "#575757"}
             borderLeft={
-              isActiveItem || isSubItemActive ? "2px solid #3A6E3D" : "none"
+              isActiveItem || isSubItemActive ? "2px solid #97a97c" : "none"
             }
           >
             {mobileMenu.label}
@@ -752,7 +752,7 @@ const MobileMenuItem = ({
         fontWeight={500}
         borderRadius={"none"}
         color={isActiveItem ? "primary" : "#575757"}
-        borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
+        borderLeft={isActiveItem ? "2px solid #97a97c" : "none"}
         display={"flex"}
         alignItems={"center"}
       >
@@ -783,7 +783,7 @@ const SubMenuItem = ({ item, pathname }: { item: any; pathname: string }) => {
         fontSize={"16px"}
         fontWeight={500}
         color={isActiveSubItem ? "primary" : "#575757"}
-        borderLeft={isActiveSubItem ? "2px solid #3A6E3D" : "none"}
+        borderLeft={isActiveSubItem ? "2px solid #97a97c" : "none"}
         display={"flex"}
         alignItems={"center"}
       >
