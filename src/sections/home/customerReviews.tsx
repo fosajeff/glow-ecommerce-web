@@ -248,11 +248,11 @@ const CustomerReviews = () => {
                 left={0}
                 width="100%"
                 height="100%"
-                background="linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 60%, rgba(58, 110, 61, 0.8) 80%, rgba(58, 110, 61, 0.9) 100%)"
+                background="linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 60%, rgba(151, 169, 124, 0.8) 80%, rgba(181, 201, 154, 0.9) 100%)"
               />
 
               <Image
-                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/left.png"
+                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/left.webp"
                 alt="left"
                 width="35%"
                 height="35%"
@@ -263,7 +263,7 @@ const CustomerReviews = () => {
               />
 
               <Image
-                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/right.png"
+                src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/right.webp"
                 alt="right"
                 width="35%"
                 height="35%"

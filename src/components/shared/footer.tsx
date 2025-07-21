@@ -208,6 +208,19 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} Jenny’s Glow Skin care
           </Text>
         </VStack>
+        <VStack width="full">
+          <Text fontSize={{ base: "12px", md: "14px" }}>
+            {" "}
+            Designed by{" "}
+            <Link
+              color={"#e63946"}
+              fontWeight={"bold"}
+              href="https://wa.me/2348162698617"
+            >
+              Fosa-Tech
+            </Link>
+          </Text>
+        </VStack>
       </Stack>
     </SectionWrapper>
   );

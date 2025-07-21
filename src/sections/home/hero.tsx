@@ -15,54 +15,54 @@ import ProgressLink from "@/components/shared/progressLink";
 
 const desktopHeroImages = [
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide1.webp",
-    alt: "Premium skincare products collection",
-    title: "Luxury Skincare Essentials",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+1.webp",
+    alt: "Glow Naturally with Jenny's Glow Botanics",
+    title: "Glow Naturally with Jenny's Glow Botanics",
     description: "Discover our best-selling skincare products",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide2.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+2.webp",
     alt: "Natural body care products",
     title: "Organic Body Care",
-    description: "Nourish your skin with our natural formulations",
+    description: "Soft Skin, Sweet Moments - Naturally",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide3.webp",
-    alt: "Special offer on beauty products",
-    title: "Limited Time Offers",
-    description: "Save on our premium beauty collections",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+3.webp",
+    alt: "Hot Choco Set",
+    title: "Organic Body Care",
+    description: "Curated bundles for every skin type",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide4.webp",
-    alt: "Gift sets and bundles",
-    title: "Perfect Gift Sets",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+4.webp",
+    alt: "Get the Glow Your Skin Deserve",
+    title: "Get the Glow Your Skin Deserve",
     description: "Curated bundles for every skin type",
   },
 ];
 
 const mobileHeroImages = [
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide1-mobile.webp",
-    alt: "Premium skincare products collection",
-    title: "Luxury Skincare Essentials",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+1-mobile.webp",
+    alt: "Glow Naturally with Jenny's Glow Botanics",
+    title: "Glow Naturally with Jenny's Glow Botanics",
     description: "Discover our best-selling skincare products",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide2-mobile.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+2-mobile.webp",
     alt: "Natural body care products",
     title: "Organic Body Care",
-    description: "Nourish your skin with our natural formulations",
+    description: "Soft Skin, Sweet Moments - Naturally",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide3-mobile.webp",
-    alt: "Special offer on beauty products",
-    title: "Limited Time Offers",
-    description: "Save on our premium beauty collections",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+3-mobile.webp",
+    alt: "Hot Choco Set",
+    title: "Organic Body Care",
+    description: "Curated bundles for every skin type",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide4-mobile.webp",
-    alt: "Gift sets and bundles",
-    title: "Perfect Gift Sets",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+4-mobile.webp",
+    alt: "Get the Glow Your Skin Deserve",
+    title: "Get the Glow Your Skin Deserve",
     description: "Curated bundles for every skin type",
   },
 ];
