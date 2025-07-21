@@ -72,7 +72,7 @@ const AccountMenu = (props: Props) => {
               fontWeight={500}
               borderRadius={"none"}
               color={"#575757"}
-              borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
+              borderLeft={isActiveItem ? "2px solid #97a97c" : "none"}
               bg={isActiveItem ? "secondary" : "none"}
               _hover={{ bgColor: "gray.100" }}
             >

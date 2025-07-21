@@ -74,12 +74,12 @@ const OrdersSection = (props: Props) => {
     justifyContent: "center",
     border: {
       base: "1px solid #5757574D",
-      _selected: "1px solid #3a6e3d",
+      _selected: "1px solid #97a97c",
     },
     borderRadius: "3xl",
     color: {
       base: "#575757",
-      _selected: "#3a6e3d",
+      _selected: "#97a97c",
     },
     bg: {
       base: "transparent",

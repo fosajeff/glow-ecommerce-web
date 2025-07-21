@@ -9,7 +9,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3a6e3d;
+  background: #97a97c;
   border-radius: 10px;
   border: 3px solid #f1f1f1;
 }
@@ -21,14 +21,14 @@
 /* Custom Scrollbar for Firefox */
 html {
   scrollbar-width: thin;
-  scrollbar-color: #3a6e3d #f1f1f1;
+  scrollbar-color: #97a97c #f1f1f1;
 }
 
 .add-to-cart-btn {
   display: inline-flex;
   align-items: center;
   padding: 8px 20px;
-  background-color: #3a6e3d;
+  background-color: #97a97c;
   color: white;
   border: none;
   border-radius: 20px;
