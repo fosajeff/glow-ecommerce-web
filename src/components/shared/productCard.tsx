@@ -80,7 +80,7 @@ const ProductCard = ({ product }: Props) => {
       >
         {/* {inWishlist ? <IoIosHeart /> : <IoIosHeartEmpty />} */}
 
-        <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
+        <HiHeart color={inWishlist ? "#97a97c" : "#1e1e1e80"} />
       </Icon>
       <ProgressLink
         href={`/shop/${name}`}
@@ -217,7 +217,7 @@ const ProductCard = ({ product }: Props) => {
             loadingText="Adding..."
             _disabled={{
               cursor: "not-allowed",
-              bgColor: "#3a6e3d99",
+              bgColor: "#97a97c",
               pointerEvents: "none",
             }}
           >

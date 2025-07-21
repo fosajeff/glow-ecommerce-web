@@ -3,16 +3,16 @@ export const chakra_theme_colors = {
   main: {
     50: { value: "#E8F2E5" }, // #e8f3e5
     100: { value: "#00261C" },
-    200: { value: "#3a6e3d" }, // #3a6e3d
+    200: { value: "#97a97c" }, // #97a97c
     300: { value: "#AFC2EC" },
-    900: { value: "#41B696" },
+    900: { value: "#cfe1b9" },
   },
 
   //   background colors
   bg: {
     body: { value: "#fafafc" },
     blue100: { value: "#E8EEFC" },
-    main: { value: "#3a6e3d" },
+    main: { value: "#97a97c" },
     white: { value: "#FFFFFF" },
     black: { value: "#353839" },
     black500: { value: "#46444A" },
@@ -34,15 +34,15 @@ export const chakra_theme_colors = {
 
   // main color scheme
   brandMain: {
-    100: { value: "#41B69680" },
-    200: { value: "#41B69680" },
-    300: { value: "#41B69680" },
-    400: { value: "#41B69680" },
+    100: { value: "#b5c99a" },
+    200: { value: "#b5c99a" },
+    300: { value: "#b5c99a" },
+    400: { value: "#b5c99a" },
     500: { value: "#FF115C" },
     600: { value: "#FF115C" },
     700: { value: "#FF115C" },
     800: { value: "#FF115C" },
-    900: { value: "#41B696" },
+    900: { value: "#cfe1b9" },
   },
 
   //   success color scheme

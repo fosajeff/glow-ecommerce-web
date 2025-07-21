@@ -414,7 +414,7 @@ const ShopSection = ({
                 {!isProdutCateory && (
                   <Box
                     borderLeft={
-                      filters.category === "" ? "1.5px solid #3A6E3D" : "none"
+                      filters.category === "" ? "1.5px solid #97a97c" : "none"
                     }
                     bg={filters.category === "" ? "main.50" : "none"}
                   >
@@ -447,7 +447,7 @@ const ShopSection = ({
                         key={category.id}
                         borderLeft={
                           filters.category === category.title
-                            ? "1.5px solid #3A6E3D"
+                            ? "1.5px solid #97a97c"
                             : "none"
                         }
                         bg={
@@ -513,7 +513,7 @@ const ShopSection = ({
                                 key={category.id}
                                 borderLeft={
                                   filters.category === category.title
-                                    ? "1.5px solid #3A6E3D"
+                                    ? "1.5px solid #97a97c"
                                     : "none"
                                 }
                                 bg={
@@ -863,7 +863,7 @@ const ShopSection = ({
                       <Box
                         borderLeft={
                           filters.category === ""
-                            ? "1.5px solid #3A6E3D"
+                            ? "1.5px solid #97a97c"
                             : "none"
                         }
                         bg={filters.category === "" ? "main.50" : "none"}
@@ -897,7 +897,7 @@ const ShopSection = ({
                             key={category.id}
                             borderLeft={
                               filters.category === category.title
-                                ? "1.5px solid #3A6E3D"
+                                ? "1.5px solid #97a97c"
                                 : "none"
                             }
                             bg={
@@ -963,7 +963,7 @@ const ShopSection = ({
                                     key={category.id}
                                     borderLeft={
                                       filters.category === category.title
-                                        ? "1.5px solid #3A6E3D"
+                                        ? "1.5px solid #97a97c"
                                         : "none"
                                     }
                                     bg={
