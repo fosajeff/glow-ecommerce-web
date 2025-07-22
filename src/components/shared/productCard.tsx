@@ -217,7 +217,7 @@ const ProductCard = ({ product }: Props) => {
             loadingText="Adding..."
             _disabled={{
               cursor: "not-allowed",
-              bgColor: "#97a97c",
+              bgColor: "#b5b7b6",
               pointerEvents: "none",
             }}
           >

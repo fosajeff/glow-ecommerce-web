@@ -208,7 +208,7 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} Jenny’s Glow Skin care
           </Text>
         </VStack>
-        <VStack width="full">
+        {/* <VStack width="full">
           <Text fontSize={{ base: "12px", md: "14px" }}>
             {" "}
             Designed by{" "}
@@ -220,7 +220,7 @@ const Footer = () => {
               Fosa-Tech
             </Link>
           </Text>
-        </VStack>
+        </VStack> */}
       </Stack>
     </SectionWrapper>
   );

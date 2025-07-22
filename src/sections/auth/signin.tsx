@@ -196,11 +196,11 @@ const SignInSection = () => {
             <Text fontSize={"14px"} color={"#575757"}>
               Don't have an account?
             </Text>
-            <Link href="/signup">
+            <ProgressLink href="/signup">
               <Text focusRing={"none"} border={"none"} color={"primary"}>
                 Sign up
               </Text>
-            </Link>
+            </ProgressLink>
           </HStack>
         </Stack>
       </AuthWrapper>

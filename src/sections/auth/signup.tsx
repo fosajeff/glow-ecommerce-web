@@ -22,7 +22,6 @@ import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
-import { useRouter } from "next/navigation";
 import { signupFn } from "@/features/auth/authApi";
 import ProgressLink from "@/components/shared/progressLink";
 import { isValidPhoneNumber } from "libphonenumber-js";
@@ -39,9 +38,8 @@ interface ISignup {
 
 const SignupSection = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const [isExistingUser, setIsExistingUser] = useState(false);
   const isMobile = useBreakpointValue({ base: true, md: false });
-
-  const router = useRouter();
 
   const schema = Yup.object().shape({
     firstName: Yup.string().required("First Name is required"),
@@ -100,6 +98,10 @@ const SignupSection = () => {
         title: "Creating account failed",
         description: error?.response?.data?.message,
       });
+
+      if (error?.response?.data?.message == "Email already exists") {
+        setIsExistingUser(true);
+      }
     },
   });
 
@@ -324,6 +326,40 @@ const SignupSection = () => {
               variant="outline"
             >
               Sign in
+            </Button>
+          </ProgressLink>
+        </Stack>
+      </MessageDialog>
+
+      {/* Forgot password dialog */}
+      <MessageDialog
+        isOpen={isExistingUser}
+        onOpenChange={setIsExistingUser}
+        title="Welcome Back!"
+        size="md"
+        type="loading"
+        closeOnInteractOutside={true}
+      >
+        <Stack spaceY={6}>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            Looks like you've shopped with us before and your email is already
+            registered 💚 Just reset your password to continue.
+          </Text>
+
+          <ProgressLink href={"/forgot-password"}>
+            <Button
+              width={"full"}
+              borderRadius={"20px"}
+              fontSize={{ base: "14px", sm: "16px" }}
+              fontWeight={600}
+              variant="outline"
+            >
+              Forgot Password
             </Button>
           </ProgressLink>
         </Stack>
