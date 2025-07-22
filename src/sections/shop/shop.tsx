@@ -207,6 +207,7 @@ const ShopSection = ({
   const handleFilterChange = (newFilters: Partial<IProductQueryParams>) => {
     const updatedFilters = { ...filters, ...newFilters, page: 1 };
     setFilters(updatedFilters);
+    setOpenMenu(false);
 
     // Invalidate the query to force re-fetch
     queryClient.invalidateQueries({ queryKey: ["products"] });

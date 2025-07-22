@@ -110,64 +110,72 @@ const ProductCard = ({ product }: Props) => {
         height={"full"}
         bg={"white"}
       >
-        <Stack spaceY={0}>
-          <Text
-            fontSize={{ base: "14px", sm: "14px" }}
-            lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
-            textTransform={"uppercase"}
-            letterSpacing={"0.5px"}
-            fontWeight={500}
-            color={"#575757"}
-            itemProp="name"
-          >
-            {name}
-          </Text>
-          <Separator />
-          <HStack align={"center"} justify={"space-between"} itemProp="offers">
+        <ProgressLink
+          href={`/shop/${name}`}
+          aria-label={`View details for ${name}`}
+        >
+          <Stack spaceY={0}>
             <Text
-              fontWeight="700"
-              fontSize={{ base: "18px", sm: "20px", md: "22px" }}
-              lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
-              letterSpacing={"4%"}
-              itemProp="price"
+              fontSize={{ base: "14px", sm: "14px" }}
+              lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
+              textTransform={"uppercase"}
+              letterSpacing={"0.5px"}
+              fontWeight={500}
+              color={"#575757"}
+              itemProp="name"
             >
-              ₦{price?.toLocaleString()}
+              {name}
             </Text>
+            <Separator />
+            <HStack
+              align={"center"}
+              justify={"space-between"}
+              itemProp="offers"
+            >
+              <Text
+                fontWeight="700"
+                fontSize={{ base: "18px", sm: "20px", md: "22px" }}
+                lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
+                letterSpacing={"4%"}
+                itemProp="price"
+              >
+                ₦{price?.toLocaleString()}
+              </Text>
 
-            {Number(product?.rating) > 0 && (
-              <HStack gap={1}>
+              {Number(product?.rating) > 0 && (
+                <HStack gap={1}>
+                  <Text
+                    fontWeight="600"
+                    fontSize={{ base: "12px", sm: "12px", md: "14px" }}
+                    lineHeight={"normal"}
+                    letterSpacing={"4%"}
+                    color={"#57575780"}
+                  >
+                    {product?.rating}
+                  </Text>
+
+                  <Image
+                    width={{ base: "12px", sm: "14px", md: "17px" }}
+                    height={{ base: "12px", sm: "12px", md: "16px" }}
+                    src="/star-fill.svg"
+                    alt={"star"}
+                  />
+                </HStack>
+              )}
+            </HStack>
+
+            {!outOfStock && hasOldPrice && (
+              <HStack align={"center"} justify={"space-between"}>
                 <Text
-                  fontWeight="600"
-                  fontSize={{ base: "12px", sm: "12px", md: "14px" }}
-                  lineHeight={"normal"}
+                  fontWeight="500"
+                  fontSize={{ base: "12px", sm: "14px", md: "14px" }}
                   letterSpacing={"4%"}
                   color={"#57575780"}
+                  textDecoration={"line-through"}
                 >
-                  {product?.rating}
+                  {/* ₦{oldPrice} */}
                 </Text>
-
-                <Image
-                  width={{ base: "12px", sm: "14px", md: "17px" }}
-                  height={{ base: "12px", sm: "12px", md: "16px" }}
-                  src="/star-fill.svg"
-                  alt={"star"}
-                />
-              </HStack>
-            )}
-          </HStack>
-
-          {!outOfStock && hasOldPrice && (
-            <HStack align={"center"} justify={"space-between"}>
-              <Text
-                fontWeight="500"
-                fontSize={{ base: "12px", sm: "14px", md: "14px" }}
-                letterSpacing={"4%"}
-                color={"#57575780"}
-                textDecoration={"line-through"}
-              >
-                {/* ₦{oldPrice} */}
-              </Text>
-              {/* <Flex
+                {/* <Flex
                 align={"center"}
                 justify={"center"}
                 py={"2px"}
@@ -185,9 +193,10 @@ const ProductCard = ({ product }: Props) => {
                   {1}%
                 </Text>
               </Flex> */}
-            </HStack>
-          )}
-        </Stack>
+              </HStack>
+            )}
+          </Stack>
+        </ProgressLink>
 
         <Flex
           direction={{
