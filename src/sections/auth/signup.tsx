@@ -22,9 +22,10 @@ import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
-import { signupFn } from "@/features/auth/authApi";
+import { forgotPasswordFn, signupFn } from "@/features/auth/authApi";
 import ProgressLink from "@/components/shared/progressLink";
 import { isValidPhoneNumber } from "libphonenumber-js";
+import { set } from "nprogress";
 
 interface ISignup {
   email: string;
@@ -39,6 +40,7 @@ interface ISignup {
 const SignupSection = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [isExistingUser, setIsExistingUser] = useState(false);
+  const [isForgotSuccessful, setIsForgotSuccessful] = useState(false);
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   const schema = Yup.object().shape({
@@ -102,6 +104,21 @@ const SignupSection = () => {
       if (error?.response?.data?.message == "Email already exists") {
         setIsExistingUser(true);
       }
+    },
+  });
+
+  const forgotPasswordMutation = useMutation({
+    mutationFn: (userData: any) => forgotPasswordFn(userData),
+    onSuccess: () => {
+      setIsForgotSuccessful(true);
+      setIsExistingUser(false);
+    },
+    onError: (error: any) => {
+      toaster.create({
+        type: "error",
+        title: "Forgot password failed",
+        description: error?.response?.data?.message,
+      });
     },
   });
 
@@ -265,7 +282,7 @@ const SignupSection = () => {
                   fontSize={{ base: "14px", sm: "16px" }}
                   fontWeight={600}
                   py={2.5}
-                  border={"1px solid #1E1E1E4D"}
+                  // border={"1px solid #1E1E1E4D"}
                   type="submit"
                   disabled={!isPasswordValid}
                   loading={signupMutation.isPending}
@@ -350,18 +367,52 @@ const SignupSection = () => {
             Looks like you've shopped with us before and your email is already
             registered 💚 Just reset your password to continue.
           </Text>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            Click below and check your email.
+          </Text>
 
-          <ProgressLink href={"/forgot-password"}>
-            <Button
-              width={"full"}
-              borderRadius={"20px"}
-              fontSize={{ base: "14px", sm: "16px" }}
-              fontWeight={600}
-              variant="outline"
-            >
-              Forgot Password
-            </Button>
-          </ProgressLink>
+          <Button
+            width={"full"}
+            borderRadius={"20px"}
+            fontSize={{ base: "14px", sm: "16px" }}
+            fontWeight={600}
+            variant="outline"
+            color={"white"}
+            bg={"primary"}
+            loading={forgotPasswordMutation.isPending}
+            loadingText="Please wait..."
+            onClick={() =>
+              forgotPasswordMutation.mutate({ email: formik.values.email })
+            }
+          >
+            Forgot Password
+          </Button>
+        </Stack>
+      </MessageDialog>
+
+      <MessageDialog
+        isOpen={isForgotSuccessful}
+        onOpenChange={setIsForgotSuccessful}
+        title="Check Email"
+        size="md"
+        type="congrats"
+        closeOnInteractOutside={false}
+      >
+        <Stack spaceY={6}>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            A reset link is on its way! Follow the instructions in your email to
+            update your password!
+          </Text>
         </Stack>
       </MessageDialog>
     </>
