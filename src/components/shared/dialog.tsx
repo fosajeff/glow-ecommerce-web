@@ -181,6 +181,13 @@ export const MessageDialog = ({
                     width="155px"
                     height={"150px"}
                   />
+                ) : type === "loading" ? (
+                  <Image
+                    src="/congrats.gif"
+                    alt="done"
+                    width="155px"
+                    height={"150px"}
+                  />
                 ) : null}
               </HStack>
               {children}

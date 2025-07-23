@@ -6,6 +6,8 @@ const customConfig = defineConfig({
     tokens: {
       colors: {
         ...chakra_theme_colors,
+        // primary: { value: "#97a97c" },
+        // secondary: { value: "#e1f8ea" },
         primary: { value: "#97a97c" },
         secondary: { value: "#e9f5db" },
       },
