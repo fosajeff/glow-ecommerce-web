@@ -4,7 +4,6 @@ import { useWishlist } from "@/features/wishlist/useWishlist";
 import { Stack, Button, Text } from "@chakra-ui/react";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
-import Link from "next/link";
 import ProgressLink from "../shared/progressLink";
 
 type Props = {};
