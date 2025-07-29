@@ -33,7 +33,7 @@ export const useCart = () => {
   // Fetch current cart from server if authenticated
   const cartQuery = useQuery({
     queryKey: ["cart"],
-    queryFn: () => getCartsFn({ page: 1, limit: 30 }),
+    queryFn: () => getCartsFn({ page: 1, limit: 50 }),
     enabled: isAuthenticated,
   });
 

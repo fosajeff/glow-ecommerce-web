@@ -33,6 +33,7 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 import { TbReload } from "react-icons/tb";
 import { Inter } from "next/font/google";
+import DisclaimerModal from "../shared/disclaimerModal";
 
 type Props = {};
 
@@ -51,6 +52,7 @@ const ShippingAndCheckout = ({}: Props) => {
   const [selectedPaymentMethod, setPaymentMethod] = useState(
     "Debit card - Paystack"
   );
+  const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
 
   const [useNewAddress, setNewAddress] = useState(false);
 
@@ -267,6 +269,24 @@ const ShippingAndCheckout = ({}: Props) => {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });
+
+  // Handle disclaimer modal flow
+  const handlePlaceOrder = () => {
+    setShowDisclaimerModal(true);
+  };
+
+  const handleDisclaimerAgree = () => {
+    setShowDisclaimerModal(false);
+    // Proceed with original order placement
+    webOrderSaleMutation.mutate({
+      shippingAddressId: selectedShippingMethod?.id,
+      deliveryType: selectedShippingMethod?.type,
+    });
+  };
+
+  const handleDisclaimerCancel = () => {
+    setShowDisclaimerModal(false);
+  };
 
   const [selectedDeliveryType, setSelectedDeliveryType] =
     useState<DeliveryType | null>(null);
@@ -1169,12 +1189,7 @@ const ShippingAndCheckout = ({}: Props) => {
                 disabled={!(selectedShippingMethod && state)}
                 loadingText={"Processing order..."}
                 loading={webOrderSaleMutation.isPending}
-                onClick={() =>
-                  webOrderSaleMutation.mutate({
-                    shippingAddressId: selectedShippingMethod?.id,
-                    deliveryType: selectedShippingMethod?.type,
-                  })
-                }
+                onClick={handlePlaceOrder}
               >
                 Place order
               </Button>
@@ -1252,6 +1267,14 @@ const ShippingAndCheckout = ({}: Props) => {
           </Button>
         </HStack>
       </CustomDialog>
+
+      {/* Disclaimer Modal */}
+      <DisclaimerModal
+        isOpen={showDisclaimerModal}
+        onClose={handleDisclaimerCancel}
+        onAgree={handleDisclaimerAgree}
+        isProcessing={webOrderSaleMutation.isPending}
+      />
     </>
   );
 };
