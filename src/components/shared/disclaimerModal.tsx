@@ -85,7 +85,7 @@ const DisclaimerModal = ({
         >
           <Dialog.Content
             maxWidth={{ base: "95vw", md: "700px" }}
-            maxHeight={{ base: "90vh", md: "85vh" }}
+            maxHeight={{ base: "70vh", md: "75vh" }}
             width="full"
             borderRadius="2xl"
             p={0}
