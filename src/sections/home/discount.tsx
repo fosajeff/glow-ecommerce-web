@@ -22,7 +22,7 @@ const Discount = async () => {
               color={"secondary"}
               textTransform={"uppercase"}
             >
-              Discounts
+              Our Products
             </Text>
           </VStack>
 
@@ -30,9 +30,9 @@ const Discount = async () => {
             <DiscountCard
               isPrimary
               details={{
-                title: "Ebony Essentials",
+                title: "Dark Spot Solutions",
                 description:
-                  "Explore our suite for dark skinned beauty queens who want to maintain a glowing melanin skin!",
+                  "Target stubborn acne marks and fade dark spots with our powerful spot-correcting treatments!",
                 image:
                   "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/ebony.webp",
               }}
@@ -41,8 +41,9 @@ const Discount = async () => {
               details={{
                 title: "Jenny’s Whitening Set",
                 description:
-                  "Explore our suite for dark skinned beauty queens who want to maintain a glowing melanin skin!",
-                image: "/white.webp",
+                  "Achieve a brighter, more even skin tone with our gentle yet effective brightening and toning skincare collection!",
+                image:
+                  "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/white.webp",
               }}
             />
           </Flex>

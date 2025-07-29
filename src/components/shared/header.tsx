@@ -155,6 +155,7 @@ const Header = () => {
       submenu: true,
       submenuItems: bathAndBodyOptions,
     },
+    { path: "/track-order", label: "Track Order" },
     {
       label: "About Us",
       path: "/company",
@@ -461,6 +462,7 @@ const Header = () => {
                   ]}
                 />
               </Suspense> */}
+              <NavLink title="Track Order" href="/track-order" />
               <NavLink title="About Us" href="company" />
               <NavLink title="Contact us" href="/contact-us" />
             </HStack>
