@@ -18,7 +18,7 @@ const Discount = async () => {
               as={"h2"}
               fontWeight={"900"}
               fontSize={{ base: "55px", sm: "100px", md: "120px" }}
-              lineHeight={{ base: "18px", sm: "24px", md: "28px" }}
+              lineHeight={{ base: "50px", sm: "64px", md: "68px" }}
               color={"secondary"}
               textTransform={"uppercase"}
             >
