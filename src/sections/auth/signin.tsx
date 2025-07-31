@@ -20,7 +20,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { signinFn } from "@/features/auth/authApi";
-import { setAccessToken } from "@/utils/token";
+import { setAccessToken, setRefreshToken } from "@/utils/token";
 import { useDispatch } from "react-redux";
 import { authLogin } from "@/features/auth/authSlice";
 import Link from "next/link";
@@ -63,7 +63,24 @@ const SignInForm = () => {
     mutationFn: (userData: any) => signinFn(userData),
     onSuccess: (response) => {
       formik.resetForm();
-      setAccessToken(response?.data?.token);
+
+      // Handle both nested and flat token structures for backward compatibility
+      let accessToken = response?.data?.auth?.access?.token;
+      let refreshToken = response?.data?.auth?.refresh?.token;
+
+      // Fallback to old flat structure
+      if (!accessToken) {
+        accessToken = response?.data?.token;
+      }
+
+      if (accessToken) {
+        setAccessToken(accessToken);
+      }
+
+      if (refreshToken) {
+        setRefreshToken(refreshToken);
+      }
+
       dispatch(authLogin(response?.data));
       router.push(redirect);
     },

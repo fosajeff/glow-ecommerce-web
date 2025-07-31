@@ -134,64 +134,13 @@ const DisclaimerModal = ({
                 py={{ base: 3, md: 4 }}
               >
                 <Stack separator={<Separator />} spaceY={4}>
-                  <DisclaimerContent title="Refund Policy">
-                    <Text color={"black"}>
-                      All sales are final. Due to sanitary concerns, we do not
-                      offer exchanges either.
-                    </Text>
-                  </DisclaimerContent>
-
                   <DisclaimerContent title="DELIVERY NOTICE">
                     <Text color={"black"}>
-                      Your package will be delivered within a month. This is a
-                      worst-case scenario as orders can come earlier than this.
-                    </Text>
-                  </DisclaimerContent>
-
-                  <DisclaimerContent title="DISCLAIMER">
-                    <Text color={"black"}>
-                      Thank you for choosing Jenny's Glow Skincare. We sell
-                      organic skincare products that are made with
-                      all-natural/organic ingredients, which have been tested
-                      and approved by NAFDAC (National Agency for Food and Drug
-                      Administration and Control) in Nigeria. It is always
-                      advisable to get a skin recommendation before purchasing
-                      any new skincare products to ensure that you get good
-                      results. It is also very important to know whether or not
-                      you have sensitive skin.
-                    </Text>
-                  </DisclaimerContent>
-
-                  <DisclaimerContent title="WARNING">
-                    <Text color={"black"}>
-                      For External use only, if irritation occurs stop using
-                      immediately.Store in a cool and dry place away from
-                      sunlight. If you are uncertain about possible skin
-                      sensitivity, please do a patch test before use or consult
-                      with your healthcare professional. If you experience
-                      sensitivity or allergic reaction, please discontinue use
-                      and seek medical attention. Jenny's Glow makes no claim to
-                      cure or prevent any disease or medical problem and is not
-                      intended to substitute any other therapy or medical
-                      advice. Do not disregard medical advice or delay seeking
-                      medical advice because of information that you've seen on
-                      the Jenny's Glow website or social media platforms.
-                    </Text>
-                    <Text color={"black"} mt={3}>
-                      From time to time, Jenny's Glow will advertise
-                      testimonials from our customers for illustration purposes
-                      only. These testimonials photos/videos are from real
-                      customers showing the results they achieved by using our
-                      skincare products. They are not intended to guarantee that
-                      current or future customers will achieve the same results.
-                      Results will vary especially because each individual's
-                      skin type is different. As you purchase products, you
-                      fully agree that there is no guarantee as to the specific
-                      outcome or results that you can achieve from these
-                      products. You agree to absolve us from any liability or
-                      loss to you or any other person that may occur from the
-                      use of the products that you purchase and receive from
-                      this skincare brand.
+                      Our standard delivery timeline is 7–14 working days.
+                      However, during online promotional sales or high-volume
+                      periods, delivery may take up to 30 days. We appreciate
+                      your patience and remain committed to ensuring your
+                      order arrives safely.
                     </Text>
                   </DisclaimerContent>
                 </Stack>
