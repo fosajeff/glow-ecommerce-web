@@ -81,3 +81,18 @@ export const getProfileFn = async () => {
   );
   return response.data;
 };
+
+export const refreshTokenFn = async (refreshToken: string) => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/refresh-token`,
+    { token: refreshToken }
+  );
+  return response.data;
+};
+
+export const logoutFn = async () => {
+  const response = await API.post<GenericResponse<any>>(
+    `/auth/customers/logout`
+  );
+  return response.data;
+};
