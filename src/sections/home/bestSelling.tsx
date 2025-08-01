@@ -7,6 +7,7 @@ import { Box, Separator, Stack, Text, VStack } from "@chakra-ui/react";
 import { getBestSellerProductsFn } from "@/features/product/productApi";
 import { IProduct, StockItem } from "@/utils/types";
 import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
 
 const BestSellingProducts = async () => {
   let productList: Partial<IProduct>[] = [];
@@ -101,7 +102,7 @@ const BestSellingProducts = async () => {
           </Box>
 
           <VStack>
-            <Link href="/shop">
+            <ProgressLink href="/shop">
               <Text
                 borderRadius={"full"}
                 border={"1px solid #1E1E1E80"}
@@ -115,7 +116,7 @@ const BestSellingProducts = async () => {
               >
                 See all products
               </Text>
-            </Link>
+            </ProgressLink>
           </VStack>
         </Stack>
       </SectionWrapper>

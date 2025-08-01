@@ -30,7 +30,7 @@ const AuthWrapper = ({ children }: Props) => {
           overflow="hidden"
         >
           <Image
-            src="/authImage.webp"
+            src="https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/authImage.webp"
             height={{ base: "300px", sm: "350px", md: "full" }}
             alt="Background"
             width="full"

@@ -21,6 +21,7 @@ import { toaster } from "../ui/toaster";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import NextLink from "next/link";
+import ProgressLink from "./progressLink";
 
 const Footer = () => {
   const schema = Yup.object().shape({
@@ -207,6 +208,19 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} Jenny’s Glow Skin care
           </Text>
         </VStack>
+        {/* <VStack width="full">
+          <Text fontSize={{ base: "12px", md: "14px" }}>
+            {" "}
+            Designed by{" "}
+            <Link
+              color={"#e63946"}
+              fontWeight={"bold"}
+              href="https://wa.me/2348162698617"
+            >
+              Fosa-Tech
+            </Link>
+          </Text>
+        </VStack> */}
       </Stack>
     </SectionWrapper>
   );
@@ -222,7 +236,7 @@ const FooterLink = ({
   children: React.ReactNode;
 }) => {
   return (
-    <NextLink href={href}>
+    <ProgressLink href={href}>
       <Text
         color={"#1E1E1E"}
         textTransform={"uppercase"}
@@ -238,6 +252,6 @@ const FooterLink = ({
       >
         {children}
       </Text>
-    </NextLink>
+    </ProgressLink>
   );
 };

@@ -33,7 +33,7 @@ type Props = {};
 
 const OrdersSection = (props: Props) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<string | null>("PENDING");
+  const [activeTab, setActiveTab] = useState<string | null>("ONGOING");
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,12 +74,12 @@ const OrdersSection = (props: Props) => {
     justifyContent: "center",
     border: {
       base: "1px solid #5757574D",
-      _selected: "1px solid #3a6e3d",
+      _selected: "1px solid #97a97c",
     },
     borderRadius: "3xl",
     color: {
       base: "#575757",
-      _selected: "#3a6e3d",
+      _selected: "#97a97c",
     },
     bg: {
       base: "transparent",
@@ -125,7 +125,7 @@ const OrdersSection = (props: Props) => {
                 justifyContent={"space-between"}
                 border={"none"}
               >
-                <Tabs.Trigger value="PENDING" {...tabTriggerStyles}>
+                <Tabs.Trigger value="ONGOING" {...tabTriggerStyles}>
                   Ongoing
                 </Tabs.Trigger>
                 <Tabs.Trigger value="SHIPPED" {...tabTriggerStyles}>

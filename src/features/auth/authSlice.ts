@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { clearAllTokens } from "@/utils/token";
 
 interface IAuthState {
   user: {
@@ -62,6 +63,8 @@ export const authSlice = createSlice({
     },
     authLogout(state) {
       state.user = null;
+      // Clear tokens as additional safety measure
+      clearAllTokens();
     },
   },
 });

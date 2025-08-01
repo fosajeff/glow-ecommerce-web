@@ -31,6 +31,9 @@ import { CustomInput, CustomTextArea } from "../shared/inputs";
 import { countryOptions, stateOptions } from "@/utils/constants";
 import * as Yup from "yup";
 import { useFormik } from "formik";
+import { TbReload } from "react-icons/tb";
+import { Inter } from "next/font/google";
+import DisclaimerModal from "../shared/disclaimerModal";
 
 type Props = {};
 
@@ -49,6 +52,7 @@ const ShippingAndCheckout = ({}: Props) => {
   const [selectedPaymentMethod, setPaymentMethod] = useState(
     "Debit card - Paystack"
   );
+  const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
 
   const [useNewAddress, setNewAddress] = useState(false);
 
@@ -132,6 +136,17 @@ const ShippingAndCheckout = ({}: Props) => {
     },
   });
 
+  const [internationalState, setInternationalState] = useState(
+    formik.values.state
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      formik.setFieldValue("state", internationalState);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [internationalState]);
+
   const addAddressMutation = useMutation({
     mutationFn: (data: IAddress) => createAddressFn(data),
     onSuccess: (response) => {
@@ -145,7 +160,7 @@ const ShippingAndCheckout = ({}: Props) => {
             },
           };
         });
-
+        console.log("response", response);
         setSelectedAddress(response?.data);
         setState(response?.data?.state);
         setCountry(response?.data?.country);
@@ -204,20 +219,19 @@ const ShippingAndCheckout = ({}: Props) => {
   ];
 
   // Modify your delivery options query to keep the original structure
-  const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading } =
-    useQuery({
-      queryKey: [
-        "delivery-options",
-        formik.values.country,
-        formik.values.state,
-      ],
-      queryFn: () =>
-        getDeliveryOptionsFn(
-          formik.values.state as string,
-          formik.values.country as string
-        ),
-      enabled: !!formik.values.state && !!formik.values.country,
-    });
+  const {
+    data: deliveryOptionsData,
+    isLoading: deliveryOptionsLoading,
+    refetch,
+  } = useQuery({
+    queryKey: ["delivery-options", formik.values.country, formik.values.state],
+    queryFn: () =>
+      getDeliveryOptionsFn(
+        formik.values.state as string,
+        formik.values.country as string
+      ),
+    enabled: !!formik.values.state && !!formik.values.country,
+  });
 
   // Calculate the total amount to be paid
   const sumTotalAmount =
@@ -255,6 +269,24 @@ const ShippingAndCheckout = ({}: Props) => {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });
+
+  // Handle disclaimer modal flow
+  const handlePlaceOrder = () => {
+    setShowDisclaimerModal(true);
+  };
+
+  const handleDisclaimerAgree = () => {
+    setShowDisclaimerModal(false);
+    // Proceed with original order placement
+    webOrderSaleMutation.mutate({
+      shippingAddressId: selectedShippingMethod?.id,
+      deliveryType: selectedShippingMethod?.type,
+    });
+  };
+
+  const handleDisclaimerCancel = () => {
+    setShowDisclaimerModal(false);
+  };
 
   const [selectedDeliveryType, setSelectedDeliveryType] =
     useState<DeliveryType | null>(null);
@@ -439,6 +471,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         onChange={(value) => {
                           formik.setFieldValue("country", value);
                           formik.setFieldValue("state", "");
+                          setInternationalState("");
                         }}
                       />
                       {/* <CustomSelect
@@ -480,7 +513,9 @@ const ShippingAndCheckout = ({}: Props) => {
                           inputProps={{
                             placeholder: "Enter state",
                             required: true,
-                            ...formik.getFieldProps("state"),
+                            value: internationalState,
+                            onChange: (e) =>
+                              setInternationalState(e.target.value),
                           }}
                         />
                       )}
@@ -719,7 +754,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                                 selectedShippingMethod?.id ===
                                                 item.id
                                                   ? "white"
-                                                  : "secondary",
+                                                  : "white",
                                             }}
                                             // borderColor={
                                             //   selectedShippingMethod?.id ===
@@ -730,7 +765,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                             bg={
                                               selectedShippingMethod?.id ===
                                               item.id
-                                                ? "white"
+                                                ? "secondary"
                                                 : "white"
                                             }
                                           >
@@ -862,7 +897,7 @@ const ShippingAndCheckout = ({}: Props) => {
                       </RadioGroup.Root>
                     </Stack>
                   ) : (
-                    <HStack justify="center" width="full">
+                    <VStack justify="center" width="full">
                       <Text
                         color="#575757"
                         fontSize={{ base: "14px", md: "16px" }}
@@ -871,7 +906,18 @@ const ShippingAndCheckout = ({}: Props) => {
                         No shipping method available for the current address,
                         Please change address and try again!
                       </Text>
-                    </HStack>
+                      <Button
+                        border={"1px solid #97a97c"}
+                        color={"primary"}
+                        borderRadius={"20px"}
+                        bg={"secondary"}
+                        onClick={() => refetch()}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                        fontWeight={600}
+                      >
+                        <TbReload color="97a97c" /> Retry
+                      </Button>
+                    </VStack>
                   )}
                 </Stack>
               </Stack>
@@ -1031,7 +1077,7 @@ const ShippingAndCheckout = ({}: Props) => {
                     />
 
                     <Button
-                      border={"1px solid #3A6E3D4D"}
+                      border={"1px solid #97a97c"}
                       color={"primary"}
                       borderRadius={"20px"}
                       bg={"secondary"}
@@ -1143,12 +1189,7 @@ const ShippingAndCheckout = ({}: Props) => {
                 disabled={!(selectedShippingMethod && state)}
                 loadingText={"Processing order..."}
                 loading={webOrderSaleMutation.isPending}
-                onClick={() =>
-                  webOrderSaleMutation.mutate({
-                    shippingAddressId: selectedShippingMethod?.id,
-                    deliveryType: selectedShippingMethod?.type,
-                  })
-                }
+                onClick={handlePlaceOrder}
               >
                 Place order
               </Button>
@@ -1226,6 +1267,14 @@ const ShippingAndCheckout = ({}: Props) => {
           </Button>
         </HStack>
       </CustomDialog>
+
+      {/* Disclaimer Modal */}
+      <DisclaimerModal
+        isOpen={showDisclaimerModal}
+        onClose={handleDisclaimerCancel}
+        onAgree={handleDisclaimerAgree}
+        isProcessing={webOrderSaleMutation.isPending}
+      />
     </>
   );
 };

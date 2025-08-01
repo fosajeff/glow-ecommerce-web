@@ -5,7 +5,7 @@ import { Flex, Stack, Text, VStack } from "@chakra-ui/react";
 import CategoryCard from "@/components/home/categoryCard";
 import { getProductCategoriesFn } from "@/features/product/productApi";
 import { IProductCategory } from "@/utils/types";
-import Link from "next/link";
+import ProgressLink from "@/components/shared/progressLink";
 
 const ProductCategories = async () => {
   let categoryList: IProductCategory[] = [];
@@ -76,7 +76,7 @@ const ProductCategories = async () => {
       </Flex>
 
       <VStack>
-        <Link href="/shop">
+        <ProgressLink href="/shop">
           <Text
             borderRadius={"full"}
             border={"1px solid #1E1E1E80"}
@@ -90,7 +90,7 @@ const ProductCategories = async () => {
           >
             Visit shop
           </Text>
-        </Link>
+        </ProgressLink>
       </VStack>
     </Stack>
   );

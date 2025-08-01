@@ -18,11 +18,11 @@ export default function ClientLayout({
   const router = useRouter();
 
   useEffect(() => {
-    setLogoutHandler(() => {
-      logout(items, wishlist);
+    setLogoutHandler(async () => {
+      await logout(items, wishlist);
       router.push("/");
     });
-  }, [items, wishlist, router]);
+  }, [items, wishlist, router, logout]);
 
   return <>{children}</>;
 }

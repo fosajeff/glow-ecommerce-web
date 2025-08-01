@@ -29,6 +29,7 @@ export interface ISignup {
   firstName: string;
   lastName: string;
   phoneNumber: string;
+  socialMediaUrl: string;
 }
 
 export interface ISignin {
@@ -55,6 +56,7 @@ export interface IPersonalProfile {
   lastName: string;
   profilePicture: string;
   phoneNumber: string;
+  socialMediaUrl: string;
   facebook: string;
   twitter: string;
   instagram: string;
@@ -158,6 +160,7 @@ export interface IContactUsPayload {
   email: string;
   name: string;
   message: string;
+  token: string;
 }
 export interface IAddressPayload {
   country: string;
@@ -186,6 +189,7 @@ export interface Customer {
   phoneNumber: string;
   verified: boolean;
   socialMedia: SocialMedia;
+  socialMediaUrl: string;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -285,7 +289,9 @@ export interface Order {
   deliveredAt: string | null;
   deliveryAmount: number;
   dispatchedAt: string | null;
+  dispatchNote: string | null;
   dispatchImageUrl: string | null;
+  dispatchTrackingNumber: string | null;
   deliveryAddress: DeliveryAddress;
   status: string;
   deliveryType: string;

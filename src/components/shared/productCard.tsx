@@ -13,11 +13,10 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import Link from "next/link";
 import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
-import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
+import ProgressLink from "./progressLink";
 
 interface Props {
   product: IProduct;
@@ -28,7 +27,10 @@ const ProductCard = ({ product }: Props) => {
 
   const { id, name, price, images, status } = product;
 
-  const imageUrl = images?.length > 0 ? images?.[0] : "/fallback.png";
+  const imageUrl =
+    images?.length > 0
+      ? images?.[0]
+      : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
   const outOfStock = status === "OUT_OF_STOCK";
   const hasOldPrice = true;
 
@@ -78,12 +80,12 @@ const ProductCard = ({ product }: Props) => {
       >
         {/* {inWishlist ? <IoIosHeart /> : <IoIosHeartEmpty />} */}
 
-        <HiHeart color={inWishlist ? "#3a6e3d" : "#1e1e1e80"} />
+        <HiHeart color={inWishlist ? "#97a97c" : "#1e1e1e80"} />
       </Icon>
-      <Link
+      <ProgressLink
         href={`/shop/${name}`}
         aria-label={`View details for ${name}`}
-        itemProp="url"
+        // itemProp="url"
       >
         <Image
           width={"full"}
@@ -94,12 +96,13 @@ const ProductCard = ({ product }: Props) => {
           onError={(e) => {
             const target = e.currentTarget;
             target.onerror = null;
-            target.src = "/fallback.png";
+            target.src =
+              "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
           }}
           itemProp="image"
           loading="lazy"
         />
-      </Link>
+      </ProgressLink>
 
       <Stack
         py={{ base: 2, sm: 4 }}
@@ -107,64 +110,72 @@ const ProductCard = ({ product }: Props) => {
         height={"full"}
         bg={"white"}
       >
-        <Stack spaceY={0}>
-          <Text
-            fontSize={{ base: "14px", sm: "14px" }}
-            lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
-            textTransform={"uppercase"}
-            letterSpacing={"0.5px"}
-            fontWeight={500}
-            color={"#575757"}
-            itemProp="name"
-          >
-            {name}
-          </Text>
-          <Separator />
-          <HStack align={"center"} justify={"space-between"} itemProp="offers">
+        <ProgressLink
+          href={`/shop/${name}`}
+          aria-label={`View details for ${name}`}
+        >
+          <Stack spaceY={0}>
             <Text
-              fontWeight="700"
-              fontSize={{ base: "18px", sm: "20px", md: "22px" }}
-              lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
-              letterSpacing={"4%"}
-              itemProp="price"
+              fontSize={{ base: "14px", sm: "14px" }}
+              lineHeight={{ base: "18px", sm: "22px", md: "24px" }}
+              textTransform={"uppercase"}
+              letterSpacing={"0.5px"}
+              fontWeight={500}
+              color={"#575757"}
+              itemProp="name"
             >
-              ₦{price?.toLocaleString()}
+              {name}
             </Text>
+            <Separator />
+            <HStack
+              align={"center"}
+              justify={"space-between"}
+              itemProp="offers"
+            >
+              <Text
+                fontWeight="700"
+                fontSize={{ base: "18px", sm: "20px", md: "22px" }}
+                lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
+                letterSpacing={"4%"}
+                itemProp="price"
+              >
+                ₦{price?.toLocaleString()}
+              </Text>
 
-            {Number(product?.rating) > 0 && (
-              <HStack gap={1}>
+              {Number(product?.rating) > 0 && (
+                <HStack gap={1}>
+                  <Text
+                    fontWeight="600"
+                    fontSize={{ base: "12px", sm: "12px", md: "14px" }}
+                    lineHeight={"normal"}
+                    letterSpacing={"4%"}
+                    color={"#57575780"}
+                  >
+                    {product?.rating}
+                  </Text>
+
+                  <Image
+                    width={{ base: "12px", sm: "14px", md: "17px" }}
+                    height={{ base: "12px", sm: "12px", md: "16px" }}
+                    src="/star-fill.svg"
+                    alt={"star"}
+                  />
+                </HStack>
+              )}
+            </HStack>
+
+            {!outOfStock && hasOldPrice && (
+              <HStack align={"center"} justify={"space-between"}>
                 <Text
-                  fontWeight="600"
-                  fontSize={{ base: "12px", sm: "12px", md: "14px" }}
-                  lineHeight={"normal"}
+                  fontWeight="500"
+                  fontSize={{ base: "12px", sm: "14px", md: "14px" }}
                   letterSpacing={"4%"}
                   color={"#57575780"}
+                  textDecoration={"line-through"}
                 >
-                  {product?.rating}
+                  {/* ₦{oldPrice} */}
                 </Text>
-
-                <Image
-                  width={{ base: "12px", sm: "14px", md: "17px" }}
-                  height={{ base: "12px", sm: "12px", md: "16px" }}
-                  src="/star-fill.svg"
-                  alt={"star"}
-                />
-              </HStack>
-            )}
-          </HStack>
-
-          {!outOfStock && hasOldPrice && (
-            <HStack align={"center"} justify={"space-between"}>
-              <Text
-                fontWeight="500"
-                fontSize={{ base: "12px", sm: "14px", md: "14px" }}
-                letterSpacing={"4%"}
-                color={"#57575780"}
-                textDecoration={"line-through"}
-              >
-                {/* ₦{oldPrice} */}
-              </Text>
-              {/* <Flex
+                {/* <Flex
                 align={"center"}
                 justify={"center"}
                 py={"2px"}
@@ -182,9 +193,10 @@ const ProductCard = ({ product }: Props) => {
                   {1}%
                 </Text>
               </Flex> */}
-            </HStack>
-          )}
-        </Stack>
+              </HStack>
+            )}
+          </Stack>
+        </ProgressLink>
 
         <Flex
           direction={{
@@ -205,7 +217,7 @@ const ProductCard = ({ product }: Props) => {
             loadingText="Adding..."
             _disabled={{
               cursor: "not-allowed",
-              bgColor: "#3a6e3d99",
+              bgColor: "#b5b7b6",
               pointerEvents: "none",
             }}
           >

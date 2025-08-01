@@ -19,6 +19,8 @@ import { IProduct } from "@/utils/types";
 import { useAuth } from "@/features/auth/useAuth";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
+import { useQuery } from "@tanstack/react-query";
+import { getCartsFn } from "@/features/cart/cartApi";
 
 type Props = {
   handleTabChange: (tab: string) => void;
@@ -28,6 +30,12 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
   const { clearCart, isClearing, cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
+
+  // const cartQuery = useQuery({
+  //   queryKey: ["cart"],
+  //   queryFn: () => getCartsFn(),
+  //   enabled: isAuthenticated,
+  // });
 
   // Calculate total price
   const totalPrice = cart?.reduce((sum: any, item: any) => {
@@ -48,13 +56,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
         align={"flex-start"}
       >
         {/* Cart items */}
-        {/* {isLoading ? (
-          <Stack gap={4} width={"full"}>
-            {Array.from(Array(2)).map((_, i) => (
-              <CartItemSkeleton key={i} />
-            ))}
-          </Stack>
-        ) : ( */}
+
         <Stack width={"full"} gap={5}>
           <HStack justify={"start"} gap={0} spaceX={0} color={"primary"}>
             <Button
@@ -137,7 +139,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               />
 
               <Button
-                border={"1px solid #3A6E3D4D"}
+                border={"1px solid #97a97c"}
                 color={"primary"}
                 borderRadius={"20px"}
                 bg={"secondary"}

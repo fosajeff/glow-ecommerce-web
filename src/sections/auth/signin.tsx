@@ -20,11 +20,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { signinFn } from "@/features/auth/authApi";
-import { setAccessToken } from "@/utils/token";
+import { setAccessToken, setRefreshToken } from "@/utils/token";
 import { useDispatch } from "react-redux";
 import { authLogin } from "@/features/auth/authSlice";
 import Link from "next/link";
 import LoadingItem from "@/components/shared/loadingItem";
+import ProgressLink from "@/components/shared/progressLink";
 
 interface ISignin {
   email: string;
@@ -62,7 +63,24 @@ const SignInForm = () => {
     mutationFn: (userData: any) => signinFn(userData),
     onSuccess: (response) => {
       formik.resetForm();
-      setAccessToken(response?.data?.token);
+
+      // Handle both nested and flat token structures for backward compatibility
+      let accessToken = response?.data?.auth?.access?.token;
+      let refreshToken = response?.data?.auth?.refresh?.token;
+
+      // Fallback to old flat structure
+      if (!accessToken) {
+        accessToken = response?.data?.token;
+      }
+
+      if (accessToken) {
+        setAccessToken(accessToken);
+      }
+
+      if (refreshToken) {
+        setRefreshToken(refreshToken);
+      }
+
       dispatch(authLogin(response?.data));
       router.push(redirect);
     },
@@ -134,7 +152,7 @@ const SignInForm = () => {
             </Checkbox.Label>
           </Checkbox.Root>
 
-          <Link href="/forgot-password">
+          <ProgressLink href="/forgot-password">
             <Text
               focusRing={"none"}
               border={"none"}
@@ -143,7 +161,7 @@ const SignInForm = () => {
             >
               Forgot Password?
             </Text>
-          </Link>
+          </ProgressLink>
         </HStack>
         <Button
           flex={1}
@@ -195,11 +213,11 @@ const SignInSection = () => {
             <Text fontSize={"14px"} color={"#575757"}>
               Don't have an account?
             </Text>
-            <Link href="/signup">
+            <ProgressLink href="/signup">
               <Text focusRing={"none"} border={"none"} color={"primary"}>
                 Sign up
               </Text>
-            </Link>
+            </ProgressLink>
           </HStack>
         </Stack>
       </AuthWrapper>

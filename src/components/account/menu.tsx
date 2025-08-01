@@ -4,7 +4,7 @@ import { useWishlist } from "@/features/wishlist/useWishlist";
 import { Stack, Button, Text } from "@chakra-ui/react";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
-import Link from "next/link";
+import ProgressLink from "../shared/progressLink";
 
 type Props = {};
 
@@ -25,8 +25,8 @@ const AccountMenu = (props: Props) => {
     },
   ];
 
-  const handleLogout = () => {
-    logout(items, wishlist);
+  const handleLogout = async () => {
+    await logout(items, wishlist);
     router.push("/");
   };
 
@@ -54,7 +54,7 @@ const AccountMenu = (props: Props) => {
         const isActiveItem = mobileMenu.value === pathname;
 
         return (
-          <Link key={index} href={mobileMenu.value}>
+          <ProgressLink key={index} href={mobileMenu.value}>
             <Text
               style={{
                 textDecoration: "none",
@@ -71,13 +71,13 @@ const AccountMenu = (props: Props) => {
               fontWeight={500}
               borderRadius={"none"}
               color={"#575757"}
-              borderLeft={isActiveItem ? "2px solid #3A6E3D" : "none"}
+              borderLeft={isActiveItem ? "2px solid #97a97c" : "none"}
               bg={isActiveItem ? "secondary" : "none"}
               _hover={{ bgColor: "gray.100" }}
             >
               {mobileMenu.title}
             </Text>
-          </Link>
+          </ProgressLink>
         );
       })}
 

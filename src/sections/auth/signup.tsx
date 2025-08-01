@@ -22,9 +22,10 @@ import { useMutation } from "@tanstack/react-query";
 import { toaster } from "@/components/ui/toaster";
 import { passwordChecklist } from "@/utils/constants";
 import { MessageDialog } from "@/components/shared/dialog";
-import { useRouter } from "next/navigation";
-import { signupFn } from "@/features/auth/authApi";
-import Link from "next/link";
+import { forgotPasswordFn, signupFn } from "@/features/auth/authApi";
+import ProgressLink from "@/components/shared/progressLink";
+import { isValidPhoneNumber } from "libphonenumber-js";
+import { set } from "nprogress";
 
 interface ISignup {
   email: string;
@@ -33,13 +34,14 @@ interface ISignup {
   firstName: string;
   lastName: string;
   phoneNumber: string;
+  socialMediaUrl: string;
 }
 
 const SignupSection = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const [isExistingUser, setIsExistingUser] = useState(false);
+  const [isForgotSuccessful, setIsForgotSuccessful] = useState(false);
   const isMobile = useBreakpointValue({ base: true, md: false });
-
-  const router = useRouter();
 
   const schema = Yup.object().shape({
     firstName: Yup.string().required("First Name is required"),
@@ -47,7 +49,17 @@ const SignupSection = () => {
     email: Yup.string()
       .email("Enter a valid email")
       .required("Email is required"),
-    phoneNumber: Yup.string().required("Phone Number is required"),
+    // phoneNumber: Yup.string().required("Phone Number is required"),
+    phoneNumber: Yup.string()
+      .required("Phone Number is required")
+      .test("is-valid-phone", "Enter a valid phone number", (value) => {
+        if (!value) return false;
+        if (value.startsWith("+")) {
+          return isValidPhoneNumber(value);
+        }
+        return isValidPhoneNumber(value, "NG");
+      }),
+    socialMediaUrl: Yup.string().required("Social media is required"),
     password: Yup.string().required("Password is required"),
     confirmPassword: Yup.string()
       .required("Confirm password")
@@ -62,6 +74,7 @@ const SignupSection = () => {
       confirmPassword: "",
       email: "",
       phoneNumber: "",
+      socialMediaUrl: "",
     },
     validationSchema: schema,
     validateOnChange: true,
@@ -85,6 +98,25 @@ const SignupSection = () => {
       toaster.create({
         type: "error",
         title: "Creating account failed",
+        description: error?.response?.data?.message,
+      });
+
+      if (error?.response?.data?.message == "Email already exists") {
+        setIsExistingUser(true);
+      }
+    },
+  });
+
+  const forgotPasswordMutation = useMutation({
+    mutationFn: (userData: any) => forgotPasswordFn(userData),
+    onSuccess: () => {
+      setIsForgotSuccessful(true);
+      setIsExistingUser(false);
+    },
+    onError: (error: any) => {
+      toaster.create({
+        type: "error",
+        title: "Forgot password failed",
         description: error?.response?.data?.message,
       });
     },
@@ -230,7 +262,7 @@ const SignupSection = () => {
                         placeholder: "Enter your handle",
                         "aria-label": "Social Media",
                         // required: true,
-                        ...formik.getFieldProps("socialMedia"),
+                        ...formik.getFieldProps("socialMediaUrl"),
                       }}
                     />
                   </Box>
@@ -250,7 +282,7 @@ const SignupSection = () => {
                   fontSize={{ base: "14px", sm: "16px" }}
                   fontWeight={600}
                   py={2.5}
-                  border={"1px solid #1E1E1E4D"}
+                  // border={"1px solid #1E1E1E4D"}
                   type="submit"
                   disabled={!isPasswordValid}
                   loading={signupMutation.isPending}
@@ -264,7 +296,7 @@ const SignupSection = () => {
               <Text fontSize={"14px"} color={"#575757"}>
                 Already have an account?
               </Text>
-              <Link href="/signin">
+              <ProgressLink href="/signin">
                 <Text
                   focusRing={"none"}
                   border={"none"}
@@ -273,7 +305,7 @@ const SignupSection = () => {
                 >
                   Sign in
                 </Text>
-              </Link>
+              </ProgressLink>
             </HStack>
           </Stack>
         </AuthWrapper>
@@ -302,7 +334,7 @@ const SignupSection = () => {
             . Please click on the link to complete signup
           </Text>
 
-          <Link href={"/signin"}>
+          <ProgressLink href={"/signin"}>
             <Button
               width={"full"}
               borderRadius={"20px"}
@@ -312,7 +344,75 @@ const SignupSection = () => {
             >
               Sign in
             </Button>
-          </Link>
+          </ProgressLink>
+        </Stack>
+      </MessageDialog>
+
+      {/* Forgot password dialog */}
+      <MessageDialog
+        isOpen={isExistingUser}
+        onOpenChange={setIsExistingUser}
+        title="Welcome Back!"
+        size="md"
+        type="loading"
+        closeOnInteractOutside={true}
+      >
+        <Stack spaceY={6}>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            Looks like you've shopped with us before and your email is already
+            registered 💚 Just reset your password to continue.
+          </Text>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            Click below and check your email.
+          </Text>
+
+          <Button
+            width={"full"}
+            borderRadius={"20px"}
+            fontSize={{ base: "14px", sm: "16px" }}
+            fontWeight={600}
+            variant="outline"
+            color={"white"}
+            bg={"primary"}
+            loading={forgotPasswordMutation.isPending}
+            loadingText="Please wait..."
+            onClick={() =>
+              forgotPasswordMutation.mutate({ email: formik.values.email })
+            }
+          >
+            Forgot Password
+          </Button>
+        </Stack>
+      </MessageDialog>
+
+      <MessageDialog
+        isOpen={isForgotSuccessful}
+        onOpenChange={setIsForgotSuccessful}
+        title="Check Email"
+        size="md"
+        type="congrats"
+        closeOnInteractOutside={false}
+      >
+        <Stack spaceY={6}>
+          <Text
+            textAlign={"center"}
+            fontWeight={400}
+            fontSize={"16px"}
+            color={"#575757"}
+          >
+            A reset link is on its way! Follow the instructions in your email to
+            update your password!
+          </Text>
         </Stack>
       </MessageDialog>
     </>
