@@ -25,8 +25,8 @@ const AccountMenu = (props: Props) => {
     },
   ];
 
-  const handleLogout = () => {
-    logout(items, wishlist);
+  const handleLogout = async () => {
+    await logout(items, wishlist);
     router.push("/");
   };
 
