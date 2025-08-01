@@ -13,7 +13,13 @@ export const getCartsFn = async (filters?: {
   limit?: number;
 }) => {
   const response = await API.get<GenericResponse<any>>(
-    `/carts?page=${filters?.page || 1}&limit=${filters?.limit || 20}`
+    `/carts?page=${filters?.page || 1}&limit=${filters?.limit || 20}`,
+    {
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+    }
   );
   return response.data;
 };

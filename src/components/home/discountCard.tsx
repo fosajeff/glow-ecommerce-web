@@ -1,6 +1,4 @@
 import { Button, Flex, Image, Stack, Text } from "@chakra-ui/react";
-import Link from "next/link";
-import React from "react";
 import { LiaAngleRightSolid } from "react-icons/lia";
 import ProgressLink from "../shared/progressLink";
 
@@ -36,7 +34,7 @@ const DiscountCard = ({ isPrimary, details }: Props) => {
         width={"fit-content"}
       >
         <Text color={isPrimary ? "white" : "primary"} fontSize={"16px"}>
-          Over 30% discount now
+          Premium Quality
         </Text>
       </Flex>
       <Stack gap={4} maxWidth={"220px"} zIndex={2}>
@@ -74,7 +72,7 @@ const DiscountCard = ({ isPrimary, details }: Props) => {
 
       <Image
         src={details.image}
-        alt={`${details.title} discount`}
+        alt={`${details.title} skincare collection`}
         height={"300px"}
         width={"250px"}
         position={"absolute"}
