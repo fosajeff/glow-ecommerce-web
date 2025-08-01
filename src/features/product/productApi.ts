@@ -76,7 +76,13 @@ export const getOnlineStockFn = async (params: IProductQueryParams) => {
   if (params.endPrice) searchParams.append("endPrice", params.endPrice);
 
   const response = await API.get<GenericResponse<ProductApiResponse>>(
-    `/stocks/online-store?${searchParams.toString()}`
+    `/stocks/online-store?${searchParams.toString()}`,
+    {
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+    }
   );
 
   return response.data;
