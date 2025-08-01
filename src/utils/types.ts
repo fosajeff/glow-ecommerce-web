@@ -154,6 +154,7 @@ export interface IProductQueryParams {
   sortDirection?: string;
   sortBy?: string;
   paymentStatus?: string;
+  trackingNumber?: string;
 }
 
 export interface IContactUsPayload {
