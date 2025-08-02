@@ -39,8 +39,8 @@ export const trackOrderFn = async (params: IProductQueryParams) => {
   if (params.limit) searchParams.append("limit", params.limit.toString());
   if (params.stockName)
     searchParams.append("stockName", params.stockName.toString());
-  if (params.orderNumber)
-    searchParams.append("orderNumber", params.orderNumber.toString());
+  if (params.reference)
+    searchParams.append("reference", params.reference.toString());
   if (params.shippingStatus)
     searchParams.append("shippingStatus", params.shippingStatus.toString());
   if (params.paymentStatus)
