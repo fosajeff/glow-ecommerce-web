@@ -4,7 +4,7 @@ import OrderStatusTracker from "@/components/account/orderStatus";
 import { CustomInput } from "@/components/shared/inputs";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { useAuth } from "@/features/auth/useAuth";
-import { getMyOrdersFn } from "@/features/orders/orderApi";
+import { trackOrderFn } from "@/features/orders/orderApi";
 import { gramsToKg } from "@/utils/constants";
 import { IProductQueryParams } from "@/utils/types";
 import {
@@ -35,15 +35,15 @@ const TrackOrderSection = (props: Props) => {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["order", searchQuery],
+    queryKey: ["track-order", searchQuery],
     queryFn: () => {
       const query: IProductQueryParams = {
         page: 1,
         limit: 1,
-        orderNumber: searchQuery,
+        reference: searchQuery,
         paymentStatus: "SUCCESSFUL",
       };
-      return getMyOrdersFn(query);
+      return trackOrderFn(query);
     },
     enabled: false,
   });

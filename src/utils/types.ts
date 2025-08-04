@@ -150,10 +150,12 @@ export interface IProductQueryParams {
   status?: string;
   shippingStatus?: string;
   orderNumber?: string;
+  reference?: string;
   stockName?: string;
   sortDirection?: string;
   sortBy?: string;
   paymentStatus?: string;
+  trackingNumber?: string;
 }
 
 export interface IContactUsPayload {
