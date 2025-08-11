@@ -57,9 +57,9 @@ export default function RootLayout({
           <ClientLayout>{children}</ClientLayout>
           <Toaster />
           {/* <WhatsAppButton /> */}
-          <ScrollToTop />
+          {/* <ScrollToTop /> */}
         </AppProvider>
-        {process.env.NODE_ENV === "production" && (
+        {process.env.NODE_ENV === "development" && (
           <script
             type="text/javascript"
             dangerouslySetInnerHTML={{
