@@ -249,7 +249,7 @@ const ShopSection = ({
     handleFilterChange({
       category: isProdutCateory ? filters.category : "",
       startPrice: "0",
-      endPrice: "60000",
+      endPrice: "200000",
       sort: "default",
     });
     if (isMobile) setOpenMenu(false);
@@ -573,7 +573,7 @@ const ShopSection = ({
                 maxW="md"
                 value={[+filters.startPrice!, +filters.endPrice!]}
                 min={0}
-                max={60000}
+                max={200000}
                 step={500}
                 onValueChange={(val) => handleSliderChange(val.value)}
                 minStepsBetweenThumbs={8}
@@ -1023,7 +1023,7 @@ const ShopSection = ({
                     maxW="md"
                     value={[+filters.startPrice!, +filters.endPrice!]}
                     min={0}
-                    max={60000}
+                    max={200000}
                     step={500}
                     onValueChange={(val) =>
                       handleFilterChange({
