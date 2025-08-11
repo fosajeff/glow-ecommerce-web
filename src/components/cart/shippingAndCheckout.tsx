@@ -224,13 +224,9 @@ const ShippingAndCheckout = ({}: Props) => {
     isLoading: deliveryOptionsLoading,
     refetch,
   } = useQuery({
-    queryKey: ["delivery-options", formik.values.country, formik.values.state],
-    queryFn: () =>
-      getDeliveryOptionsFn(
-        formik.values.state as string,
-        formik.values.country as string
-      ),
-    enabled: !!formik.values.state && !!formik.values.country,
+    queryKey: ["delivery-options", country, state],
+    queryFn: () => getDeliveryOptionsFn(state as string, country as string),
+    enabled: !!state && !!country,
   });
 
   // Calculate the total amount to be paid
