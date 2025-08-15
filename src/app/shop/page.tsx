@@ -70,7 +70,7 @@ const ShopPage = async ({ searchParams }: ShopPageProps) => {
   const name = params?.name || "";
 
   const startPrice = params?.startPrice || "0";
-  const endPrice = params?.endPrice || "60000";
+  const endPrice = params?.endPrice || "200000";
   const sort = params?.sort || "default";
   const sortBy = params?.sortBy || "";
   const sortDirection = params?.sortDirection || "";
