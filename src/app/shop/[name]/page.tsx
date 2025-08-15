@@ -95,16 +95,62 @@ export default async function ShopProductPage({
   return (
     <>
       <Header />
-      <PageHeader
-        title={`${product?.name || "Product Detail"}`}
-        pages={[
-          "Shop",
-          `${product?.category?.name || "Product Detail"}`,
-          `${product?.name || "Product Detail"}`,
-        ]}
-      />
-      <ProductDetails product={product} />
-      <RelatedProducts title="Related Products" />
+      {product ? (
+        <>
+          <PageHeader
+            title={product.name}
+            pages={[
+              "Shop",
+              product.category?.name || "Product Detail",
+              product.name,
+            ]}
+          />
+          <ProductDetails product={product} />
+          <RelatedProducts title="Related Products" />
+        </>
+      ) : (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "60vh",
+            padding: "2rem",
+            textAlign: "center",
+          }}
+        >
+          <h1
+            style={{ fontSize: "2rem", marginBottom: "1rem", color: "#1E1E1E" }}
+          >
+            Product Not Found
+          </h1>
+          <p
+            style={{
+              fontSize: "1.1rem",
+              color: "#686868",
+              marginBottom: "2rem",
+            }}
+          >
+            Sorry, the product you're looking for doesn't exist or has been
+            removed.
+          </p>
+          <a
+            href="/shop"
+            style={{
+              padding: "12px 24px",
+              backgroundColor: "#97a97c",
+              color: "white",
+              textDecoration: "none",
+              borderRadius: "25px",
+              fontSize: "1rem",
+              fontWeight: "500",
+            }}
+          >
+            Back to Shop
+          </a>
+        </div>
+      )}
       <Footer />
     </>
   );
