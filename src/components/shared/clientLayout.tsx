@@ -6,6 +6,7 @@ import { setLogoutHandler } from "@/utils/logoutHandler";
 import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { useAuth } from "@/features/auth/useAuth";
+import { ActiveDiscountProvider } from "@/features/discount/ActiveDiscountContext";
 
 export default function ClientLayout({
   children,
@@ -24,5 +25,5 @@ export default function ClientLayout({
     });
   }, [items, wishlist, router, logout]);
 
-  return <>{children}</>;
+  return <ActiveDiscountProvider>{children}</ActiveDiscountProvider>;
 }

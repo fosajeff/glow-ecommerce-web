@@ -3,6 +3,8 @@
 import EmptyItem from "@/components/shared/emptyItem";
 import ProductCard from "@/components/shared/productCard";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import TopBanner from "@/components/shared/TopBanner";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { getOnlineStockFn } from "@/features/product/productApi";
 import { IProduct, IProductCategory, IProductQueryParams } from "@/utils/types";
 import {
@@ -59,6 +61,7 @@ const ShopSection = ({
   const searchParams = useSearchParams();
   const isMobile = useBreakpointValue({ base: true, md: false });
   const queryClient = useQueryClient();
+  const activeDiscountContext = useActiveDiscount();
 
   // State for client-side filtering
   const [filters, setFilters] = useState<IProductQueryParams>(initialFilters);
@@ -284,6 +287,7 @@ const ShopSection = ({
 
   return (
     <>
+      <TopBanner discount={activeDiscountContext?.activeDiscount} />
       <SectionWrapper bg="white">
         <Stack width={"full"} py={6} spaceY={4}>
           <HStack justify={"space-between"}>
