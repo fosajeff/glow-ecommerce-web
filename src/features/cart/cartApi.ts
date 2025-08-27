@@ -69,3 +69,9 @@ export const webOrderSaleFn = async (payload: {
   );
   return response.data;
 };
+
+// Fetch backend-driven cart totals (subtotal, discount, vat, total)
+export const getCartRecalculateFn = async () => {
+  const response = await API.get<GenericResponse<any>>("/carts/recalculate");
+  return response.data;
+};

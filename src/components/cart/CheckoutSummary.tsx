@@ -1,0 +1,127 @@
+import React from "react";
+import { Box, HStack, Text, Stack } from "@chakra-ui/react";
+
+interface CheckoutSummaryProps {
+  subtotal: number;
+  vat?: number;
+  discountAmount?: number;
+  deliveryFee?: number | null;
+  deliveryFeeLabel?: string;
+  total?: number;
+  selectedShippingMethod?: any;
+}
+
+const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
+  subtotal,
+  vat,
+  deliveryFee,
+  deliveryFeeLabel = "Delivery fee",
+  total,
+  discountAmount,
+  selectedShippingMethod,
+}) => {
+  return (
+    <Stack gap={0.5} separator={<Box height={"1px"} bg={"gray.50"} />}>
+      <HStack justifyContent="space-between" mb={2}>
+        <Text
+          fontWeight={400}
+          color="#575757"
+          fontSize={{ base: "12px", sm: "14px" }}
+        >
+          Sub total
+        </Text>
+        <Text
+          fontWeight={600}
+          color="#1E1E1E"
+          fontSize={{ base: "14px", sm: "16px" }}
+        >
+          ₦{subtotal?.toLocaleString() || 0}
+        </Text>
+      </HStack>
+
+      {discountAmount && discountAmount > 0 && (
+        <HStack justifyContent="space-between" mb={2}>
+          <Text
+            fontWeight={400}
+            color="#575757"
+            fontSize={{ base: "12px", sm: "14px" }}
+          >
+            Discount
+          </Text>
+          <Box
+            px={2}
+            py={0.5}
+            bg="green.100"
+            color="green.700"
+            borderRadius="md"
+            fontWeight={600}
+            fontSize={{ base: "12px", sm: "14px" }}
+          >
+            You saved ₦{discountAmount.toLocaleString()}
+          </Box>
+        </HStack>
+      )}
+
+      {vat !== undefined && (
+        <HStack justifyContent="space-between" mb={2}>
+          <Text
+            fontWeight={400}
+            color="#575757"
+            fontSize={{ base: "12px", sm: "14px" }}
+          >
+            VAT
+          </Text>
+          <Text
+            fontWeight={600}
+            color="#1E1E1E"
+            fontSize={{ base: "14px", sm: "16px" }}
+          >
+            ₦{vat?.toLocaleString()}
+          </Text>
+        </HStack>
+      )}
+
+      <HStack justifyContent="space-between" mb={2}>
+        <Text
+          fontWeight={400}
+          color="#575757"
+          fontSize={{ base: "12px", sm: "14px" }}
+        >
+          {selectedShippingMethod
+            ? deliveryFeeLabel
+            : "Delivery fees not added yet"}
+        </Text>
+        {selectedShippingMethod && (
+          <Text
+            fontWeight={600}
+            color="#1E1E1E"
+            fontSize={{ base: "14px", sm: "16px" }}
+          >
+            ₦{deliveryFee?.toLocaleString()}
+          </Text>
+        )}
+      </HStack>
+
+      {selectedShippingMethod && (
+        <HStack justifyContent="space-between" mb={2}>
+          <Text
+            fontWeight={600}
+            color="#575757"
+            fontSize={{ base: "14px", sm: "16px" }}
+          >
+            Total
+          </Text>
+          <Text
+            fontWeight={600}
+            color="#1E1E1E"
+            fontSize={{ base: "16px", sm: "18px" }}
+          >
+            ₦{total?.toLocaleString() || 0}
+          </Text>
+        </HStack>
+      )}
+    </Stack>
+  );
+};
+
+export default CheckoutSummary;

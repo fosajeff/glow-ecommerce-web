@@ -17,6 +17,8 @@ import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
 import ProgressLink from "./progressLink";
+import PriceDisplay from "./PriceDisplay";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 interface Props {
   product: IProduct;
@@ -39,6 +41,8 @@ const ProductCard = ({ product }: Props) => {
 
   const { updateQuantityToCart, isInCart, getItemQuantity, isAdding } =
     useCart();
+
+  const activeDiscountContext = useActiveDiscount();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -132,15 +136,13 @@ const ProductCard = ({ product }: Props) => {
               justify={"space-between"}
               itemProp="offers"
             >
-              <Text
-                fontWeight="700"
-                fontSize={{ base: "18px", sm: "20px", md: "22px" }}
-                lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
-                letterSpacing={"4%"}
-                itemProp="price"
-              >
-                ₦{price?.toLocaleString()}
-              </Text>
+              <PriceDisplay
+                price={price}
+                activeDiscount={activeDiscountContext?.activeDiscount}
+                discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                  price
+                )}
+              />
 
               {Number(product?.rating) > 0 && (
                 <HStack gap={1}>

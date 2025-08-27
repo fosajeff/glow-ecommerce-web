@@ -1,5 +1,9 @@
 "use client";
 
+import { useAuth } from "@/features/auth/useAuth";
+import { useCart } from "@/features/cart/useCart";
+import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import { IProduct } from "@/utils/types";
 import {
   Box,
   Button,
@@ -7,29 +11,25 @@ import {
   HStack,
   Image,
   Input,
+  Skeleton,
   Spinner,
   Stack,
   Text,
-  VStack,
 } from "@chakra-ui/react";
-import React from "react";
-import { CartItem } from "./cartItem";
-import { useCart } from "@/features/cart/useCart";
-import { IProduct } from "@/utils/types";
-import { useAuth } from "@/features/auth/useAuth";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
-import { useQuery } from "@tanstack/react-query";
-import { getCartsFn } from "@/features/cart/cartApi";
+import { CartItem } from "./cartItem";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
-  const { clearCart, isClearing, cart, totalItems } = useCart();
+  const { clearCart, isClearing, cart, totalItems, isLoading } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
+  const activeDiscountContext = useActiveDiscount();
 
   // const cartQuery = useQuery({
   //   queryKey: ["cart"],
@@ -38,8 +38,14 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
   // });
 
   // Calculate total price
-  const totalPrice = cart?.reduce((sum: any, item: any) => {
-    return sum + item?.stock?.price * item?.quantity;
+  const subTotal = cart?.reduce((sum: any, item: any) => {
+    return (
+      sum +
+      (activeDiscountContext?.activeDiscount
+        ? activeDiscountContext.getDiscountProductPrice(item?.stock?.price ?? 0)
+        : item?.stock?.price ?? 0) *
+        item?.quantity
+    );
   }, 0);
 
   return (
@@ -96,22 +102,34 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
             >
               Summary
             </Text>
-            <HStack justify={"space-between"}>
-              <Text
-                fontWeight={400}
-                color={"#575757"}
-                fontSize={{ base: "14px", sm: "16px" }}
-              >
-                Sub total
-              </Text>
-              <Text
-                fontWeight={600}
-                color={"#1E1E1E"}
-                fontSize={{ base: "16px", sm: "18px" }}
-              >
-                ₦{totalPrice?.toLocaleString()}
-              </Text>
-            </HStack>
+            {isLoading ? (
+              Array.from(Array(1)).map((_, i) => (
+                <HStack key={i} align={"flex-start"} gap="5">
+                  <Skeleton height={5} width={5} borderRadius={"full"} />
+                  <Stack flex="1" gap={4}>
+                    <Skeleton height="4" width="40%" />
+                    <Skeleton height="4" />
+                  </Stack>
+                </HStack>
+              ))
+            ) : (
+              <HStack justify={"space-between"}>
+                <Text
+                  fontWeight={400}
+                  color={"#575757"}
+                  fontSize={{ base: "14px", sm: "16px" }}
+                >
+                  Sub total
+                </Text>
+                <Text
+                  fontWeight={600}
+                  color={"#1E1E1E"}
+                  fontSize={{ base: "16px", sm: "18px" }}
+                >
+                  ₦{subTotal?.toLocaleString()}
+                </Text>
+              </HStack>
+            )}
             <Text
               fontWeight={400}
               color={"#575757"}
