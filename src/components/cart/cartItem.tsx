@@ -21,6 +21,8 @@ import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { toaster } from "../ui/toaster";
 import { useAuth } from "@/features/auth/useAuth";
+import PriceDisplay from "../shared/PriceDisplay";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 type Props = {
   product: any;
@@ -41,6 +43,8 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
     increaseQuantity,
     decreaseQuantity,
   } = useCart();
+
+  const activeDiscountContext = useActiveDiscount();
   const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const inWishlist = isInWishlist(productId);
@@ -222,16 +226,13 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
           </IconButton>
         </Flex>
         <Flex justify={"space-between"}>
-          <Text
-            color={"#1E1E1E"}
-            fontWeight={600}
-            fontSize={{ base: "16px", sm: "16px", md: "20px" }}
-          >
-            {" "}
-            ₦
-            {product?.stock?.price?.toLocaleString() ||
-              product?.stock?.totalPrice?.toLocaleString()}
-          </Text>
+          <PriceDisplay
+            price={product?.stock?.price}
+            activeDiscount={activeDiscountContext?.activeDiscount}
+            discountPrice={activeDiscountContext?.getDiscountProductPrice(
+              product?.stock?.price
+            )}
+          />
 
           {isWishlist ? (
             <Button

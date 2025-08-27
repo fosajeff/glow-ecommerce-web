@@ -3,6 +3,8 @@
 import EmptyItem from "@/components/shared/emptyItem";
 import ProductCard from "@/components/shared/productCard";
 import SectionWrapper from "@/components/shared/sectionWrapper";
+import TopBanner from "@/components/shared/TopBanner";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { getOnlineStockFn } from "@/features/product/productApi";
 import { IProduct, IProductCategory, IProductQueryParams } from "@/utils/types";
 import {
@@ -59,6 +61,7 @@ const ShopSection = ({
   const searchParams = useSearchParams();
   const isMobile = useBreakpointValue({ base: true, md: false });
   const queryClient = useQueryClient();
+  const activeDiscountContext = useActiveDiscount();
 
   // State for client-side filtering
   const [filters, setFilters] = useState<IProductQueryParams>(initialFilters);
@@ -249,7 +252,7 @@ const ShopSection = ({
     handleFilterChange({
       category: isProdutCateory ? filters.category : "",
       startPrice: "0",
-      endPrice: "60000",
+      endPrice: "200000",
       sort: "default",
     });
     if (isMobile) setOpenMenu(false);
@@ -284,6 +287,7 @@ const ShopSection = ({
 
   return (
     <>
+      <TopBanner discount={activeDiscountContext?.activeDiscount} />
       <SectionWrapper bg="white">
         <Stack width={"full"} py={6} spaceY={4}>
           <HStack justify={"space-between"}>
@@ -573,7 +577,7 @@ const ShopSection = ({
                 maxW="md"
                 value={[+filters.startPrice!, +filters.endPrice!]}
                 min={0}
-                max={60000}
+                max={200000}
                 step={500}
                 onValueChange={(val) => handleSliderChange(val.value)}
                 minStepsBetweenThumbs={8}
@@ -1023,7 +1027,7 @@ const ShopSection = ({
                     maxW="md"
                     value={[+filters.startPrice!, +filters.endPrice!]}
                     min={0}
-                    max={60000}
+                    max={200000}
                     step={500}
                     onValueChange={(val) =>
                       handleFilterChange({

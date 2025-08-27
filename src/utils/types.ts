@@ -352,3 +352,16 @@ export interface IReviewResponse
 
 export interface IBranchesResponse
   extends GenericResponse<DataResponse<IBranch[]>> {}
+
+export interface IDiscount {
+  name: string;
+  description: string | null;
+  type: "PERCENTAGE" | "AMOUNT";
+  percentage: number;
+  amount: number | null;
+  scope: "ALL_PRODUCTS" | "CATEGORIES" | "PRODUCTS";
+  enabled: boolean;
+}
+
+export interface IDiscountResponse
+  extends GenericResponse<DataResponse<IDiscount[]>> {}

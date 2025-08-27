@@ -34,6 +34,10 @@ import { useFormik } from "formik";
 import { TbReload } from "react-icons/tb";
 import { Inter } from "next/font/google";
 import DisclaimerModal from "../shared/disclaimerModal";
+import CheckoutSummary from "./CheckoutSummary";
+import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import PriceDisplay from "../shared/PriceDisplay";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 type Props = {};
 
@@ -65,6 +69,15 @@ const ShippingAndCheckout = ({}: Props) => {
     queryFn: getAddressesFn,
   });
 
+  const activeDiscountContext = useActiveDiscount();
+
+  const [mockFetchDeliveryFee, setMockFetchDeliveryFee] = useState(false);
+  const { data: cartTotals, isLoading: isCartLoading } = useCartRecalculate();
+  const subtotal = cartTotals?.data?.subtotal || 0;
+  const vat = cartTotals?.data?.vat || 0;
+  const discountAmount = cartTotals?.data?.discountAmount || 0;
+  const total = cartTotals?.data?.total || 0;
+
   const defaultAddress =
     addressesData?.data?.data?.find((address) => address.default) ||
     addressesData?.data?.data?.[0];
@@ -86,6 +99,15 @@ const ShippingAndCheckout = ({}: Props) => {
     setCountry(defaultAddress?.country as string);
     setSelectedAddress(defaultAddress as ICustomerAddress);
   }, [defaultAddress]);
+
+  useEffect(() => {
+    if (mockFetchDeliveryFee) {
+      const timeout = setTimeout(() => {
+        setMockFetchDeliveryFee(false);
+      }, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [mockFetchDeliveryFee]);
 
   const handleAddressChange = (value: string) => {
     // Find the selected address from options
@@ -185,9 +207,9 @@ const ShippingAndCheckout = ({}: Props) => {
   });
 
   // Calculate total price
-  const totalPrice = cart?.reduce((sum: any, item: any) => {
-    return sum + item?.stock?.price * item?.quantity;
-  }, 0);
+  // const totalPrice = cart?.reduce((sum: any, item: any) => {
+  //   return sum + item?.stock?.price * item?.quantity;
+  // }, 0);
 
   const paymentMethod = [
     {
@@ -224,20 +246,16 @@ const ShippingAndCheckout = ({}: Props) => {
     isLoading: deliveryOptionsLoading,
     refetch,
   } = useQuery({
-    queryKey: ["delivery-options", formik.values.country, formik.values.state],
-    queryFn: () =>
-      getDeliveryOptionsFn(
-        formik.values.state as string,
-        formik.values.country as string
-      ),
-    enabled: !!formik.values.state && !!formik.values.country,
+    queryKey: ["delivery-options", country, state],
+    queryFn: () => getDeliveryOptionsFn(state as string, country as string),
+    enabled: !!state && !!country,
   });
 
-  // Calculate the total amount to be paid
-  const sumTotalAmount =
-    totalPrice +
-    (selectedShippingMethod?.amount || 0) +
-    (deliveryOptionsData?.data?.vat || 0);
+  // // Calculate the total amount to be paid
+  // const sumTotalAmount =
+  //   totalPrice +
+  //   (selectedShippingMethod?.amount || 0) +
+  //   (deliveryOptionsData?.data?.vat || 0);
 
   const webOrderSaleMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -320,6 +338,7 @@ const ShippingAndCheckout = ({}: Props) => {
 
   const handleMethodSelect = (method: IDeliveryOption) => {
     setShippingMethod(method);
+    setMockFetchDeliveryFee(true);
     setExpandedDeliveryType(method.type as DeliveryType);
   };
 
@@ -373,15 +392,18 @@ const ShippingAndCheckout = ({}: Props) => {
                     </Text>
                     {addressesOptions!?.length > 1 && (
                       <Button
-                        borderRadius={"3xl"}
-                        px={6}
-                        color={"#1E1E1E"}
+                        variant="plain"
+                        color="primary"
                         fontWeight={600}
-                        variant={"outline"}
-                        fontSize={{ base: "12px", sm: "16px" }}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                        px={0}
+                        py={0}
+                        minWidth={0}
+                        height="fit-content"
+                        textDecoration="underline"
                         onClick={() => setChangeAddressOpen(true)}
                       >
-                        Change
+                        Update shipping address
                       </Button>
                     )}
                   </HStack>
@@ -1038,14 +1060,23 @@ const ShippingAndCheckout = ({}: Props) => {
                         </Text>
 
                         <HStack gap={6}>
-                          <Text
+                          {/* <Text
                             color={"#1E1E1E"}
                             fontWeight={600}
                             fontSize={{ base: "14px", sm: "16px" }}
                           >
                             {" "}
                             ₦{cart?.stock?.price?.toLocaleString()}
-                          </Text>
+                          </Text> */}
+                          <PriceDisplay
+                            price={cart?.stock?.price}
+                            activeDiscount={
+                              activeDiscountContext?.activeDiscount
+                            }
+                            discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                              cart?.stock?.price
+                            )}
+                          />
                           <Text
                             color={"#575757"}
                             fontWeight={500}
@@ -1097,7 +1128,30 @@ const ShippingAndCheckout = ({}: Props) => {
                   >
                     Summary
                   </Text>
-                  <Stack
+
+                  {isCartLoading || mockFetchDeliveryFee ? (
+                    Array.from(Array(3)).map((_, i) => (
+                      <HStack key={i} align={"flex-start"} gap="5">
+                        <Skeleton height={5} width={5} borderRadius={"full"} />
+                        <Stack flex="1" gap={4}>
+                          <Skeleton height="4" width="40%" />
+                          <Skeleton height="4" />
+                        </Stack>
+                      </HStack>
+                    ))
+                  ) : (
+                    <CheckoutSummary
+                      subtotal={subtotal}
+                      vat={vat}
+                      discountAmount={discountAmount}
+                      deliveryFee={selectedShippingMethod?.amount ?? undefined}
+                      selectedShippingMethod={selectedShippingMethod}
+                      deliveryFeeLabel="Delivery Fee"
+                      total={total + (selectedShippingMethod?.amount ?? 0)}
+                    />
+                  )}
+
+                  {/* <Stack
                     gap={0.5}
                     separator={<Box height={"1px"} bg={"gray.50"} />}
                   >
@@ -1176,7 +1230,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         </Text>
                       </HStack>
                     )}
-                  </Stack>
+                  </Stack> */}
                 </Stack>
               </Stack>
               {/* Place order */}

@@ -1,52 +1,59 @@
 "use client";
 
 import {
+  Badge,
   Box,
-  Flex,
-  HStack,
-  Image,
-  Input,
-  Stack,
-  Text,
   Button,
-  Link,
-  Icon,
-  IconButton,
-  Drawer,
-  Portal,
+  Center,
   CloseButton,
   Collapsible,
-  Badge,
+  Drawer,
+  Flex,
   HoverCard,
-  Center,
-  Spinner,
+  HStack,
+  Icon,
+  IconButton,
+  Image,
+  Input,
+  Portal,
   Separator,
+  Spinner,
+  Stack,
+  Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import React, { ReactNode, Suspense, useEffect, useRef, useState } from "react";
-import { InputGroup } from "../ui/input-group";
-import { IoClose, IoSearchOutline } from "react-icons/io5";
-import { MenuRoot, MenuContent, MenuItem, MenuTrigger } from "../ui/menu";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { motion } from "framer-motion";
+import { usePathname, useSearchParams } from "next/navigation";
+import React, {
+  ReactNode,
+  Suspense,
+  use,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { IoIosArrowDown } from "react-icons/io";
-import { m, motion } from "framer-motion";
-import HeaderWrapper from "../home/headerWrapper";
+import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { RxHamburgerMenu } from "react-icons/rx";
+import HeaderWrapper from "../home/headerWrapper";
+import { InputGroup } from "../ui/input-group";
+import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from "../ui/menu";
 
+import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
-import HeaderHoverCard from "./headerHoverCard";
-import { IProduct } from "@/utils/types";
-import { useDebounce } from "use-debounce";
-import { useQuery } from "@tanstack/react-query";
+import { getActiveDiscountFn } from "@/features/discount/discountApi";
 import {
   getOnlineStockFn,
   getProductCategoriesFn,
 } from "@/features/product/productApi";
-import { useAuth } from "@/features/auth/useAuth";
-import NextLink from "next/link";
 import { useWishlist } from "@/features/wishlist/useWishlist";
+import { IProduct } from "@/utils/types";
+import { useQuery } from "@tanstack/react-query";
 import { GoTriangleDown } from "react-icons/go";
+import { useDebounce } from "use-debounce";
+import HeaderHoverCard from "./headerHoverCard";
 import ProgressLink from "./progressLink";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 const Header = () => {
   const pathname = usePathname();
@@ -62,6 +69,8 @@ const Header = () => {
   const { totalItems, syncLocalCartToServer, items } = useCart();
   const { syncLocalWishlist } = useWishlist();
   const { isAuthenticated, user } = useAuth();
+  const activeDiscountContext = useActiveDiscount();
+  const activeDiscount = activeDiscountContext?.activeDiscount;
 
   const hasSyncedRef = useRef(false);
 
@@ -80,6 +89,26 @@ const Header = () => {
   });
 
   const categories = categoriesResponse?.data?.data || [];
+
+  const getDiscountBannerText = () => {
+    if (!activeDiscount || !activeDiscount.enabled) {
+      return "Welcome! Shop our wholesale deals and get amazing discounts";
+    }
+
+    const discountValue =
+      activeDiscount.type === "PERCENTAGE"
+        ? `${activeDiscount.percentage}% OFF`
+        : `₦${activeDiscount.amount?.toLocaleString()} OFF`;
+
+    const scopeText =
+      activeDiscount.scope === "ALL_PRODUCTS"
+        ? "ALL PRODUCTS"
+        : activeDiscount.scope === "CATEGORIES"
+        ? "SELECTED CATEGORIES"
+        : "SELECTED PRODUCTS";
+
+    return `${discountValue} ${scopeText} - ${activeDiscount.name.toUpperCase()}`;
+  };
 
   const skinCareOptions = categories
     ?.filter((cat) => cat.type === "SKINCARE")
@@ -176,7 +205,7 @@ const Header = () => {
       // mb={"500px"}
     >
       {/* DISCOUNT NOTICE */}
-      {isBannerOpen && (
+      {isBannerOpen && activeDiscount && activeDiscount.enabled && (
         <Flex
           as="section"
           aria-label="Special offer"
@@ -212,7 +241,7 @@ const Header = () => {
                 color={"white"}
                 textTransform={"uppercase"}
               >
-                Welcome! Shop our wholesale deals and get amazing discounts
+                {getDiscountBannerText()}
               </Text>
               <Box
                 role="presentation"
@@ -444,7 +473,27 @@ const Header = () => {
               flexShrink={0}
             >
               <NavLink title="Home" href="/" />
-              <NavLink title="Shop" href="/shop" />
+              <Box position="relative" display="inline-block">
+                <NavLink title="Shop" href="/shop" />
+                {activeDiscount?.percentage && (
+                  <Badge
+                    position="absolute"
+                    top={-3}
+                    right={-8}
+                    bg="red.400"
+                    color="white"
+                    borderRadius="md"
+                    fontSize="10px"
+                    fontWeight="600"
+                    px={1.5}
+                    py={0.5}
+                    zIndex={1}
+                    letterSpacing="tight"
+                  >
+                    Flash Sale
+                  </Badge>
+                )}
+              </Box>
               <Suspense fallback={<NavLink title="Skin care" href="#" />}>
                 <NavLinkMenu title="Skin care" links={skinCareOptions} />
               </Suspense>
@@ -740,6 +789,8 @@ const MobileMenuItem = ({
     );
   }
 
+  const activeDiscountContext = useActiveDiscount();
+  const activeDiscount = activeDiscountContext?.activeDiscount;
   return (
     <ProgressLink href={mobileMenu.path}>
       <Box
@@ -757,8 +808,27 @@ const MobileMenuItem = ({
         borderLeft={isActiveItem ? "2px solid #97a97c" : "none"}
         display={"flex"}
         alignItems={"center"}
+        position="relative"
       >
         {mobileMenu.label}
+        {mobileMenu.label === "Shop" && activeDiscount?.percentage && (
+          <Badge
+            position="absolute"
+            top={1}
+            right={-3}
+            bg="red.400"
+            color="white"
+            borderRadius="md"
+            fontSize="8px"
+            fontWeight="600"
+            px={1.5}
+            py={0.5}
+            zIndex={1}
+            letterSpacing="tight"
+          >
+            Flash Sale
+          </Badge>
+        )}
       </Box>
     </ProgressLink>
   );
