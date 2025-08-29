@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, HStack, Text, Stack } from "@chakra-ui/react";
+import { gramsToKg } from "@/utils/constants";
 
 interface CheckoutSummaryProps {
   subtotal: number;
@@ -8,12 +9,14 @@ interface CheckoutSummaryProps {
   deliveryFee?: number | null;
   deliveryFeeLabel?: string;
   total?: number;
+  totalWeight?: number;
   selectedShippingMethod?: any;
 }
 
 const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
   subtotal,
   vat,
+  totalWeight,
   deliveryFee,
   deliveryFeeLabel = "Delivery fee",
   total,
@@ -36,6 +39,23 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
           fontSize={{ base: "14px", sm: "16px" }}
         >
           ₦{subtotal?.toLocaleString() || 0}
+        </Text>
+      </HStack>
+
+      <HStack justifyContent="space-between" mb={2}>
+        <Text
+          fontWeight={400}
+          color="#575757"
+          fontSize={{ base: "12px", sm: "14px" }}
+        >
+          Total weight
+        </Text>
+        <Text
+          fontWeight={700}
+          color="#97a97c"
+          fontSize={{ base: "14px", sm: "16px" }}
+        >
+          {gramsToKg(totalWeight ?? 0)?.toLocaleString() || 0} kg
         </Text>
       </HStack>
 
