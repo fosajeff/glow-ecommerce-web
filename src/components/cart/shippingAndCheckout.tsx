@@ -77,6 +77,7 @@ const ShippingAndCheckout = ({}: Props) => {
   const vat = cartTotals?.data?.vat || 0;
   const discountAmount = cartTotals?.data?.discountAmount || 0;
   const total = cartTotals?.data?.total || 0;
+  const totalWeight = cartTotals?.data?.totalWeight || 0;
 
   const defaultAddress =
     addressesData?.data?.data?.find((address) => address.default) ||
@@ -1143,6 +1144,7 @@ const ShippingAndCheckout = ({}: Props) => {
                     <CheckoutSummary
                       subtotal={subtotal}
                       vat={vat}
+                      totalWeight={totalWeight}
                       discountAmount={discountAmount}
                       deliveryFee={selectedShippingMethod?.amount ?? undefined}
                       selectedShippingMethod={selectedShippingMethod}

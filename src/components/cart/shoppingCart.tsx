@@ -2,7 +2,6 @@
 
 import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
-import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
 import { IProduct } from "@/utils/types";
 import {
   Box,
@@ -20,16 +19,17 @@ import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
 import { CartItem } from "./cartItem";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { gramsToKg } from "@/utils/constants";
+import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
-  const { clearCart, isClearing, cart, totalItems, isLoading } = useCart();
+  const { clearCart, isClearing, cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
-  const activeDiscountContext = useActiveDiscount();
 
   // const cartQuery = useQuery({
   //   queryKey: ["cart"],
@@ -38,15 +38,22 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
   // });
 
   // Calculate total price
-  const subTotal = cart?.reduce((sum: any, item: any) => {
-    return (
-      sum +
-      (activeDiscountContext?.activeDiscount
-        ? activeDiscountContext.getDiscountProductPrice(item?.stock?.price ?? 0)
-        : item?.stock?.price ?? 0) *
-        item?.quantity
-    );
-  }, 0);
+  // const subTotal = cart?.reduce((sum: any, item: any) => {
+  //   return (
+  //     sum +
+  //     (activeDiscountContext?.activeDiscount
+  //       ? activeDiscountContext.getDiscountProductPrice(item?.stock?.price ?? 0)
+  //       : item?.stock?.price ?? 0) *
+  //       item?.quantity
+  //   );
+  // }, 0);
+  // const totalWeight = cart?.reduce((sum: any, item: any) => {
+  //   return sum + (item?.weight ?? 0) * item?.quantity;
+  // }, 0);
+
+  const { data: cartTotals, isFetching: isCartLoading } = useCartRecalculate();
+  const subtotal = cartTotals?.data?.subtotal || 0;
+  const totalWeight = cartTotals?.data?.totalWeight || 0;
 
   return (
     <Stack
@@ -102,7 +109,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
             >
               Summary
             </Text>
-            {isLoading ? (
+            {isCartLoading ? (
               Array.from(Array(1)).map((_, i) => (
                 <HStack key={i} align={"flex-start"} gap="5">
                   <Skeleton height={5} width={5} borderRadius={"full"} />
@@ -113,22 +120,40 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                 </HStack>
               ))
             ) : (
-              <HStack justify={"space-between"}>
-                <Text
-                  fontWeight={400}
-                  color={"#575757"}
-                  fontSize={{ base: "14px", sm: "16px" }}
-                >
-                  Sub total
-                </Text>
-                <Text
-                  fontWeight={600}
-                  color={"#1E1E1E"}
-                  fontSize={{ base: "16px", sm: "18px" }}
-                >
-                  ₦{subTotal?.toLocaleString()}
-                </Text>
-              </HStack>
+              <>
+                <HStack justify={"space-between"}>
+                  <Text
+                    fontWeight={400}
+                    color={"#575757"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                  >
+                    Total weight
+                  </Text>
+                  <Text
+                    fontWeight={700}
+                    color={"#97a97c"}
+                    fontSize={{ base: "16px", sm: "18px" }}
+                  >
+                    {gramsToKg(totalWeight ?? 0)?.toLocaleString()} kg
+                  </Text>
+                </HStack>
+                <HStack justify={"space-between"}>
+                  <Text
+                    fontWeight={400}
+                    color={"#575757"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                  >
+                    Sub total
+                  </Text>
+                  <Text
+                    fontWeight={600}
+                    color={"#1E1E1E"}
+                    fontSize={{ base: "16px", sm: "18px" }}
+                  >
+                    ₦{subtotal?.toLocaleString()}
+                  </Text>
+                </HStack>
+              </>
             )}
             <Text
               fontWeight={400}

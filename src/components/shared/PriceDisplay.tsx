@@ -20,12 +20,16 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
     <Box display="flex" alignItems="center">
       {activeDiscount ? (
         <>
-          <Text fontWeight="bold" fontSize="md" color="green.700">
+          <Text
+            fontWeight="bold"
+            fontSize={activeDiscount ? "xl" : "md"}
+            color="green.700"
+          >
             {currency}
             {discountPrice?.toLocaleString()}
           </Text>
           <Box display="flex" alignItems="center" ml={2}>
-            <Text fontSize="md" color="gray.500" textDecor="line-through">
+            <Text color="gray.500" textDecor="line-through">
               {currency}
               {price?.toLocaleString()}
             </Text>
