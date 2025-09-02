@@ -48,22 +48,14 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
         item?.quantity
     );
   }, 0);
-  const totalWeightFeCalculated = cart?.reduce((sum: any, item: any) => {
-    console.log("Weight", sum, item);
-    return sum + (item?.stock?.weight ?? 0) * item?.quantity;
-  }, 0);
+  // const totalWeightFeCalculated = cart?.reduce((sum: any, item: any) => {
+  //   return sum + (item?.stock?.weight ?? 0) * item?.quantity;
+  // }, 0);
 
   const { data: cartTotals, isFetching: isCartLoading } = useCartRecalculate();
   const subtotal = cartTotals?.data?.subtotal || subTotalFeCalculated || 0;
-  const totalWeight =
-    cartTotals?.data?.totalWeight || totalWeightFeCalculated || 0;
-
-  console.log({
-    subTotalFeCalculated,
-    totalWeightFeCalculated,
-    totalWeight,
-    isEqual: totalWeightFeCalculated === totalWeight,
-  });
+  // const totalWeight =
+  //   cartTotals?.data?.totalWeight || totalWeightFeCalculated || 0;
 
   return (
     <Stack
@@ -131,7 +123,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               ))
             ) : (
               <>
-                <HStack justify={"space-between"}>
+                {/* <HStack justify={"space-between"}>
                   <Text
                     fontWeight={400}
                     color={"#575757"}
@@ -146,7 +138,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                   >
                     {gramsToKg(totalWeight ?? 0)?.toLocaleString()} kg
                   </Text>
-                </HStack>
+                </HStack> */}
                 <HStack justify={"space-between"}>
                   <Text
                     fontWeight={400}
