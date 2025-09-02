@@ -13,6 +13,7 @@ interface CartItem {
     name: string;
     images: string[];
     quantity: number;
+    weight: number;
     price: number;
     currency: string;
     description: string;

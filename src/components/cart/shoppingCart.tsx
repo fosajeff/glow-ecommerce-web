@@ -18,9 +18,9 @@ import {
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
 import { CartItem } from "./cartItem";
-import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { gramsToKg } from "@/utils/constants";
 import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 type Props = {
   handleTabChange: (tab: string) => void;
@@ -30,6 +30,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
   const { clearCart, isClearing, cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
+  const activeDiscountContext = useActiveDiscount();
 
   // const cartQuery = useQuery({
   //   queryKey: ["cart"],
@@ -38,22 +39,31 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
   // });
 
   // Calculate total price
-  // const subTotal = cart?.reduce((sum: any, item: any) => {
-  //   return (
-  //     sum +
-  //     (activeDiscountContext?.activeDiscount
-  //       ? activeDiscountContext.getDiscountProductPrice(item?.stock?.price ?? 0)
-  //       : item?.stock?.price ?? 0) *
-  //       item?.quantity
-  //   );
-  // }, 0);
-  // const totalWeight = cart?.reduce((sum: any, item: any) => {
-  //   return sum + (item?.weight ?? 0) * item?.quantity;
-  // }, 0);
+  const subTotalFeCalculated = cart?.reduce((sum: any, item: any) => {
+    return (
+      sum +
+      (activeDiscountContext?.activeDiscount
+        ? activeDiscountContext.getDiscountProductPrice(item?.stock?.price ?? 0)
+        : item?.stock?.price ?? 0) *
+        item?.quantity
+    );
+  }, 0);
+  const totalWeightFeCalculated = cart?.reduce((sum: any, item: any) => {
+    console.log("Weight", sum, item);
+    return sum + (item?.stock?.weight ?? 0) * item?.quantity;
+  }, 0);
 
   const { data: cartTotals, isFetching: isCartLoading } = useCartRecalculate();
-  const subtotal = cartTotals?.data?.subtotal || 0;
-  const totalWeight = cartTotals?.data?.totalWeight || 0;
+  const subtotal = cartTotals?.data?.subtotal || subTotalFeCalculated || 0;
+  const totalWeight =
+    cartTotals?.data?.totalWeight || totalWeightFeCalculated || 0;
+
+  console.log({
+    subTotalFeCalculated,
+    totalWeightFeCalculated,
+    totalWeight,
+    isEqual: totalWeightFeCalculated === totalWeight,
+  });
 
   return (
     <Stack

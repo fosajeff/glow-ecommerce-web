@@ -9,6 +9,7 @@ interface WishlistItem {
     name: string;
     images: string[];
     quantity: number;
+    weight: number;
     currency: string;
     price: number;
     description: string;
