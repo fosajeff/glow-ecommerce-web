@@ -17,11 +17,18 @@ import {
 import React, { useEffect, useState } from "react";
 import { CustomSelect } from "../shared/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getDeliveryOptionsFn, webOrderSaleFn } from "@/features/cart/cartApi";
+import { getDeliveryOptionsFn, getGuestDeliveryOptionsFn, webOrderSaleFn } from "@/features/cart/cartApi";
 import { DeliveryType, ICustomerAddress, IDeliveryOption } from "@/utils/types";
 import { toaster } from "../ui/toaster";
 import { useCart } from "@/features/cart/useCart";
+import { useAuth } from "@/features/auth/useAuth";
+import {
+  guestCheckoutFn,
+  GuestCheckoutData,
+} from "@/features/cart/guestCheckoutApi";
+import { GuestCustomer } from "@/utils/types";
 import EmptyItem from "../shared/emptyItem";
+import GuestInformationForm from "./guestInformationForm";
 import { CustomDialog } from "../shared/dialog";
 import {
   createAddressFn,
@@ -62,6 +69,14 @@ const ShippingAndCheckout = ({}: Props) => {
 
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
+  const { isAuthenticated } = useAuth();
+
+  // Guest checkout state
+  const [isGuestMode, setIsGuestMode] = useState(!isAuthenticated);
+  const [guestInfo, setGuestInfo] = useState<GuestCustomer | null>(null);
+  const [guestCheckoutStep, setGuestCheckoutStep] = useState<
+    "info" | "shipping" | "payment"
+  >("info");
 
   // Get addresses
   const { data: addressesData, isLoading: isAddressLoading } = useQuery({
@@ -100,6 +115,25 @@ const ShippingAndCheckout = ({}: Props) => {
     setCountry(defaultAddress?.country as string);
     setSelectedAddress(defaultAddress as ICustomerAddress);
   }, [defaultAddress]);
+
+  // Handle authentication state changes
+  useEffect(() => {
+    setIsGuestMode(!isAuthenticated);
+    if (isAuthenticated) {
+      setGuestCheckoutStep("shipping");
+    } else {
+      setGuestCheckoutStep("info");
+    }
+  }, [isAuthenticated]);
+
+  // Update state and country for guest checkout
+  useEffect(() => {
+    if (guestInfo && !isAuthenticated) {
+      setState(guestInfo.state);
+      setCountry(guestInfo.country);
+      setGuestCheckoutStep("shipping");
+    }
+  }, [guestInfo, isAuthenticated]);
 
   useEffect(() => {
     if (mockFetchDeliveryFee) {
@@ -247,9 +281,34 @@ const ShippingAndCheckout = ({}: Props) => {
     isLoading: deliveryOptionsLoading,
     refetch,
   } = useQuery({
-    queryKey: ["delivery-options", country, state],
-    queryFn: () => getDeliveryOptionsFn(state as string, country as string),
-    enabled: !!state && !!country,
+    queryKey: [
+      isAuthenticated ? "delivery-options" : "guest-delivery-options",
+      country,
+      state,
+      ...(isAuthenticated ? [] : [cart])
+    ],
+    queryFn: () => {
+      if (isAuthenticated) {
+        return getDeliveryOptionsFn(state as string, country as string);
+      } else {
+        // Guest delivery options with cart items
+        if (!cart?.length) {
+          throw new Error("Cart is empty");
+        }
+        
+        const cartItems = cart.map((item: any) => ({
+          stock_id: item.stock.id,
+          quantity: item.quantity,
+        }));
+
+        return getGuestDeliveryOptionsFn(
+          state as string,
+          country as string,
+          cartItems
+        );
+      }
+    },
+    enabled: !!state && !!country && (!isAuthenticated ? !!cart?.length : true),
   });
 
   // // Calculate the total amount to be paid
@@ -289,22 +348,108 @@ const ShippingAndCheckout = ({}: Props) => {
     },
   });
 
+  // Guest checkout mutation
+  const guestCheckoutMutation = useMutation({
+    mutationFn: async (data: GuestCheckoutData) => {
+      const response = await guestCheckoutFn(data);
+      return response;
+    },
+    onSuccess: async (response) => {
+      try {
+        const paymentLink = response?.data?.paymentLink;
+
+        if (paymentLink) {
+          window.location.href = paymentLink;
+        }
+
+        queryClient.invalidateQueries({ queryKey: ["cart"] });
+      } catch (error) {
+        console.error("Error in guest checkout onSuccess:", error);
+        toaster.create({
+          type: "error",
+          title: "Error processing guest checkout",
+        });
+      }
+    },
+    onError: (error: any) => {
+      toaster.create({
+        type: "error",
+        title: error?.response?.data?.message || "Guest checkout failed",
+      });
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
+    },
+  });
+
   // Handle disclaimer modal flow
   const handlePlaceOrder = () => {
+    if (!isAuthenticated && !guestInfo) {
+      toaster.create({
+        type: "error",
+        title: "Please fill in your information first",
+        description: "Complete the guest information form to continue",
+      });
+      setGuestCheckoutStep("info");
+      return;
+    }
+
+    if (!selectedShippingMethod) {
+      toaster.create({
+        type: "error",
+        title: "Please select a shipping method",
+      });
+      return;
+    }
+
     setShowDisclaimerModal(true);
   };
 
   const handleDisclaimerAgree = () => {
     setShowDisclaimerModal(false);
-    // Proceed with original order placement
-    webOrderSaleMutation.mutate({
-      shippingAddressId: selectedShippingMethod?.id,
-      deliveryType: selectedShippingMethod?.type,
-    });
+
+    if (isAuthenticated) {
+      // Proceed with authenticated user order placement
+      webOrderSaleMutation.mutate({
+        shippingAddressId: selectedShippingMethod?.id,
+        deliveryType: selectedShippingMethod?.type,
+      });
+    } else {
+      // Proceed with guest checkout
+      if (!guestInfo) {
+        toaster.create({
+          type: "error",
+          title: "Guest information is missing",
+        });
+        return;
+      }
+
+      const guestCheckoutData: GuestCheckoutData = {
+        guestInfo: {
+          ...guestInfo,
+          deliveryType: selectedShippingMethod?.type || "",
+        },
+        cartItems: cart.map((item: any) => ({
+          stockId: item.stock.id,
+          quantity: item.quantity,
+        })),
+      };
+
+      guestCheckoutMutation.mutate(guestCheckoutData);
+    }
   };
 
   const handleDisclaimerCancel = () => {
     setShowDisclaimerModal(false);
+  };
+
+  // Handle guest information submission
+  const handleGuestInfoSubmit = (data: GuestCustomer) => {
+    setGuestInfo(data);
+    setGuestCheckoutStep("shipping");
+    toaster.create({
+      type: "success",
+      title: "Information saved successfully",
+      description: "You can now proceed to select shipping options",
+    });
   };
 
   const [selectedDeliveryType, setSelectedDeliveryType] =

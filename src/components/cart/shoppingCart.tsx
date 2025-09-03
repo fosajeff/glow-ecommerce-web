@@ -194,36 +194,63 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                 Apply
               </Button>
             </HStack>
-            <Button
-              borderRadius={"20px"}
-              color={"white"}
-              bg={"primary"}
-              fontSize={{ base: "14px", sm: "16px" }}
-              fontWeight={600}
-              onClick={() =>
-                isAuthenticated
-                  ? handleTabChange("Shipping")
-                  : router.push(`/signin?redirect=/cart?tab=shipping`)
-              }
-            >
-              Checkout ({totalItems})
-            </Button>
-          </Stack>
+            <Stack spaceY={2}>
+              {isAuthenticated ? (
+                <Button
+                  borderRadius={"20px"}
+                  color={"white"}
+                  bg={"primary"}
+                  fontSize={{ base: "14px", sm: "16px" }}
+                  fontWeight={600}
+                  onClick={() => handleTabChange("Shipping")}
+                >
+                  Checkout ({totalItems})
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    borderRadius={"20px"}
+                    color={"white"}
+                    bg={"primary"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    fontWeight={600}
+                    onClick={() => router.push("/guest-checkout")}
+                  >
+                    Checkout as Guest ({totalItems})
+                  </Button>
+                  <Button
+                    borderRadius={"20px"}
+                    color={"primary"}
+                    bg={"transparent"}
+                    border={"1px solid"}
+                    borderColor={"primary"}
+                    fontSize={{ base: "14px", sm: "16px" }}
+                    fontWeight={600}
+                    onClick={() =>
+                      router.push(`/signin?redirect=/cart?tab=shipping`)
+                    }
+                  >
+                    Sign In to Checkout
+                  </Button>
+                </>
+              )}
+            </Stack>
 
-          <Stack mt={4} spaceY={2}>
-            <HStack justify={"center"} gap={8}>
-              <Image src="/master.svg" width={"89px"} height={"16px"} />
-              <Image src="/visa.svg" width={"47px"} height={"16px"} />
-              <Image src="/verve.svg" width={"46px"} height={"16px"} />
-            </HStack>
-            <Text
-              textAlign={"center"}
-              fontWeight={400}
-              color={"#575757B2"}
-              fontSize={"14px"}
-            >
-              Supports multiple payment methods
-            </Text>
+            <Stack mt={4} spaceY={2}>
+              <HStack justify={"center"} gap={8}>
+                <Image src="/master.svg" width={"89px"} height={"16px"} />
+                <Image src="/visa.svg" width={"47px"} height={"16px"} />
+                <Image src="/verve.svg" width={"46px"} height={"16px"} />
+              </HStack>
+              <Text
+                textAlign={"center"}
+                fontWeight={400}
+                color={"#575757B2"}
+                fontSize={"14px"}
+              >
+                Supports multiple payment methods
+              </Text>
+            </Stack>
           </Stack>
         </Stack>
       </Flex>

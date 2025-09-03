@@ -59,6 +59,27 @@ export const getDeliveryOptionsFn = async (state: string, country: string) => {
   return response.data;
 };
 
+export const getGuestDeliveryOptionsFn = async (
+  state: string,
+  country: string,
+  cartItems: Array<{ stock_id: string; quantity: number }>
+) => {
+  const response = await API.post<IDeliveryOptionsResponse>(
+    `/sales/guest-delivery-options`,
+    {
+      state,
+      country,
+      cartItems: cartItems.map((item) => ({
+        stockId: item.stock_id,
+        quantity: item.quantity,
+      })),
+    },
+    { skipAuth: true }
+  );
+
+  return response.data;
+};
+
 export const webOrderSaleFn = async (payload: {
   shippingAddressId: string;
   deliveryType: string;
