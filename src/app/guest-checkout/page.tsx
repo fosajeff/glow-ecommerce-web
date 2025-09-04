@@ -24,13 +24,17 @@ import {
   GuestCheckoutData,
 } from "@/features/cart/guestCheckoutApi";
 import { getGuestDeliveryOptionsFn } from "@/features/cart/cartApi";
-import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import GuestInformationForm from "@/components/cart/guestInformationForm";
 import CheckoutSummary from "@/components/cart/CheckoutSummary";
 import DisclaimerModal from "@/components/shared/disclaimerModal";
+import PriceDisplay from "@/components/shared/PriceDisplay";
 import { toaster } from "@/components/ui/toaster";
 import EmptyItem from "@/components/shared/emptyItem";
+import Header from "@/components/shared/header";
+import Footer from "@/components/shared/footer";
+import { ClientRelatedProducts } from "@/components/shared/ClientRelatedProducts";
 
 type CheckoutStep = "information" | "shipping" | "payment";
 
@@ -102,7 +106,17 @@ const GuestCheckoutPage = () => {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
-  const { data: cartTotals, isLoading: isCartLoading } = useCartRecalculate();
+  
+  // Format cart items for API calls
+  const cartItems = cart?.map((item: any) => ({
+    stock_id: item.stock.id,
+    quantity: item.quantity,
+  })) || [];
+  
+  const { data: cartTotals, isLoading: isCartLoading } = useGuestCartRecalculate(
+    cartItems,
+    totalItems > 0
+  );
   const activeDiscountContext = useActiveDiscount();
 
   // State management
@@ -122,17 +136,16 @@ const GuestCheckoutPage = () => {
   // Delivery options query
   const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading } =
     useQuery({
-      queryKey: ["guest-delivery-options", guestInfo?.country, guestInfo?.state, cart],
+      queryKey: [
+        "guest-delivery-options",
+        guestInfo?.country,
+        guestInfo?.state,
+        cartItems,
+      ],
       queryFn: () => {
-        if (!guestInfo?.state || !guestInfo?.country || !cart?.length) {
+        if (!guestInfo?.state || !guestInfo?.country || !cartItems?.length) {
           throw new Error("Missing required data for delivery options");
         }
-        
-        // Format cart items for the API
-        const cartItems = cart.map((item: any) => ({
-          stock_id: item.stock.id,
-          quantity: item.quantity,
-        }));
 
         return getGuestDeliveryOptionsFn(
           guestInfo.state,
@@ -140,7 +153,7 @@ const GuestCheckoutPage = () => {
           cartItems
         );
       },
-      enabled: !!guestInfo?.state && !!guestInfo?.country && !!cart?.length,
+      enabled: !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
     });
 
   // Guest checkout mutation
@@ -182,17 +195,17 @@ const GuestCheckoutPage = () => {
   // Step progression handlers
   const handleGuestInfoSubmit = async (data: GuestCustomer) => {
     setGuestInfo(data);
-    
+
     // Invalidate delivery options query to force refetch with new guest info
     await queryClient.invalidateQueries({
-      queryKey: ["guest-delivery-options"]
+      queryKey: ["guest-delivery-options"],
     });
-    
+
     // Also refetch the specific query with new parameters
     queryClient.refetchQueries({
-      queryKey: ["guest-delivery-options", data.country, data.state, cart]
+      queryKey: ["guest-delivery-options", data.country, data.state, cartItems],
     });
-    
+
     setCurrentStep("shipping");
     toaster.create({
       type: "success",
@@ -255,7 +268,8 @@ const GuestCheckoutPage = () => {
       toaster.create({
         type: "info",
         title: "Editing information",
-        description: "Your previously entered details have been loaded for editing",
+        description:
+          "Your previously entered details have been loaded for editing",
       });
     } else if (currentStep === "payment") {
       setCurrentStep("shipping");
@@ -349,281 +363,370 @@ const GuestCheckoutPage = () => {
 
   if (totalItems === 0) {
     return (
-      <VStack py={10}>
-        <EmptyItem>Your cart is empty!</EmptyItem>
-        <Button onClick={handleBackToCart}>Go to Cart</Button>
-      </VStack>
+      <>
+        <Header />
+        <VStack py={10}>
+          <EmptyItem>Your cart is empty!</EmptyItem>
+          <Button onClick={handleBackToCart} bg="primary" color="white">
+            Go to Cart
+          </Button>
+        </VStack>
+        <Footer />
+      </>
     );
   }
 
   return (
-    <Box maxW="1200px" mx="auto" px={{ base: 4, md: 6 }} py={8}>
-      {/* Header */}
-      <HStack justify="space-between" mb={8}>
-        <VStack align="start" gap={1}>
-          <Text fontSize="2xl" fontWeight="bold" color="#1E1E1E">
-            Guest Checkout
-          </Text>
-          <Text fontSize="sm" color="#575757">
-            Complete your order without creating an account
-          </Text>
-        </VStack>
-        <Button variant="outline" borderRadius="3xl" onClick={handleBackToCart}>
-          Back to Cart
-        </Button>
-      </HStack>
+    <>
+      <Header />
+      <Box maxW="1200px" mx="auto" px={{ base: 2, sm: 4, md: 6 }} py={{ base: 4, sm: 8 }}>
+        {/* Header */}
+        <HStack justify="space-between" mb={{ base: 4, sm: 6, md: 8 }} flexWrap="wrap" gap={4}>
+          <VStack align="start" gap={1} flex="1" minW="0">
+            <Text fontSize={{ base: "xl", sm: "2xl" }} fontWeight="bold" color="#1E1E1E">
+              Guest Checkout
+            </Text>
+            <Text fontSize={{ base: "xs", sm: "sm" }} color="#575757">
+              Complete your order without creating an account
+            </Text>
+          </VStack>
+          <Button
+            bg="primary"
+            color="white"
+            borderRadius="3xl"
+            onClick={handleBackToCart}
+            _hover={{ opacity: 0.9 }}
+            size={{ base: "sm", sm: "md" }}
+            fontSize={{ base: "12px", sm: "14px" }}
+            flexShrink={0}
+          >
+            Back to Cart
+          </Button>
+        </HStack>
 
-      {/* Progress Stepper */}
-      <Box
-        mb={8}
-        p={6}
-        bg="gray.50"
-        borderRadius="3xl"
-        border="1px solid"
-        borderColor="gray.100"
-      >
-        <Flex align="center" justify="space-between">
-          <StepItem
-            index={0}
-            title="Information"
-            description="Your billing details"
-            isActive={currentStepIndex === 0}
-            isCompleted={currentStepIndex > 0}
-            isLast={false}
-          />
-          <StepItem
-            index={1}
-            title="Shipping"
-            description="Delivery options"
-            isActive={currentStepIndex === 1}
-            isCompleted={currentStepIndex > 1}
-            isLast={false}
-          />
-          <StepItem
-            index={2}
-            title="Payment"
-            description="Complete your order"
-            isActive={currentStepIndex === 2}
-            isCompleted={false}
-            isLast={true}
-          />
-        </Flex>
-      </Box>
-
-      {/* Main Content Flex Layout */}
-      <Flex
-        direction={{ base: "column", lg: "row" }}
-        gap={8}
-        align="flex-start"
-      >
-        {/* Main Content */}
-        <Box flex="1">
-          {currentStep === "information" && (
-            <GuestInformationForm
-              onSubmit={(data) => {
-                setGuestInfo(data);
-                setCurrentStep("shipping");
-              }}
-              initialData={guestInfo}
+        {/* Progress Stepper */}
+        <Box
+          mb={{ base: 4, sm: 6, md: 8 }}
+          p={{ base: 4, sm: 6 }}
+          bg="gray.50"
+          borderRadius="3xl"
+          border="1px solid"
+          borderColor="gray.100"
+        >
+          <Flex align="center" justify="space-between">
+            <StepItem
+              index={0}
+              title="Information"
+              description="Your billing details"
+              isActive={currentStepIndex === 0}
+              isCompleted={currentStepIndex > 0}
+              isLast={false}
             />
-          )}
+            <StepItem
+              index={1}
+              title="Shipping"
+              description="Delivery options"
+              isActive={currentStepIndex === 1}
+              isCompleted={currentStepIndex > 1}
+              isLast={false}
+            />
+            <StepItem
+              index={2}
+              title="Payment"
+              description="Complete your order"
+              isActive={currentStepIndex === 2}
+              isCompleted={false}
+              isLast={true}
+            />
+          </Flex>
+        </Box>
 
-          {currentStep === "shipping" && guestInfo && (
-            <Stack
-              border="1px solid #1E1E1E4D"
-              borderRadius="3xl"
-              gap={6}
-              p={5}
-            >
-              <HStack justify="space-between">
-                <Text
-                  color="#1E1E1E"
-                  fontWeight={700}
-                  fontSize={{ base: "18px", sm: "20px" }}
-                >
-                  Delivery Options
-                </Text>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  borderRadius="3xl"
-                  onClick={handleStepBack}
-                >
-                  Edit Information
-                </Button>
-              </HStack>
+        {/* Main Content Flex Layout */}
+        <Flex
+          direction={{ base: "column", lg: "row" }}
+          gap={{ base: 4, sm: 6, lg: 8 }}
+          align="flex-start"
+        >
+          {/* Main Content */}
+          <Box flex="1">
+            {currentStep === "information" && (
+              <GuestInformationForm
+                onSubmit={(data) => {
+                  setGuestInfo(data);
+                  setCurrentStep("shipping");
+                }}
+                initialData={guestInfo}
+              />
+            )}
 
-              {/* Show customer info */}
-              <Box bg="#F8F9FA" p={4} borderRadius="3xl">
-                <Text fontSize="sm" color="#575757" mb={2}>
-                  Delivering to:
-                </Text>
-                <Text fontWeight={600}>
-                  {guestInfo.firstName} {guestInfo.lastName}
-                </Text>
-                <Text fontSize="sm" color="#575757">
-                  {guestInfo.streetAddress}, {guestInfo.city}, {guestInfo.state}
-                  , {guestInfo.country}
-                </Text>
-              </Box>
+            {currentStep === "shipping" && guestInfo && (
+              <Stack
+                border="1px solid #1E1E1E4D"
+                borderRadius="3xl"
+                gap={6}
+                p={5}
+              >
+                <HStack justify="space-between">
+                  <Text
+                    color="#1E1E1E"
+                    fontWeight={700}
+                    fontSize={{ base: "18px", sm: "20px" }}
+                  >
+                    Delivery Options
+                  </Text>
+                  <Text
+                    as="button"
+                    fontWeight="bold"
+                    textDecoration="underline"
+                    color="primary"
+                    cursor="pointer"
+                    onClick={handleStepBack}
+                    _hover={{ opacity: 0.8 }}
+                  >
+                    Edit Information
+                  </Text>
+                </HStack>
 
-              {renderDeliveryOptions()}
-
-              {selectedDeliveryOption && (
-                <Button
-                  bg="primary"
-                  color="white"
-                  borderRadius="3xl"
-                  onClick={() => setCurrentStep("payment")}
-                  size="lg"
-                >
-                  Continue to Payment
-                </Button>
-              )}
-            </Stack>
-          )}
-
-          {currentStep === "payment" && guestInfo && selectedDeliveryOption && (
-            <Stack
-              border="1px solid #1E1E1E4D"
-              borderRadius="3xl"
-              gap={6}
-              p={5}
-            >
-              <HStack justify="space-between">
-                <Text
-                  color="#1E1E1E"
-                  fontWeight={700}
-                  fontSize={{ base: "18px", sm: "20px" }}
-                >
-                  Order Summary
-                </Text>
-                <Button variant="outline" size="sm" onClick={handleStepBack}>
-                  Change Delivery
-                </Button>
-              </HStack>
-
-              {/* Order Review */}
-              <VStack align="start" gap={4}>
-                <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
+                {/* Show customer info */}
+                <Box bg="#F8F9FA" p={4} borderRadius="3xl">
                   <Text fontSize="sm" color="#575757" mb={2}>
-                    Customer Information:
+                    Delivering to:
                   </Text>
                   <Text fontWeight={600}>
                     {guestInfo.firstName} {guestInfo.lastName}
                   </Text>
-                  <Text fontSize="sm">{guestInfo.email}</Text>
-                  <Text fontSize="sm">{guestInfo.phoneNumber}</Text>
-                </Box>
-
-                <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
-                  <Text fontSize="sm" color="#575757" mb={2}>
-                    Delivery Method:
-                  </Text>
-                  <Text fontWeight={600}>{selectedDeliveryOption.name}</Text>
-                  <Text fontSize="sm">
-                    ₦{(selectedDeliveryOption.amount || 0).toLocaleString()}
+                  <Text fontSize="sm" color="#575757">
+                    {guestInfo.streetAddress}, {guestInfo.city},{" "}
+                    {guestInfo.state}, {guestInfo.country}
                   </Text>
                 </Box>
 
-                <Button
-                  bg="primary"
-                  color="white"
-                  borderRadius="3xl"
-                  size="lg"
-                  width="full"
-                  onClick={handlePlaceOrder}
-                  loading={guestCheckoutMutation.isPending}
-                  loadingText="Processing order..."
-                >
-                  Place Order & Pay
-                </Button>
-              </VStack>
-            </Stack>
-          )}
-        </Box>
+                {renderDeliveryOptions()}
 
-        {/* Order Summary Sidebar */}
-        <Box minW={{ base: "full", lg: "400px" }}>
-          <Stack border="1px solid #1E1E1E4D" borderRadius="3xl" gap={4} p={5}>
-            <Text
-              color="#1E1E1E"
-              fontWeight={700}
-              fontSize={{ base: "16px", sm: "18px" }}
-            >
-              Order Summary ({totalItems} items)
-            </Text>
-
-            {isCartLoading ? (
-              Array.from(Array(2)).map((_, i) => (
-                <HStack key={i} align="flex-start" gap="5">
-                  <Skeleton height={16} width={16} borderRadius="md" />
-                  <Stack flex="1" gap={2}>
-                    <Skeleton height="4" width="60%" />
-                    <Skeleton height="3" width="40%" />
-                  </Stack>
-                </HStack>
-              ))
-            ) : (
-              <Stack spaceY={3}>
-                {cart?.slice(0, 3).map((item: any) => (
-                  <HStack key={item.id} gap={3}>
-                    <Box
-                      width="50px"
-                      height="50px"
-                      bg="#F5F5F5"
-                      borderRadius="md"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                    >
-                      <Text fontSize="xs" fontWeight="bold">
-                        {item.quantity}x
-                      </Text>
-                    </Box>
-                    <VStack align="start" gap={0} flex="1">
-                      <Text fontSize="sm" fontWeight={600} lineClamp={1}>
-                        {item.stock?.name}
-                      </Text>
-                      <Text fontSize="xs" color="#575757">
-                        ₦{item.stock?.price?.toLocaleString()}
-                      </Text>
-                    </VStack>
-                    <Text fontSize="sm" fontWeight={600}>
-                      ₦{(item.stock?.price * item.quantity)?.toLocaleString()}
-                    </Text>
-                  </HStack>
-                ))}
-                {cart.length > 3 && (
-                  <Text fontSize="sm" color="#575757" textAlign="center">
-                    +{cart.length - 3} more items
-                  </Text>
+                {selectedDeliveryOption && (
+                  <Button
+                    bg="primary"
+                    color="white"
+                    borderRadius="3xl"
+                    onClick={() => setCurrentStep("payment")}
+                    size="lg"
+                  >
+                    Continue to Payment
+                  </Button>
                 )}
               </Stack>
             )}
 
-            <CheckoutSummary
-              subtotal={subtotal}
-              vat={vat}
-              totalWeight={totalWeight}
-              discountAmount={discountAmount}
-              deliveryFee={selectedDeliveryOption?.amount}
-              selectedShippingMethod={selectedDeliveryOption}
-              deliveryFeeLabel="Delivery Fee"
-              total={total + (selectedDeliveryOption?.amount || 0)}
-            />
-          </Stack>
-        </Box>
-      </Flex>
+            {currentStep === "payment" &&
+              guestInfo &&
+              selectedDeliveryOption && (
+                <Stack
+                  border="1px solid #1E1E1E4D"
+                  borderRadius="3xl"
+                  gap={6}
+                  p={5}
+                >
+                  <HStack justify="space-between">
+                    <Text
+                      color="#1E1E1E"
+                      fontWeight={700}
+                      fontSize={{ base: "18px", sm: "20px" }}
+                    >
+                      Order Summary
+                    </Text>
+                    <Text
+                      as="button"
+                      fontWeight="bold"
+                      textDecoration="underline"
+                      color="primary"
+                      cursor="pointer"
+                      onClick={handleStepBack}
+                      _hover={{ opacity: 0.8 }}
+                    >
+                      Change Delivery
+                    </Text>
+                  </HStack>
 
-      {/* Disclaimer Modal */}
-      <DisclaimerModal
-        isOpen={showDisclaimerModal}
-        onClose={handleDisclaimerCancel}
-        onAgree={handleDisclaimerAgree}
-        isProcessing={guestCheckoutMutation.isPending}
-      />
-    </Box>
+                  {/* Order Review */}
+                  <VStack align="start" gap={4}>
+                    <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
+                      <Text fontSize="sm" color="#575757" mb={2}>
+                        Customer Information:
+                      </Text>
+                      <Text fontWeight={600}>
+                        {guestInfo.firstName} {guestInfo.lastName}
+                      </Text>
+                      <Text fontSize="sm">{guestInfo.email}</Text>
+                      <Text fontSize="sm">{guestInfo.phoneNumber}</Text>
+                    </Box>
+
+                    <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
+                      <Text fontSize="sm" color="#575757" mb={2}>
+                        Delivery Method:
+                      </Text>
+                      <Text fontWeight={600}>
+                        {selectedDeliveryOption.name}
+                      </Text>
+                      <Text fontSize="sm">
+                        ₦{(selectedDeliveryOption.amount || 0).toLocaleString()}
+                      </Text>
+                    </Box>
+
+                    <Button
+                      bg="primary"
+                      color="white"
+                      borderRadius="3xl"
+                      size="lg"
+                      width="full"
+                      onClick={handlePlaceOrder}
+                      loading={guestCheckoutMutation.isPending}
+                      loadingText="Processing order..."
+                    >
+                      Place Order & Pay
+                    </Button>
+                  </VStack>
+                </Stack>
+              )}
+          </Box>
+
+          {/* Order Summary Sidebar */}
+          <Box minW={{ base: "full", lg: "400px" }} width={{ base: "100%", lg: "auto" }}>
+            <Stack
+              border="1px solid #1E1E1E4D"
+              borderRadius="3xl"
+              gap={4}
+              p={{ base: 4, sm: 5 }}
+            >
+              <Text
+                color="#1E1E1E"
+                fontWeight={700}
+                fontSize={{ base: "16px", sm: "18px" }}
+              >
+                Order Summary ({totalItems} items)
+              </Text>
+
+              {isCartLoading ? (
+                Array.from(Array(2)).map((_, i) => (
+                  <HStack key={i} align="flex-start" gap="5">
+                    <Skeleton height={16} width={16} borderRadius="md" />
+                    <Stack flex="1" gap={2}>
+                      <Skeleton height="4" width="60%" />
+                      <Skeleton height="3" width="40%" />
+                    </Stack>
+                  </HStack>
+                ))
+              ) : (
+                <Stack spaceY={3}>
+                  {cart?.slice(0, 3).map((item: any) => (
+                    <HStack key={item.id} gap={3}>
+                      <Box
+                        width="60px"
+                        height="60px"
+                        borderRadius="md"
+                        overflow="hidden"
+                        bg="#F5F5F5"
+                        position="relative"
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                      >
+                        {item.stock?.images?.[0] ? (
+                          <img
+                            src={item.stock.images[0]}
+                            alt={item.stock?.name}
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                            }}
+                          />
+                        ) : (
+                          <Text fontSize="xs" color="#999">
+                            No Image
+                          </Text>
+                        )}
+                        <Box
+                          position="absolute"
+                          bottom="0"
+                          right="0"
+                          bg="primary"
+                          color="white"
+                          fontSize="xs"
+                          fontWeight="bold"
+                          px={1.5}
+                          py={0.5}
+                          borderRadius="md 0 0 0"
+                          minW="20px"
+                          textAlign="center"
+                        >
+                          {item.quantity}
+                        </Box>
+                      </Box>
+                      <VStack align="start" gap={0} flex="1">
+                        <Text fontSize="sm" fontWeight={600} lineClamp={1}>
+                          {item.stock?.name}
+                        </Text>
+                        <PriceDisplay
+                          price={item.stock?.price}
+                          activeDiscount={activeDiscountContext?.activeDiscount}
+                          discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                            item.stock?.price
+                          )}
+                        />
+                      </VStack>
+                      <VStack align="end" gap={0}>
+                        <Text fontSize="sm" fontWeight={600}>
+                          ₦{(
+                            (activeDiscountContext?.activeDiscount
+                              ? activeDiscountContext.getDiscountProductPrice(item.stock?.price) 
+                              : item.stock?.price) * item.quantity
+                          )?.toLocaleString()}
+                        </Text>
+                        {activeDiscountContext?.activeDiscount && (
+                          <Text fontSize="xs" color="#575757" textDecor="line-through">
+                            ₦{(item.stock?.price * item.quantity)?.toLocaleString()}
+                          </Text>
+                        )}
+                      </VStack>
+                    </HStack>
+                  ))}
+                  {cart.length > 3 && (
+                    <Text fontSize="sm" color="#575757" textAlign="center">
+                      +{cart.length - 3} more items
+                    </Text>
+                  )}
+                </Stack>
+              )}
+
+              <CheckoutSummary
+                subtotal={subtotal}
+                vat={vat}
+                totalWeight={totalWeight}
+                discountAmount={discountAmount}
+                deliveryFee={selectedDeliveryOption?.amount}
+                selectedShippingMethod={selectedDeliveryOption}
+                deliveryFeeLabel="Delivery Fee"
+                total={total + (selectedDeliveryOption?.amount || 0)}
+              />
+            </Stack>
+          </Box>
+        </Flex>
+
+        {/* Disclaimer Modal */}
+        <DisclaimerModal
+          isOpen={showDisclaimerModal}
+          onClose={handleDisclaimerCancel}
+          onAgree={handleDisclaimerAgree}
+          isProcessing={guestCheckoutMutation.isPending}
+        />
+
+        {/* Related Products Section */}
+        <Box mt={10} px={{ base: 4, md: 6 }}>
+          <ClientRelatedProducts />
+        </Box>
+      </Box>
+      <Footer />
+    </>
   );
 };
 

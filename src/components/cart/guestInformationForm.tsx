@@ -162,8 +162,10 @@ const GuestInformationForm = memo(
         border="1px solid #1E1E1E4D"
         borderRadius="3xl"
         gap={6}
-        px={{ base: 3, sm: 5 }}
-        py={{ base: 4, sm: 8 }}
+        px={{ base: 4, sm: 5 }}
+        py={{ base: 6, sm: 8 }}
+        width="100%"
+        maxW="100%"
       >
         <HStack justify="space-between">
           <Text
@@ -179,9 +181,9 @@ const GuestInformationForm = memo(
         </HStack>
 
         <form onSubmit={handleSubmit} noValidate>
-          <Stack gap={4}>
+          <Stack gap={{ base: 3, sm: 4 }}>
             {/* Name Fields */}
-            <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
+            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
               <GridItem>
                 <CustomInput
                   fieldRootProps={{
@@ -219,7 +221,7 @@ const GuestInformationForm = memo(
             </Grid>
 
             {/* Contact Fields */}
-            <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
+            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
               <GridItem>
                 <CustomInput
                   fieldRootProps={{
@@ -276,7 +278,7 @@ const GuestInformationForm = memo(
             />
 
             {/* Location Fields */}
-            <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
+            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
               <GridItem>
                 <CustomSelect
                   fieldRootProps={{
@@ -326,7 +328,7 @@ const GuestInformationForm = memo(
               </GridItem>
             </Grid>
 
-            <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={4}>
+            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
               <GridItem>
                 <CustomInput
                   fieldRootProps={{
@@ -392,7 +394,9 @@ const GuestInformationForm = memo(
               fontWeight={600}
               loading={isLoading}
               loadingText="Saving information..."
-              mt={4}
+              mt={{ base: 4, sm: 6 }}
+              size={{ base: "md", sm: "lg" }}
+              width="100%"
             >
               Save Information & Continue
             </Button>
