@@ -122,17 +122,21 @@ const GuestCheckoutPage = () => {
           quantity: item.quantity,
         };
       })
-      .filter((item) => {
-        // Filter out null items and validate cart item data
-        return (
-          item !== null &&
-          item.stock_id &&
-          typeof item.quantity === "number" &&
-          item.quantity > 0 &&
-          item.quantity !== null &&
-          item.quantity !== undefined
-        );
-      }) || [];
+      .filter(
+        (
+          item: { stock_id: any; quantity: number | null | undefined } | null
+        ) => {
+          // Filter out null items and validate cart item data
+          return (
+            item !== null &&
+            item.stock_id &&
+            typeof item.quantity === "number" &&
+            item.quantity > 0 &&
+            item.quantity !== null &&
+            item.quantity !== undefined
+          );
+        }
+      ) || [];
 
   const { data: cartTotals, isLoading: isCartLoading } =
     useGuestCartRecalculate(cartItems, totalItems > 0);
