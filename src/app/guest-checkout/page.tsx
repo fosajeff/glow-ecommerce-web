@@ -106,17 +106,16 @@ const GuestCheckoutPage = () => {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
-  
+
   // Format cart items for API calls
-  const cartItems = cart?.map((item: any) => ({
-    stock_id: item.stock.id,
-    quantity: item.quantity,
-  })) || [];
-  
-  const { data: cartTotals, isLoading: isCartLoading } = useGuestCartRecalculate(
-    cartItems,
-    totalItems > 0
-  );
+  const cartItems =
+    cart?.map((item: any) => ({
+      stock_id: item.stock.id,
+      quantity: item.quantity,
+    })) || [];
+
+  const { data: cartTotals, isLoading: isCartLoading } =
+    useGuestCartRecalculate(cartItems, totalItems > 0);
   const activeDiscountContext = useActiveDiscount();
 
   // State management
@@ -153,7 +152,8 @@ const GuestCheckoutPage = () => {
           cartItems
         );
       },
-      enabled: !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
+      enabled:
+        !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
     });
 
   // Guest checkout mutation
@@ -240,6 +240,7 @@ const GuestCheckoutPage = () => {
       guestInfo: {
         ...guestInfo,
         deliveryType: selectedDeliveryOption.type,
+        shippingAddressId: selectedDeliveryOption.id,
       },
       cartItems: cart.map((item: any) => ({
         stockId: item.stock.id,
@@ -379,11 +380,25 @@ const GuestCheckoutPage = () => {
   return (
     <>
       <Header />
-      <Box maxW="1200px" mx="auto" px={{ base: 2, sm: 4, md: 6 }} py={{ base: 4, sm: 8 }}>
+      <Box
+        maxW="1200px"
+        mx="auto"
+        px={{ base: 2, sm: 4, md: 6 }}
+        py={{ base: 4, sm: 8 }}
+      >
         {/* Header */}
-        <HStack justify="space-between" mb={{ base: 4, sm: 6, md: 8 }} flexWrap="wrap" gap={4}>
+        <HStack
+          justify="space-between"
+          mb={{ base: 4, sm: 6, md: 8 }}
+          flexWrap="wrap"
+          gap={4}
+        >
           <VStack align="start" gap={1} flex="1" minW="0">
-            <Text fontSize={{ base: "xl", sm: "2xl" }} fontWeight="bold" color="#1E1E1E">
+            <Text
+              fontSize={{ base: "xl", sm: "2xl" }}
+              fontWeight="bold"
+              color="#1E1E1E"
+            >
               Guest Checkout
             </Text>
             <Text fontSize={{ base: "xs", sm: "sm" }} color="#575757">
@@ -590,7 +605,10 @@ const GuestCheckoutPage = () => {
           </Box>
 
           {/* Order Summary Sidebar */}
-          <Box minW={{ base: "full", lg: "400px" }} width={{ base: "100%", lg: "auto" }}>
+          <Box
+            minW={{ base: "full", lg: "400px" }}
+            width={{ base: "100%", lg: "auto" }}
+          >
             <Stack
               border="1px solid #1E1E1E4D"
               borderRadius="3xl"
@@ -676,15 +694,25 @@ const GuestCheckoutPage = () => {
                       </VStack>
                       <VStack align="end" gap={0}>
                         <Text fontSize="sm" fontWeight={600}>
-                          ₦{(
+                          ₦
+                          {(
                             (activeDiscountContext?.activeDiscount
-                              ? activeDiscountContext.getDiscountProductPrice(item.stock?.price) 
+                              ? activeDiscountContext.getDiscountProductPrice(
+                                  item.stock?.price
+                                )
                               : item.stock?.price) * item.quantity
                           )?.toLocaleString()}
                         </Text>
                         {activeDiscountContext?.activeDiscount && (
-                          <Text fontSize="xs" color="#575757" textDecor="line-through">
-                            ₦{(item.stock?.price * item.quantity)?.toLocaleString()}
+                          <Text
+                            fontSize="xs"
+                            color="#575757"
+                            textDecor="line-through"
+                          >
+                            ₦
+                            {(
+                              item.stock?.price * item.quantity
+                            )?.toLocaleString()}
                           </Text>
                         )}
                       </VStack>

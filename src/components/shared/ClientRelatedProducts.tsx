@@ -56,9 +56,12 @@ export function ClientRelatedProducts() {
         More products for you
       </Text>
       <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} gap={4}>
-        {Array.isArray(products) && products.slice(0, 8).map((product: IProduct) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+        {Array.isArray(products) &&
+          products
+            .slice(0, 8)
+            .map((product: IProduct) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
       </SimpleGrid>
     </Box>
   );

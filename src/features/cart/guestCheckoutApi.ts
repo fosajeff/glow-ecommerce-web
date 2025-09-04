@@ -13,6 +13,7 @@ export interface GuestCheckoutData {
     city: string;
     state: string;
     deliveryType: string;
+    shippingAddressId?: string; // ID of selected delivery option (terminal, store, etc.)
   };
   cartItems: Array<{
     stockId: string;

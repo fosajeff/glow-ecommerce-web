@@ -17,9 +17,9 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
   discountPrice,
 }) => {
   return (
-    <Box 
-      display="flex" 
-      alignItems="center" 
+    <Box
+      display="flex"
+      alignItems="center"
       flexWrap={{ base: "wrap", sm: "nowrap" }}
       gap={{ base: 1, sm: 2 }}
     >
@@ -34,14 +34,14 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
             {currency}
             {discountPrice?.toLocaleString()}
           </Text>
-          <Box 
-            display="flex" 
-            alignItems="center" 
+          <Box
+            display="flex"
+            alignItems="center"
             gap={{ base: 1, sm: 2 }}
             flexWrap={{ base: "wrap", sm: "nowrap" }}
           >
-            <Text 
-              color="gray.500" 
+            <Text
+              color="gray.500"
               textDecor="line-through"
               fontSize={{ base: "xs", sm: "sm" }}
               lineHeight="1.2"
@@ -68,9 +68,9 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
           </Box>
         </>
       ) : (
-        <Text 
-          fontWeight="500" 
-          fontSize={{ base: "sm", sm: "md", md: "lg" }} 
+        <Text
+          fontWeight="500"
+          fontSize={{ base: "sm", sm: "md", md: "lg" }}
           color="black"
           lineHeight="1.2"
         >

@@ -11,6 +11,7 @@ import {
   useBreakpointValue,
   NumberInput,
   Spinner,
+  Box,
 } from "@chakra-ui/react";
 import React, { useState } from "react";
 import { FiMinus } from "react-icons/fi";
@@ -225,8 +226,8 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
             )}
           </IconButton>
         </Flex>
-        <Flex 
-          justify={"space-between"} 
+        <Flex
+          justify={"space-between"}
           align={{ base: "flex-start", sm: "center" }}
           direction={{ base: "column", sm: "row" }}
           gap={{ base: 2, sm: 0 }}

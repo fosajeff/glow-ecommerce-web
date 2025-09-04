@@ -136,7 +136,7 @@ const ProductCard = ({ product }: Props) => {
               align={"center"}
               justify={"space-between"}
               itemProp="offers"
-              spacing={{ base: 1, sm: 2 }}
+              gap={{ base: 1, sm: 2 }}
               flexWrap={{ base: "wrap", sm: "nowrap" }}
             >
               <Box flex="1" minW="0">

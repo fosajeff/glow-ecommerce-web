@@ -82,13 +82,15 @@ const GuestInformationForm = memo(
       initialValues,
       validationSchema: guestCheckoutValidationSchema,
       validateOnChange: false, // Disable validation on every change for better performance
-      validateOnBlur: false,   // Disable validation on blur for even better performance
-      validateOnMount: false,  // Disable validation on mount
+      validateOnBlur: false, // Disable validation on blur for even better performance
+      validateOnMount: false, // Disable validation on mount
       enableReinitialize: true, // Allow form to reinitialize when initialValues change
       onSubmit: async (values) => {
         // Only validate on submit
         try {
-          await guestCheckoutValidationSchema.validate(values, { abortEarly: false });
+          await guestCheckoutValidationSchema.validate(values, {
+            abortEarly: false,
+          });
           onSubmit(values);
         } catch (error: any) {
           // Set formik errors if validation fails
@@ -183,7 +185,10 @@ const GuestInformationForm = memo(
         <form onSubmit={handleSubmit} noValidate>
           <Stack gap={{ base: 3, sm: 4 }}>
             {/* Name Fields */}
-            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
+            <Grid
+              templateColumns={{ base: "1fr", sm: "1fr 1fr" }}
+              gap={{ base: 3, sm: 4 }}
+            >
               <GridItem>
                 <CustomInput
                   fieldRootProps={{
@@ -221,7 +226,10 @@ const GuestInformationForm = memo(
             </Grid>
 
             {/* Contact Fields */}
-            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
+            <Grid
+              templateColumns={{ base: "1fr", sm: "1fr 1fr" }}
+              gap={{ base: 3, sm: 4 }}
+            >
               <GridItem>
                 <CustomInput
                   fieldRootProps={{
@@ -278,7 +286,10 @@ const GuestInformationForm = memo(
             />
 
             {/* Location Fields */}
-            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
+            <Grid
+              templateColumns={{ base: "1fr", sm: "1fr 1fr" }}
+              gap={{ base: 3, sm: 4 }}
+            >
               <GridItem>
                 <CustomSelect
                   fieldRootProps={{
@@ -328,7 +339,10 @@ const GuestInformationForm = memo(
               </GridItem>
             </Grid>
 
-            <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={{ base: 3, sm: 4 }}>
+            <Grid
+              templateColumns={{ base: "1fr", sm: "1fr 1fr" }}
+              gap={{ base: 3, sm: 4 }}
+            >
               <GridItem>
                 <CustomInput
                   fieldRootProps={{
