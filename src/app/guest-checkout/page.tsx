@@ -17,7 +17,7 @@ import {
 import { useCart } from "@/features/cart/useCart";
 import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
-import { GuestCustomer } from "@/utils/types";
+import { DeliveryType, GuestCustomer } from "@/utils/types";
 import {
   Box,
   Button,
@@ -40,7 +40,7 @@ type CheckoutStep = "information" | "shipping" | "payment";
 interface DeliveryOption {
   id: string;
   name: string;
-  type: string;
+  type: DeliveryType;
   amount: number | null;
   address?: string;
   city?: string;
@@ -107,10 +107,32 @@ const GuestCheckoutPage = () => {
 
   // Format cart items for API calls
   const cartItems =
-    cart?.map((item: any) => ({
-      stock_id: item.stock.id,
-      quantity: item.quantity,
-    })) || [];
+    cart
+      ?.map((item: any) => {
+        // Validate each cart item before mapping
+        if (
+          !item.stock?.id ||
+          !item.quantity ||
+          typeof item.quantity !== "number"
+        ) {
+          return null;
+        }
+        return {
+          stock_id: item.stock.id,
+          quantity: item.quantity,
+        };
+      })
+      .filter((item) => {
+        // Filter out null items and validate cart item data
+        return (
+          item !== null &&
+          item.stock_id &&
+          typeof item.quantity === "number" &&
+          item.quantity > 0 &&
+          item.quantity !== null &&
+          item.quantity !== undefined
+        );
+      }) || [];
 
   const { data: cartTotals, isLoading: isCartLoading } =
     useGuestCartRecalculate(cartItems, totalItems > 0);
@@ -122,6 +144,15 @@ const GuestCheckoutPage = () => {
   const [selectedDeliveryOption, setSelectedDeliveryOption] =
     useState<DeliveryOption | null>(null);
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
+
+  // Delivery selection state (matching authenticated flow)
+  const [selectedDeliveryType, setSelectedDeliveryType] =
+    useState<DeliveryType | null>(null);
+  const [expandedDeliveryType, setExpandedDeliveryType] =
+    useState<DeliveryType | null>(null);
+
+  // Cart items expansion state
+  const [isCartExpanded, setIsCartExpanded] = useState(false);
 
   // Cart calculations
   const subtotal = cartTotals?.data?.subtotal || 0;
@@ -217,6 +248,39 @@ const GuestCheckoutPage = () => {
     setCurrentStep("payment");
   };
 
+  // Delivery type handlers (matching authenticated flow)
+  const toggleDeliveryType = (type: DeliveryType) => {
+    setExpandedDeliveryType(expandedDeliveryType === type ? null : type);
+    setSelectedDeliveryType(type);
+
+    // Clear selected method if it's not from the new type
+    if (selectedDeliveryOption && selectedDeliveryOption.type !== type) {
+      setSelectedDeliveryOption(null);
+    }
+  };
+
+  const handleMethodSelect = (method: DeliveryOption) => {
+    setSelectedDeliveryOption(method);
+    setSelectedDeliveryType(method.type as DeliveryType);
+  };
+
+  // Helper to safely get options for a type
+  const getOptionsForType = (type: DeliveryType): DeliveryOption[] => {
+    if (!deliveryOptionsData?.data?.options) return [];
+    const options = deliveryOptionsData.data.options[type];
+    return Array.isArray(options)
+      ? options.map((option) => ({ ...option, type }))
+      : [];
+  };
+
+  // Get available delivery types
+  const deliveryTypes = deliveryOptionsData?.data?.options
+    ? (Object.keys(deliveryOptionsData.data.options) as DeliveryType[]).filter(
+        (type): type is DeliveryType =>
+          deliveryOptionsData.data?.options?.[type] !== undefined
+      )
+    : [];
+
   const handlePlaceOrder = () => {
     if (!guestInfo || !selectedDeliveryOption) {
       toaster.create({
@@ -275,7 +339,7 @@ const GuestCheckoutPage = () => {
     }
   };
 
-  // Render delivery options
+  // Render delivery options (matching authenticated flow exactly)
   const renderDeliveryOptions = () => {
     if (deliveryOptionsLoading) {
       return Array.from(Array(3)).map((_, i) => (
@@ -291,72 +355,210 @@ const GuestCheckoutPage = () => {
 
     if (!deliveryOptionsData?.data?.options) {
       return (
-        <Text color="red.500">
-          No delivery options available for your location
-        </Text>
+        <VStack justify="center" width="full">
+          <Text color="red.500">
+            No delivery options available for your location
+          </Text>
+        </VStack>
       );
     }
 
-    const allOptions: DeliveryOption[] = [];
-    Object.entries(deliveryOptionsData.data.options).forEach(
-      ([type, options]) => {
-        if (Array.isArray(options)) {
-          allOptions.push(...options.map((option) => ({ ...option, type })));
-        }
+    // Helper function to format delivery type names
+    const formatDeliveryTypeName = (type: DeliveryType) => {
+      switch (type) {
+        case "STORE_PICKUP":
+          return "STORE PICKUP";
+        case "ABC_TERMINAL":
+          return "ABC TERMINAL";
+        case "HOME_DELIVERY":
+          return "HOME DELIVERY";
+        default:
+          return (type as string).split("_").join(" ");
       }
-    );
+    };
+
+    // Order delivery types with STORE_PICKUP first (matching authenticated flow)
+    const orderedDeliveryTypes = deliveryTypes.sort((a, b) => {
+      const order = ["STORE_PICKUP", "ABC_TERMINAL", "HOME_DELIVERY"];
+      return order.indexOf(a) - order.indexOf(b);
+    });
 
     return (
-      <RadioGroup.Root
-        value={selectedDeliveryOption?.id || ""}
-        onValueChange={(details) => {
-          const option = allOptions.find((opt) => opt.id === details.value);
-          if (option) handleDeliveryOptionSelect(option);
-        }}
-        colorPalette="green"
-      >
-        <Stack separator={<Separator />} spaceY={4} width="full">
-          {allOptions.map((option) => (
-            <RadioGroup.Item
-              key={option.id}
-              value={option.id}
-              width="full"
-              alignItems="flex-start"
-              gap={4}
-            >
-              <RadioGroup.ItemHiddenInput />
-              <RadioGroup.ItemIndicator
-                borderColor={{
-                  base: "#5757574D",
-                  _checked: "transparent",
+      <Stack separator={<Separator />} spaceY={4} width="full">
+        {orderedDeliveryTypes.map((type) => {
+          const options = getOptionsForType(type);
+          const isExpanded = expandedDeliveryType === type;
+
+          const filteredOptions = options.filter(
+            (opt) => opt.id === selectedDeliveryOption?.id
+          );
+
+          const getOptions = () => {
+            if (isExpanded && selectedDeliveryOption) return filteredOptions;
+            if (isExpanded) return options;
+            return [];
+          };
+
+          return options.length > 0 ? (
+            <Stack key={type} width="full" spaceY={2}>
+              {/* Delivery Type Radio Button */}
+              <RadioGroup.Root
+                value={selectedDeliveryType || ""}
+                onValueChange={(value) => {
+                  toggleDeliveryType(value.value as DeliveryType);
                 }}
-                _checked={{
-                  bg: "primary",
-                  borderColor: "primary",
-                  color: "white",
-                }}
-              />
-              <RadioGroup.ItemText width="full">
-                <HStack justify="space-between" width="full">
-                  <VStack align="start" gap={1}>
-                    <Text fontWeight={600} color="#1E1E1E">
-                      {option.name}
-                    </Text>
-                    {option.address && (
-                      <Text fontSize="sm" color="#575757">
-                        {option.address}, {option.city}, {option.state}
+                colorPalette="green"
+              >
+                <RadioGroup.Item
+                  value={type}
+                  width="full"
+                  alignItems="center"
+                  gap={4}
+                  cursor="pointer"
+                >
+                  <RadioGroup.ItemHiddenInput />
+                  <RadioGroup.ItemIndicator
+                    borderColor={{
+                      base: "#5757574D",
+                      _checked: "transparent",
+                    }}
+                    _checked={{
+                      bg: "primary",
+                      borderColor: "primary",
+                      color: "white",
+                    }}
+                    cursor="pointer"
+                  />
+                  <RadioGroup.ItemText width="full">
+                    <HStack justify="space-between" width="full">
+                      <Text
+                        color="#575757"
+                        fontWeight={500}
+                        fontSize={{ base: "16px", sm: "16px" }}
+                      >
+                        {formatDeliveryTypeName(type)}
                       </Text>
-                    )}
-                  </VStack>
-                  <Text fontWeight={600} color="primary">
-                    ₦{(option.amount || 0).toLocaleString()}
-                  </Text>
-                </HStack>
-              </RadioGroup.ItemText>
-            </RadioGroup.Item>
-          ))}
-        </Stack>
-      </RadioGroup.Root>
+                    </HStack>
+                  </RadioGroup.ItemText>
+                </RadioGroup.Item>
+              </RadioGroup.Root>
+
+              {isExpanded && (
+                <Stack
+                  width="full"
+                  spaceY={2}
+                  bg="gray.100"
+                  borderRadius="2xl"
+                  pl={4}
+                  pt={3}
+                  pr={2}
+                  pb={3}
+                >
+                  <RadioGroup.Root
+                    value={selectedDeliveryOption?.id || ""}
+                    onValueChange={(selectedValue) => {
+                      const method = options.find(
+                        (m) => m.id === selectedValue.value
+                      );
+                      if (method) {
+                        handleMethodSelect(method);
+                      }
+                    }}
+                    colorPalette="green"
+                  >
+                    <Stack width="full" spaceY={3}>
+                      {getOptions().map((item) => (
+                        <Stack
+                          key={item.id}
+                          width="full"
+                          onClick={() => handleMethodSelect(item)}
+                          cursor="pointer"
+                          border="1px solid"
+                          borderColor={
+                            selectedDeliveryOption?.id === item.id
+                              ? "primary"
+                              : "gray.200"
+                          }
+                          borderRadius="2xl"
+                          p={4}
+                          bg={
+                            selectedDeliveryOption?.id === item.id
+                              ? "secondary"
+                              : "white"
+                          }
+                        >
+                          <RadioGroup.Item
+                            value={item.id}
+                            width="full"
+                            display="none" // Hide the default radio UI
+                          >
+                            <RadioGroup.ItemHiddenInput />
+                          </RadioGroup.Item>
+                          <Stack width="full" spaceY={3}>
+                            <Stack gap="0" justify="space-between">
+                              <HStack
+                                gap={3}
+                                justify="space-between"
+                                align="center"
+                                mb={1}
+                              >
+                                <Text
+                                  color="#575757"
+                                  fontWeight={600}
+                                  fontSize={{
+                                    base: "16px",
+                                    sm: "18px",
+                                  }}
+                                >
+                                  {item.name ||
+                                    (item.type as string)?.split("_").join(" ")}
+                                </Text>
+                              </HStack>
+                              <Text
+                                color="#575757"
+                                fontWeight={400}
+                                fontSize={{
+                                  base: "12px",
+                                  sm: "14px",
+                                }}
+                              >
+                                {item.address}
+                              </Text>
+                            </Stack>
+                            <HStack gap="6" justify="space-between">
+                              <Text
+                                color="#575757"
+                                fontWeight={400}
+                                fontSize={{
+                                  base: "16px",
+                                  sm: "16px",
+                                }}
+                                maxWidth="560px"
+                              >
+                                {item.city}, {item.state}, {item.country}
+                              </Text>
+                              <Text
+                                color="#575757"
+                                fontWeight={600}
+                                fontSize={{
+                                  base: "16px",
+                                  sm: "16px",
+                                }}
+                              >
+                                ₦{(item.amount || 0)?.toLocaleString()}
+                              </Text>
+                            </HStack>
+                          </Stack>
+                        </Stack>
+                      ))}
+                    </Stack>
+                  </RadioGroup.Root>
+                </Stack>
+              )}
+            </Stack>
+          ) : null;
+        })}
+      </Stack>
     );
   };
 
@@ -461,7 +663,7 @@ const GuestCheckoutPage = () => {
           align="flex-start"
         >
           {/* Main Content */}
-          <Box flex="1">
+          <Box flex="1" width={{ base: "100%", lg: "auto" }}>
             {currentStep === "information" && (
               <GuestInformationForm
                 onSubmit={(data) => {
@@ -477,7 +679,8 @@ const GuestCheckoutPage = () => {
                 border="1px solid #1E1E1E4D"
                 borderRadius="3xl"
                 gap={6}
-                p={5}
+                p={{ base: 4, sm: 5 }}
+                width="100%"
               >
                 <HStack justify="space-between">
                   <Text
@@ -523,6 +726,7 @@ const GuestCheckoutPage = () => {
                     borderRadius="3xl"
                     onClick={() => setCurrentStep("payment")}
                     size="lg"
+                    width="100%"
                   >
                     Continue to Payment
                   </Button>
@@ -537,7 +741,8 @@ const GuestCheckoutPage = () => {
                   border="1px solid #1E1E1E4D"
                   borderRadius="3xl"
                   gap={6}
-                  p={5}
+                  p={{ base: 4, sm: 5 }}
+                  width="100%"
                 >
                   <HStack justify="space-between">
                     <Text
@@ -633,93 +838,117 @@ const GuestCheckoutPage = () => {
                 ))
               ) : (
                 <Stack spaceY={3}>
-                  {cart?.slice(0, 3).map((item: any) => (
-                    <HStack key={item.id} gap={3}>
-                      <Box
-                        width="60px"
-                        height="60px"
-                        borderRadius="md"
-                        overflow="hidden"
-                        bg="#F5F5F5"
-                        position="relative"
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                      >
-                        {item.stock?.images?.[0] ? (
-                          <img
-                            src={item.stock.images[0]}
-                            alt={item.stock?.name}
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              objectFit: "cover",
-                            }}
-                          />
-                        ) : (
-                          <Text fontSize="xs" color="#999">
-                            No Image
-                          </Text>
-                        )}
+                  {cart
+                    ?.slice(0, isCartExpanded ? cart.length : 3)
+                    .map((item: any) => (
+                      <HStack key={item.id} gap={3}>
                         <Box
-                          position="absolute"
-                          bottom="0"
-                          right="0"
-                          bg="primary"
-                          color="white"
-                          fontSize="xs"
-                          fontWeight="bold"
-                          px={1.5}
-                          py={0.5}
-                          borderRadius="md 0 0 0"
-                          minW="20px"
-                          textAlign="center"
+                          width="60px"
+                          height="60px"
+                          borderRadius="md"
+                          overflow="hidden"
+                          bg="#F5F5F5"
+                          position="relative"
+                          display="flex"
+                          alignItems="center"
+                          justifyContent="center"
                         >
-                          {item.quantity}
-                        </Box>
-                      </Box>
-                      <VStack align="start" gap={0} flex="1">
-                        <Text fontSize="sm" fontWeight={600} lineClamp={1}>
-                          {item.stock?.name}
-                        </Text>
-                        <PriceDisplay
-                          price={item.stock?.price}
-                          activeDiscount={activeDiscountContext?.activeDiscount}
-                          discountPrice={activeDiscountContext?.getDiscountProductPrice(
-                            item.stock?.price
+                          {item.stock?.images?.[0] ? (
+                            <img
+                              src={item.stock.images[0]}
+                              alt={item.stock?.name}
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "cover",
+                              }}
+                            />
+                          ) : (
+                            <Text fontSize="xs" color="#999">
+                              No Image
+                            </Text>
                           )}
-                        />
-                      </VStack>
-                      <VStack align="end" gap={0}>
-                        <Text fontSize="sm" fontWeight={600}>
-                          ₦
-                          {(
-                            (activeDiscountContext?.activeDiscount
-                              ? activeDiscountContext.getDiscountProductPrice(
-                                  item.stock?.price
-                                )
-                              : item.stock?.price) * item.quantity
-                          )?.toLocaleString()}
-                        </Text>
-                        {activeDiscountContext?.activeDiscount && (
-                          <Text
+                          <Box
+                            position="absolute"
+                            bottom="0"
+                            right="0"
+                            bg="primary"
+                            color="white"
                             fontSize="xs"
-                            color="#575757"
-                            textDecor="line-through"
+                            fontWeight="bold"
+                            px={1.5}
+                            py={0.5}
+                            borderRadius="md 0 0 0"
+                            minW="20px"
+                            textAlign="center"
                           >
+                            {item.quantity}
+                          </Box>
+                        </Box>
+                        <VStack align="start" gap={0} flex="1">
+                          <Text fontSize="sm" fontWeight={600} lineClamp={1}>
+                            {item.stock?.name}
+                          </Text>
+                          <PriceDisplay
+                            price={item.stock?.price}
+                            activeDiscount={
+                              activeDiscountContext?.activeDiscount
+                            }
+                            discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                              item.stock?.price
+                            )}
+                          />
+                        </VStack>
+                        <VStack align="end" gap={0}>
+                          <Text fontSize="sm" fontWeight={600}>
                             ₦
                             {(
-                              item.stock?.price * item.quantity
+                              (activeDiscountContext?.activeDiscount
+                                ? activeDiscountContext.getDiscountProductPrice(
+                                    item.stock?.price
+                                  )
+                                : item.stock?.price) * item.quantity
                             )?.toLocaleString()}
                           </Text>
-                        )}
-                      </VStack>
-                    </HStack>
-                  ))}
+                          {activeDiscountContext?.activeDiscount && (
+                            <Text
+                              fontSize="xs"
+                              color="#575757"
+                              textDecor="line-through"
+                            >
+                              ₦
+                              {(
+                                item.stock?.price * item.quantity
+                              )?.toLocaleString()}
+                            </Text>
+                          )}
+                        </VStack>
+                      </HStack>
+                    ))}
                   {cart.length > 3 && (
-                    <Text fontSize="sm" color="#575757" textAlign="center">
-                      +{cart.length - 3} more items
-                    </Text>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsCartExpanded(!isCartExpanded)}
+                      color="primary"
+                      fontWeight={600}
+                      _hover={{ bg: "primary.50" }}
+                      display="flex"
+                      alignItems="center"
+                      gap={2}
+                    >
+                      {isCartExpanded ? (
+                        <>
+                          Show Less
+                          <Box transform="rotate(180deg)">▼</Box>
+                        </>
+                      ) : (
+                        <>
+                          +{cart.length - 3} more items
+                          <Box transform="rotate(0deg)">▼</Box>
+                        </>
+                      )}
+                    </Button>
                   )}
                 </Stack>
               )}
