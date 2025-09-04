@@ -1,40 +1,39 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import CheckoutSummary from "@/components/cart/CheckoutSummary";
+import GuestInformationForm from "@/components/cart/guestInformationForm";
+import { ClientRelatedProducts } from "@/components/shared/ClientRelatedProducts";
+import DisclaimerModal from "@/components/shared/disclaimerModal";
+import EmptyItem from "@/components/shared/emptyItem";
+import Footer from "@/components/shared/footer";
+import Header from "@/components/shared/header";
+import PriceDisplay from "@/components/shared/PriceDisplay";
+import { toaster } from "@/components/ui/toaster";
+import { getGuestDeliveryOptionsFn } from "@/features/cart/cartApi";
+import {
+  GuestCheckoutData,
+  guestCheckoutFn,
+} from "@/features/cart/guestCheckoutApi";
+import { useCart } from "@/features/cart/useCart";
+import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { GuestCustomer } from "@/utils/types";
 import {
   Box,
   Button,
+  Circle,
   Flex,
   HStack,
-  Stack,
-  Text,
-  VStack,
   RadioGroup,
   Separator,
   Skeleton,
-  Circle,
-  Progress,
+  Stack,
+  Text,
+  VStack,
 } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCart } from "@/features/cart/useCart";
-import { GuestCustomer } from "@/utils/types";
-import {
-  guestCheckoutFn,
-  GuestCheckoutData,
-} from "@/features/cart/guestCheckoutApi";
-import { getGuestDeliveryOptionsFn } from "@/features/cart/cartApi";
-import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
-import useActiveDiscount from "@/features/discount/useActiveDiscount";
-import GuestInformationForm from "@/components/cart/guestInformationForm";
-import CheckoutSummary from "@/components/cart/CheckoutSummary";
-import DisclaimerModal from "@/components/shared/disclaimerModal";
-import PriceDisplay from "@/components/shared/PriceDisplay";
-import { toaster } from "@/components/ui/toaster";
-import EmptyItem from "@/components/shared/emptyItem";
-import Header from "@/components/shared/header";
-import Footer from "@/components/shared/footer";
-import { ClientRelatedProducts } from "@/components/shared/ClientRelatedProducts";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type CheckoutStep = "information" | "shipping" | "payment";
 
@@ -103,7 +102,6 @@ const StepItem = ({
 
 const GuestCheckoutPage = () => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
 
