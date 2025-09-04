@@ -96,3 +96,15 @@ export const getCartRecalculateFn = async () => {
   const response = await API.get<GenericResponse<any>>("/carts/recalculate");
   return response.data;
 };
+
+// Fetch guest cart totals based on cart items
+export const getGuestCartRecalculateFn = async (
+  cartItems: Array<{ stock_id: string; quantity: number }>
+) => {
+  const response = await API.post<GenericResponse<any>>(
+    "/carts/recalculate-guest",
+    { cartItems },
+    { skipAuth: true }
+  );
+  return response.data;
+};

@@ -11,6 +11,7 @@ import {
   useBreakpointValue,
   NumberInput,
   Spinner,
+  Box,
 } from "@chakra-ui/react";
 import React, { useState } from "react";
 import { FiMinus } from "react-icons/fi";
@@ -225,24 +226,32 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
             )}
           </IconButton>
         </Flex>
-        <Flex justify={"space-between"}>
-          <PriceDisplay
-            price={product?.stock?.price}
-            activeDiscount={activeDiscountContext?.activeDiscount}
-            discountPrice={activeDiscountContext?.getDiscountProductPrice(
-              product?.stock?.price
-            )}
-          />
+        <Flex
+          justify={"space-between"}
+          align={{ base: "flex-start", sm: "center" }}
+          direction={{ base: "column", sm: "row" }}
+          gap={{ base: 2, sm: 0 }}
+        >
+          <Box flex="1" minW="0">
+            <PriceDisplay
+              price={product?.stock?.price}
+              activeDiscount={activeDiscountContext?.activeDiscount}
+              discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                product?.stock?.price
+              )}
+            />
+          </Box>
 
           {isWishlist ? (
             <Button
               borderRadius={"20px"}
               color={"white"}
               bg={"primary"}
-              fontSize={{ base: "14px", sm: "14px", md: "16px" }}
+              fontSize={{ base: "12px", sm: "14px", md: "16px" }}
               fontWeight={{ base: 500, sm: 600 }}
               py={{ base: 1, sm: 2 }}
               height={{ base: "auto" }}
+              size={{ base: "sm", sm: "md" }}
               onClick={handleAddToCart}
               disabled={
                 product?.status == "OUT_OF_STOCK" ||
@@ -259,8 +268,8 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
                   <Image
                     src="/shopping-cart.svg"
                     alt="cart"
-                    width={{ base: "20px", sm: "20px" }}
-                    height={{ base: "20px", sm: "20px" }}
+                    width={{ base: "16px", sm: "20px" }}
+                    height={{ base: "16px", sm: "20px" }}
                   />
                 </>
               ) : (
@@ -268,19 +277,19 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
               )}
             </Button>
           ) : (
-            <HStack gap={1}>
+            <HStack gap={{ base: 0.5, sm: 1 }} flexShrink={0}>
               <IconButton
                 onClick={handleDecrement}
                 border={"0.5px solid #575757"}
                 variant={"outline"}
                 borderRadius={"full"}
-                size={"xs"}
+                size={{ base: "2xs", sm: "xs" }}
                 disabled={isAdding || isRemoving}
               >
-                <FiMinus />
+                <FiMinus size={isMobile ? 12 : 16} />
               </IconButton>
               <NumberInput.Root
-                maxW={"35px"}
+                maxW={{ base: "30px", sm: "35px" }}
                 p={0}
                 min={1}
                 value={localQuantity?.toString()}
@@ -291,7 +300,7 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
                   textAlign={"center"}
                   fontWeight={500}
                   color={"#0D0A0B"}
-                  fontSize={{ base: "14px", sm: "16px" }}
+                  fontSize={{ base: "12px", sm: "14px", md: "16px" }}
                   focusRing={"none"}
                   border={"none"}
                 />
@@ -302,10 +311,10 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
                 border={"0.5px solid #575757"}
                 variant={"outline"}
                 borderRadius={"full"}
-                size={"xs"}
+                size={{ base: "2xs", sm: "xs" }}
                 disabled={isAdding || isRemoving}
               >
-                <GoPlus />
+                <GoPlus size={isMobile ? 12 : 16} />
               </IconButton>
             </HStack>
           )}
