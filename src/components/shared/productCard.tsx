@@ -28,13 +28,13 @@ interface Props {
 const ProductCard = ({ product }: Props) => {
   if (!product) return null;
 
-  const { id, name, price, images, status } = product;
+  const { id, name, price, images, status, quantity } = product;
 
   const imageUrl =
     images?.length > 0
       ? images?.[0]
       : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
-  const outOfStock = status === "OUT_OF_STOCK";
+  const outOfStock = status === "OUT_OF_STOCK" || quantity === 0;
   const hasOldPrice = true;
 
   const { isInWishlist, toggleWishlist } = useWishlist();
