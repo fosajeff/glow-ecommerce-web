@@ -306,13 +306,20 @@ const GuestCheckoutPage = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
-    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    // Validate file type - now includes PDFs
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+      "application/pdf",
+    ];
     if (!allowedTypes.includes(file.type)) {
       toaster.create({
         type: "error",
         title: "Invalid file type",
-        description: "Please upload a valid image file (JPEG, PNG, WebP)",
+        description:
+          "Please upload a valid image file (JPEG, PNG, WebP) or PDF",
       });
       return;
     }
@@ -1094,7 +1101,7 @@ const GuestCheckoutPage = () => {
                             >
                               {receiptFile
                                 ? `Selected: ${receiptFile.name}`
-                                : "Click here to upload receipt"}
+                                : "Click here to upload receipt (Image or PDF)"}
                             </Text>
                           </HStack>
                         </Box>
@@ -1103,7 +1110,7 @@ const GuestCheckoutPage = () => {
                         <input
                           ref={fileInputRef}
                           type="file"
-                          accept="image/*"
+                          accept="image/*,.pdf"
                           onChange={handleReceiptFileSelect}
                           style={{ display: "none" }}
                         />

@@ -205,18 +205,19 @@ const ShippingAndCheckout = ({}: Props) => {
   ) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Validate file type (images only)
+      // Validate file type (images and PDFs)
       const allowedTypes = [
         "image/jpeg",
         "image/jpg",
         "image/png",
         "image/webp",
+        "application/pdf",
       ];
       if (!allowedTypes.includes(file.type)) {
         toaster.create({
           type: "error",
           title: "Invalid file type",
-          description: "Please select an image file (JPEG, PNG, or WebP)",
+          description: "Please select an image file (JPEG, PNG, WebP) or PDF",
         });
         return;
       }
@@ -1357,7 +1358,7 @@ const ShippingAndCheckout = ({}: Props) => {
                           >
                             {receiptFile
                               ? `Selected: ${receiptFile.name}`
-                              : "Click here to upload receipt"}
+                              : "Click here to upload receipt (Image or PDF)"}
                           </Text>
                         </HStack>
                       </Box>
@@ -1366,7 +1367,7 @@ const ShippingAndCheckout = ({}: Props) => {
                       <Input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/*"
+                        accept="image/*,.pdf"
                         onChange={handleReceiptFileSelect}
                         style={{ display: "none" }}
                       />
