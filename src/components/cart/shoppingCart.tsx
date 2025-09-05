@@ -229,12 +229,21 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                   <Text fontSize="xs" color="red.500" mb={2}>
                     The following items in your cart exceed available stock:
                   </Text>
-                  {itemsWithStockIssues.map((item, index) => (
-                    <Text key={index} fontSize="xs" color="red.500">
-                      • {item.name}: {item.cartQuantity} in cart, only{" "}
-                      {item.availableQuantity} available
-                    </Text>
-                  ))}
+                  {itemsWithStockIssues.map(
+                    (
+                      item: {
+                        name: string;
+                        cartQuantity: number;
+                        availableQuantity: number;
+                      },
+                      index: number
+                    ) => (
+                      <Text key={index} fontSize="xs" color="red.500">
+                        • {item.name}: {item.cartQuantity} in cart, only{" "}
+                        {item.availableQuantity} available
+                      </Text>
+                    )
+                  )}
                   <Text fontSize="xs" color="red.500" mt={2}>
                     Please adjust quantities before checkout.
                   </Text>
