@@ -19,6 +19,8 @@ export interface GuestCheckoutData {
     stockId: string;
     quantity: number;
   }>;
+  paymentMethod: "PAYSTACK" | "DIRECT_TRANSFER";
+  receiptUrl?: string; // For bank transfer payments
 }
 
 export interface GuestCheckoutResponse {

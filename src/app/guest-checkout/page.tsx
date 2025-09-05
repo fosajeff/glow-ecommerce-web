@@ -4,6 +4,7 @@ import CheckoutSummary from "@/components/cart/CheckoutSummary";
 import GuestInformationForm from "@/components/cart/guestInformationForm";
 import { ClientRelatedProducts } from "@/components/shared/ClientRelatedProducts";
 import DisclaimerModal from "@/components/shared/disclaimerModal";
+import BankTransferDisclaimerModal from "@/components/shared/bankTransferDisclaimerModal";
 import EmptyItem from "@/components/shared/emptyItem";
 import Footer from "@/components/shared/footer";
 import Header from "@/components/shared/header";
@@ -17,6 +18,7 @@ import {
 import { useCart } from "@/features/cart/useCart";
 import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { uploadFileToBackend } from "@/features/others/otherApi";
 import { DeliveryType, GuestCustomer } from "@/utils/types";
 import {
   Box,
@@ -30,10 +32,11 @@ import {
   Stack,
   Text,
   VStack,
+  Image,
 } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 type CheckoutStep = "information" | "shipping" | "payment";
 
@@ -103,7 +106,7 @@ const StepItem = ({
 const GuestCheckoutPage = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { cart, totalItems } = useCart();
+  const { cart, totalItems, clearCart } = useCart();
 
   // Format cart items for API calls
   const cartItems =
@@ -148,6 +151,17 @@ const GuestCheckoutPage = () => {
   const [selectedDeliveryOption, setSelectedDeliveryOption] =
     useState<DeliveryOption | null>(null);
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
+  const [showBankTransferModal, setShowBankTransferModal] = useState(false);
+
+  // Payment method state
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<
+    "PAYSTACK" | "DIRECT_TRANSFER"
+  >("PAYSTACK");
+
+  // Receipt upload state for bank transfer
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Delivery selection state (matching authenticated flow)
   const [selectedDeliveryType, setSelectedDeliveryType] =
@@ -197,11 +211,28 @@ const GuestCheckoutPage = () => {
     },
     onSuccess: async (response) => {
       try {
-        const paymentLink = response?.data?.paymentLink;
-        if (paymentLink) {
-          window.location.href = paymentLink;
+        if (selectedPaymentMethod === "PAYSTACK") {
+          const paymentLink = response?.data?.paymentLink;
+          if (paymentLink) {
+            // Clear cart before redirecting to payment
+            clearCart(); // Clear local cart state
+            queryClient.invalidateQueries({ queryKey: ["cart"] }); // Invalidate cart queries
+            window.location.href = paymentLink;
+          }
+        } else {
+          // Bank transfer success - show success message and clear cart
+          toaster.create({
+            type: "success",
+            title: "Order placed successfully!",
+            description:
+              "Your order has been submitted. We'll confirm your payment and process your order shortly.",
+          });
+
+          // Clear cart and redirect
+          clearCart(); // Clear local cart state
+          queryClient.invalidateQueries({ queryKey: ["cart"] }); // Invalidate cart queries
+          router.push("/cart");
         }
-        queryClient.invalidateQueries({ queryKey: ["cart"] });
       } catch (error) {
         console.error("Error in guest checkout onSuccess:", error);
         toaster.create({
@@ -268,6 +299,45 @@ const GuestCheckoutPage = () => {
     setSelectedDeliveryType(method.type as DeliveryType);
   };
 
+  // Receipt upload handlers
+  const handleReceiptFileSelect = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      toaster.create({
+        type: "error",
+        title: "Invalid file type",
+        description: "Please upload a valid image file (JPEG, PNG, WebP)",
+      });
+      return;
+    }
+
+    // Validate file size (1MB limit)
+    const maxSize = 1 * 1024 * 1024; // 1MB in bytes
+    if (file.size > maxSize) {
+      toaster.create({
+        type: "error",
+        title: "File too large",
+        description: "Please upload a file smaller than 1MB",
+      });
+      return;
+    }
+
+    setReceiptFile(file);
+  };
+
+  const handleRemoveReceipt = () => {
+    setReceiptFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   // Helper to safely get options for a type
   const getOptionsForType = (type: DeliveryType): DeliveryOption[] => {
     if (!deliveryOptionsData?.data?.options) return [];
@@ -294,13 +364,56 @@ const GuestCheckoutPage = () => {
       });
       return;
     }
-    setShowDisclaimerModal(true);
+
+    // Validate receipt upload for bank transfer
+    if (selectedPaymentMethod === "DIRECT_TRANSFER" && !receiptFile) {
+      toaster.create({
+        type: "error",
+        title: "Receipt required",
+        description: "Please upload your payment receipt for bank transfer",
+      });
+      return;
+    }
+
+    if (selectedPaymentMethod === "PAYSTACK") {
+      setShowDisclaimerModal(true);
+    } else {
+      setShowBankTransferModal(true);
+    }
   };
 
   const handleDisclaimerAgree = () => {
     setShowDisclaimerModal(false);
+    processOrder();
+  };
 
+  const handleBankTransferAgree = async () => {
+    setShowBankTransferModal(false);
+    await processOrder();
+  };
+
+  const processOrder = async () => {
     if (!guestInfo || !selectedDeliveryOption) return;
+
+    let receiptUrl = "";
+
+    // Upload receipt for bank transfer using public endpoint
+    if (selectedPaymentMethod === "DIRECT_TRANSFER" && receiptFile) {
+      try {
+        setIsUploadingReceipt(true);
+        receiptUrl = await uploadFileToBackend(receiptFile, "receipts", true); // true for public endpoint
+      } catch (error) {
+        toaster.create({
+          type: "error",
+          title: "Receipt upload failed",
+          description: "Failed to upload receipt. Please try again.",
+        });
+        setIsUploadingReceipt(false);
+        return;
+      } finally {
+        setIsUploadingReceipt(false);
+      }
+    }
 
     const checkoutData: GuestCheckoutData = {
       guestInfo: {
@@ -312,6 +425,8 @@ const GuestCheckoutPage = () => {
         stockId: item.stock.id,
         quantity: item.quantity,
       })),
+      paymentMethod: selectedPaymentMethod,
+      receiptUrl: receiptUrl || undefined,
     };
 
     guestCheckoutMutation.mutate(checkoutData);
@@ -319,6 +434,10 @@ const GuestCheckoutPage = () => {
 
   const handleDisclaimerCancel = () => {
     setShowDisclaimerModal(false);
+  };
+
+  const handleBankTransferCancel = () => {
+    setShowBankTransferModal(false);
   };
 
   const currentStepIndex =
@@ -754,7 +873,7 @@ const GuestCheckoutPage = () => {
                       fontWeight={700}
                       fontSize={{ base: "18px", sm: "20px" }}
                     >
-                      Order Summary
+                      Payment Method
                     </Text>
                     <Text
                       as="button"
@@ -769,7 +888,243 @@ const GuestCheckoutPage = () => {
                     </Text>
                   </HStack>
 
-                  {/* Order Review */}
+                  {/* Payment Method Selection */}
+                  <Stack gap={6}>
+                    <RadioGroup.Root
+                      value={selectedPaymentMethod}
+                      onValueChange={(value) => {
+                        setSelectedPaymentMethod(
+                          value.value as "PAYSTACK" | "DIRECT_TRANSFER"
+                        );
+                        // Clear receipt when switching away from bank transfer
+                        if (value.value === "PAYSTACK") {
+                          setReceiptFile(null);
+                        }
+                      }}
+                      colorPalette="green"
+                    >
+                      <Stack separator={<Separator />} spaceY={4} width="full">
+                        {/* Paystack Option */}
+                        <RadioGroup.Item
+                          value="PAYSTACK"
+                          width="full"
+                          alignItems="flex-start"
+                          gap={4}
+                        >
+                          <RadioGroup.ItemHiddenInput />
+                          <RadioGroup.ItemIndicator
+                            borderColor={{
+                              base: "#5757574D",
+                              _checked: "transparent",
+                            }}
+                            _checked={{
+                              bg: "primary",
+                              borderColor: "primary",
+                              color: "white",
+                            }}
+                          />
+                          <RadioGroup.ItemText width="full">
+                            <Stack width="full" spaceY={4}>
+                              <Text
+                                color="#575757"
+                                fontWeight={600}
+                                fontSize={{ base: "14px", sm: "16px" }}
+                              >
+                                Debit card - Paystack
+                              </Text>
+                              <HStack gap={8}>
+                                <Image
+                                  src="/master.svg"
+                                  width="89px"
+                                  height="16px"
+                                />
+                                <Image
+                                  src="/visa.svg"
+                                  width="47px"
+                                  height="16px"
+                                />
+                                <Image
+                                  src="/verve.svg"
+                                  width="46px"
+                                  height="16px"
+                                />
+                              </HStack>
+                            </Stack>
+                          </RadioGroup.ItemText>
+                        </RadioGroup.Item>
+
+                        {/* Bank Transfer Option */}
+                        <RadioGroup.Item
+                          value="DIRECT_TRANSFER"
+                          width="full"
+                          alignItems="flex-start"
+                          gap={4}
+                        >
+                          <RadioGroup.ItemHiddenInput />
+                          <RadioGroup.ItemIndicator
+                            borderColor={{
+                              base: "#5757574D",
+                              _checked: "transparent",
+                            }}
+                            _checked={{
+                              bg: "primary",
+                              borderColor: "primary",
+                              color: "white",
+                            }}
+                          />
+                          <RadioGroup.ItemText width="full">
+                            <Stack width="full" spaceY={4}>
+                              <Text
+                                color="#575757"
+                                fontWeight={600}
+                                fontSize={{ base: "14px", sm: "16px" }}
+                              >
+                                Bank Transfer
+                              </Text>
+                              <Text
+                                color="#575757"
+                                fontWeight={400}
+                                fontSize={{ base: "14px", sm: "16px" }}
+                              >
+                                Pay into the merchant's bank account.
+                              </Text>
+                              <Stack spaceY={2}>
+                                <Text
+                                  color="#575757"
+                                  fontWeight={400}
+                                  fontSize={{ base: "12px", sm: "14px" }}
+                                  fontStyle="italic"
+                                >
+                                  This payment is not confirmed automatically
+                                  and requires manual confirmation by the
+                                  merchant.
+                                </Text>
+                                <Text
+                                  color="#575757"
+                                  fontWeight={400}
+                                  fontSize={{ base: "12px", sm: "14px" }}
+                                  fontStyle="italic"
+                                >
+                                  Disclaimer: Direct payments to the merchant's
+                                  bank account are outside the system and limits
+                                  our ability to assist with disputes.
+                                </Text>
+                              </Stack>
+                            </Stack>
+                          </RadioGroup.ItemText>
+                        </RadioGroup.Item>
+                      </Stack>
+                    </RadioGroup.Root>
+                  </Stack>
+
+                  {/* Bank Transfer Details - Show when bank transfer is selected */}
+                  {selectedPaymentMethod === "DIRECT_TRANSFER" && (
+                    <Stack
+                      bg="yellow.50"
+                      borderRadius="xl"
+                      p={5}
+                      gap={4}
+                      border="1px solid"
+                      borderColor="yellow.200"
+                    >
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={600}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Kindly make your payment directly into the bank account
+                        below and upload a proof of payment:
+                      </Text>
+
+                      <Stack spaceY={2}>
+                        <Text
+                          color="#1E1E1E"
+                          fontWeight={600}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Account Name: JENNYSGLOW SKINCARE & BEAUTY
+                        </Text>
+                        <Text
+                          color="#1E1E1E"
+                          fontWeight={600}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Account No.: 1234567890
+                        </Text>
+                        <Text
+                          color="#1E1E1E"
+                          fontWeight={600}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Bank Name: Providus Bank
+                        </Text>
+                      </Stack>
+
+                      <Stack spaceY={4}>
+                        <Text
+                          color="#1E1E1E"
+                          fontWeight={500}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Made the payment? Upload the payment receipt.
+                        </Text>
+
+                        {/* File Upload Area */}
+                        <Box
+                          border="2px dashed"
+                          borderColor={receiptFile ? "green.300" : "gray.300"}
+                          borderRadius="xl"
+                          p={4}
+                          bg={receiptFile ? "green.50" : "gray.50"}
+                          cursor="pointer"
+                          onClick={() => fileInputRef.current?.click()}
+                          _hover={{
+                            bg: receiptFile ? "green.100" : "gray.100",
+                          }}
+                        >
+                          <HStack justify="center" gap={2}>
+                            <Box as="span" fontSize="20px">
+                              📎
+                            </Box>
+                            <Text
+                              color={receiptFile ? "green.700" : "#575757"}
+                              fontWeight={500}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                              textAlign="center"
+                            >
+                              {receiptFile
+                                ? `Selected: ${receiptFile.name}`
+                                : "Click here to upload receipt"}
+                            </Text>
+                          </HStack>
+                        </Box>
+
+                        {/* Hidden file input */}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleReceiptFileSelect}
+                          style={{ display: "none" }}
+                        />
+
+                        {/* Remove receipt button */}
+                        {receiptFile && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleRemoveReceipt}
+                            colorScheme="red"
+                            alignSelf="flex-start"
+                          >
+                            Remove Receipt
+                          </Button>
+                        )}
+                      </Stack>
+                    </Stack>
+                  )}
+
+                  {/* Order Summary Section */}
                   <VStack align="start" gap={4}>
                     <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
                       <Text fontSize="sm" color="#575757" mb={2}>
@@ -801,10 +1156,24 @@ const GuestCheckoutPage = () => {
                       size="lg"
                       width="full"
                       onClick={handlePlaceOrder}
-                      loading={guestCheckoutMutation.isPending}
-                      loadingText="Processing order..."
+                      loading={
+                        guestCheckoutMutation.isPending || isUploadingReceipt
+                      }
+                      loadingText={
+                        isUploadingReceipt
+                          ? "Uploading receipt..."
+                          : "Processing order..."
+                      }
+                      disabled={
+                        guestCheckoutMutation.isPending ||
+                        isUploadingReceipt ||
+                        (selectedPaymentMethod === "DIRECT_TRANSFER" &&
+                          !receiptFile)
+                      }
                     >
-                      Place Order & Pay
+                      {selectedPaymentMethod === "PAYSTACK"
+                        ? "Place Order & Pay"
+                        : "I HAVE MADE PAYMENT"}
                     </Button>
                   </VStack>
                 </Stack>
@@ -971,12 +1340,19 @@ const GuestCheckoutPage = () => {
           </Box>
         </Flex>
 
-        {/* Disclaimer Modal */}
+        {/* Disclaimer Modals */}
         <DisclaimerModal
           isOpen={showDisclaimerModal}
           onClose={handleDisclaimerCancel}
           onAgree={handleDisclaimerAgree}
           isProcessing={guestCheckoutMutation.isPending}
+        />
+
+        <BankTransferDisclaimerModal
+          isOpen={showBankTransferModal}
+          onClose={handleBankTransferCancel}
+          onAgree={handleBankTransferAgree}
+          isProcessing={guestCheckoutMutation.isPending || isUploadingReceipt}
         />
 
         {/* Related Products Section */}

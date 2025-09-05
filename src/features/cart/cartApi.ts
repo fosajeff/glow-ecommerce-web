@@ -83,6 +83,8 @@ export const getGuestDeliveryOptionsFn = async (
 export const webOrderSaleFn = async (payload: {
   shippingAddressId: string;
   deliveryType: string;
+  paymentMethod: "PAYSTACK" | "DIRECT_TRANSFER";
+  receiptUrl?: string;
 }) => {
   const response = await API.post<GenericResponse<any>>(
     `/sales/web-order`,
