@@ -279,7 +279,7 @@ const OrderDetailsSection = () => {
                 fontWeight={400}
                 fontSize={{ base: "14px", sm: "14px" }}
               >
-                Debit card - {order?.paymentMethod}
+                {order?.paymentMethod}
               </Text>
             </Stack>
 

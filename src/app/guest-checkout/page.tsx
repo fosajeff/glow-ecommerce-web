@@ -934,10 +934,10 @@ const GuestCheckoutPage = () => {
                             <Stack width="full" spaceY={4}>
                               <Text
                                 color="#575757"
-                                fontWeight={600}
+                                fontWeight={700}
                                 fontSize={{ base: "14px", sm: "16px" }}
                               >
-                                Debit card - Paystack
+                                Paystack
                               </Text>
                               <HStack gap={8}>
                                 <Image
@@ -961,7 +961,7 @@ const GuestCheckoutPage = () => {
                         </RadioGroup.Item>
 
                         {/* Bank Transfer Option */}
-                        <RadioGroup.Item
+                        {/* <RadioGroup.Item
                           value="DIRECT_TRANSFER"
                           width="full"
                           alignItems="flex-start"
@@ -983,7 +983,7 @@ const GuestCheckoutPage = () => {
                             <Stack width="full" spaceY={4}>
                               <Text
                                 color="#575757"
-                                fontWeight={600}
+                                fontWeight={700}
                                 fontSize={{ base: "14px", sm: "16px" }}
                               >
                                 Bank Transfer
@@ -1019,7 +1019,7 @@ const GuestCheckoutPage = () => {
                               </Stack>
                             </Stack>
                           </RadioGroup.ItemText>
-                        </RadioGroup.Item>
+                        </RadioGroup.Item> */}
                       </Stack>
                     </RadioGroup.Root>
                   </Stack>
@@ -1039,8 +1039,8 @@ const GuestCheckoutPage = () => {
                         fontWeight={600}
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
-                        Kindly make your payment directly into the bank account
-                        below and upload a proof of payment:
+                        Kindly make your payment directly into the DOLLAR bank
+                        account below and upload a proof of payment:
                       </Text>
 
                       <Stack spaceY={2}>
@@ -1049,21 +1049,35 @@ const GuestCheckoutPage = () => {
                           fontWeight={600}
                           fontSize={{ base: "14px", sm: "16px" }}
                         >
-                          Account Name: JENNYSGLOW SKINCARE & BEAUTY
+                          Account Name: JENNY'S GLOW SKIN CARE ENTERPRISE
                         </Text>
                         <Text
                           color="#1E1E1E"
                           fontWeight={600}
                           fontSize={{ base: "14px", sm: "16px" }}
                         >
-                          Account No.: 1234567890
+                          Account No.: 0623750000
                         </Text>
                         <Text
                           color="#1E1E1E"
                           fontWeight={600}
                           fontSize={{ base: "14px", sm: "16px" }}
                         >
-                          Bank Name: Providus Bank
+                          Bank Name: GUARANTEE TRUST BANK (GTB)
+                        </Text>
+                        <Text
+                          color="#1E1E1E"
+                          fontWeight={600}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Sort Code: 058152926
+                        </Text>
+                        <Text
+                          color="#1E1E1E"
+                          fontWeight={600}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                        >
+                          Swift Code: GTBINGLA
                         </Text>
                       </Stack>
 
@@ -1149,7 +1163,11 @@ const GuestCheckoutPage = () => {
                         Delivery Method:
                       </Text>
                       <Text fontWeight={600}>
-                        {selectedDeliveryOption.name}
+                        {selectedDeliveryOption.type?.split("_").join(" ")}
+                        {" - "}
+                        {selectedDeliveryOption.name && (
+                          <>{selectedDeliveryOption.name}</>
+                        )}
                       </Text>
                       <Text fontSize="sm">
                         ₦{(selectedDeliveryOption.amount || 0).toLocaleString()}
