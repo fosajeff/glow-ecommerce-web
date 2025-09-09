@@ -178,9 +178,9 @@ const ProductDetails = ({ product }: Props) => {
       priceCurrency: "NGN",
       price: product?.price,
       availability:
-        product?.status === "IN_STOCK"
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
+        product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
     },
     aggregateRating: product?.rating
@@ -336,7 +336,14 @@ const ProductDetails = ({ product }: Props) => {
                 <GoPlus />
               </IconButton>
 
-              <StockStatus status={product?.status!} ml={4} />
+              <StockStatus
+                status={
+                  product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+                    ? "OUT_OF_STOCK"
+                    : product?.status!
+                }
+                ml={4}
+              />
             </HStack>
             <Flex gap={4} justify={{ base: "space-between", sm: "flex-start" }}>
               <Button
@@ -347,7 +354,9 @@ const ProductDetails = ({ product }: Props) => {
                 loading={isAdding}
                 loadingText="Adding..."
                 onClick={handleAddToCart}
-                disabled={product?.status === "OUT_OF_STOCK"}
+                disabled={
+                  product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+                }
               >
                 Add to cart
               </Button>
@@ -356,7 +365,9 @@ const ProductDetails = ({ product }: Props) => {
                 py={2}
                 borderRadius={"full"}
                 bg={"primary"}
-                disabled={product?.status === "OUT_OF_STOCK"}
+                disabled={
+                  product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+                }
                 onClick={handleBuyNow}
               >
                 Buy now

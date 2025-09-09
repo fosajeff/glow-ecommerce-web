@@ -251,7 +251,7 @@ const OrderConfirmation = (props: Props) => {
                 color={"#575757"}
                 fontSize={"14px"}
               >
-                Debit card - Paystack
+                Paystack
               </Text>
               <HStack justify={"center"} gap={8}>
                 <Image
