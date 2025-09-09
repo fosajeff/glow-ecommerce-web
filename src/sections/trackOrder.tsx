@@ -17,10 +17,13 @@ import {
   Stack,
   Table,
   Text,
+  Tabs,
+  Link,
 } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import React, { useState } from "react";
+import NextLink from "next/link";
 
 type Props = {};
 
@@ -63,23 +66,63 @@ const TrackOrderSection = (props: Props) => {
             />
           </Box>
 
-          <HStack>
-            <CustomInput
-              inputProps={{
-                placeholder: "Enter order number",
-                onChange: (e) => setSearchQuery(e.target.value),
-              }}
-            />
-            <Button
-              onClick={() => refetch()}
-              loading={isLoading}
-              bg={"primary"}
-              color={"white"}
-              borderRadius={"3xl"}
-            >
-              Track Order
-            </Button>
-          </HStack>
+          {/* Order Tracking Tabs */}
+          <Tabs.Root defaultValue="registered" width="full">
+            <Box display="flex" justifyContent="center">
+              <Tabs.List>
+                <Tabs.Trigger value="registered">
+                  Registered User Orders
+                </Tabs.Trigger>
+                <Tabs.Trigger value="guest">Guest Orders</Tabs.Trigger>
+              </Tabs.List>
+            </Box>
+
+            <Tabs.Content value="registered">
+              <Stack gap={6} mt={6}>
+                <Text textAlign="center" color="#575757">
+                  Track orders placed with your registered account
+                </Text>
+
+                <HStack>
+                  <CustomInput
+                    inputProps={{
+                      placeholder: "Enter order number",
+                      onChange: (e) => setSearchQuery(e.target.value),
+                    }}
+                  />
+                  <Button
+                    onClick={() => refetch()}
+                    loading={isLoading}
+                    bg={"primary"}
+                    color={"white"}
+                    borderRadius={"3xl"}
+                  >
+                    Track Order
+                  </Button>
+                </HStack>
+              </Stack>
+            </Tabs.Content>
+
+            <Tabs.Content value="guest">
+              <Stack gap={6} mt={6} align="center">
+                <Text textAlign="center" color="#575757">
+                  Track orders placed without an account using your order
+                  reference and email
+                </Text>
+
+                <NextLink href="/track-guest-order" passHref>
+                  <Button
+                    bg="primary"
+                    color="white"
+                    borderRadius="3xl"
+                    size="lg"
+                  >
+                    Track Guest Order
+                  </Button>
+                </NextLink>
+              </Stack>
+            </Tabs.Content>
+          </Tabs.Root>
           {/* {myOrders?.data?.pagination.total! > 0 && (
             <OrderStatusTracker
               status={myOrders?.data?.data?.[0]!?.shippingStatus as OrderStatus}

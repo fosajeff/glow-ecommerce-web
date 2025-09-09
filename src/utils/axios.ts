@@ -58,13 +58,16 @@ API.interceptors.response.use(
     const isShippingEndpoint = error.config.url.includes(
       "/customers/shipping-addresses"
     );
+    const isCartRecalculateEndpoint =
+      error.config.url.includes("/carts/recalculate");
 
     // If the error response has a status code of 401 and we haven't already tried to refresh
     if (
       error.response &&
       error.response.status === 401 &&
       !originalRequest._retry &&
-      !isShippingEndpoint
+      !isShippingEndpoint &&
+      !isCartRecalculateEndpoint
     ) {
       if (isRefreshing) {
         // If we're already refreshing, queue this request

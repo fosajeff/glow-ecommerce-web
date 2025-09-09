@@ -14,14 +14,25 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { CustomSelect } from "../shared/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getDeliveryOptionsFn, webOrderSaleFn } from "@/features/cart/cartApi";
-import { DeliveryType, ICustomerAddress, IDeliveryOption } from "@/utils/types";
+import {
+  getDeliveryOptionsFn,
+  getGuestDeliveryOptionsFn,
+  webOrderSaleFn,
+} from "@/features/cart/cartApi";
+import {
+  DeliveryType,
+  ICustomerAddress,
+  IDeliveryOption,
+  GuestCustomer,
+} from "@/utils/types";
 import { toaster } from "../ui/toaster";
 import { useCart } from "@/features/cart/useCart";
+import { useAuth } from "@/features/auth/useAuth";
 import EmptyItem from "../shared/emptyItem";
+import GuestInformationForm from "./guestInformationForm";
 import { CustomDialog } from "../shared/dialog";
 import {
   createAddressFn,
@@ -34,6 +45,11 @@ import { useFormik } from "formik";
 import { TbReload } from "react-icons/tb";
 import { Inter } from "next/font/google";
 import DisclaimerModal from "../shared/disclaimerModal";
+import CheckoutSummary from "./CheckoutSummary";
+import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import PriceDisplay from "../shared/PriceDisplay";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { uploadFileToBackend } from "@/features/others/otherApi";
 
 type Props = {};
 
@@ -49,21 +65,40 @@ const ShippingAndCheckout = ({}: Props) => {
   const [isChangeAddressOpen, setChangeAddressOpen] = useState(false);
   const [selectedShippingMethod, setShippingMethod] =
     useState<IDeliveryOption>();
-  const [selectedPaymentMethod, setPaymentMethod] = useState(
-    "Debit card - Paystack"
-  );
+  const [selectedPaymentMethod, setPaymentMethod] = useState("PAYSTACK");
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [useNewAddress, setNewAddress] = useState(false);
 
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
+  const { isAuthenticated } = useAuth();
+
+  // Guest checkout state
+  const [isGuestMode, setIsGuestMode] = useState(!isAuthenticated);
+  const [guestInfo, setGuestInfo] = useState<GuestCustomer | null>(null);
+  const [guestCheckoutStep, setGuestCheckoutStep] = useState<
+    "info" | "shipping" | "payment"
+  >("info");
 
   // Get addresses
   const { data: addressesData, isLoading: isAddressLoading } = useQuery({
     queryKey: ["addresses"],
     queryFn: getAddressesFn,
   });
+
+  const activeDiscountContext = useActiveDiscount();
+
+  const [mockFetchDeliveryFee, setMockFetchDeliveryFee] = useState(false);
+  const { data: cartTotals, isLoading: isCartLoading } = useCartRecalculate();
+  const subtotal = cartTotals?.data?.subtotal || 0;
+  const vat = cartTotals?.data?.vat || 0;
+  const discountAmount = cartTotals?.data?.discountAmount || 0;
+  const total = cartTotals?.data?.total || 0;
+  const totalWeight = cartTotals?.data?.totalWeight || 0;
 
   const defaultAddress =
     addressesData?.data?.data?.find((address) => address.default) ||
@@ -86,6 +121,34 @@ const ShippingAndCheckout = ({}: Props) => {
     setCountry(defaultAddress?.country as string);
     setSelectedAddress(defaultAddress as ICustomerAddress);
   }, [defaultAddress]);
+
+  // Handle authentication state changes
+  useEffect(() => {
+    setIsGuestMode(!isAuthenticated);
+    if (isAuthenticated) {
+      setGuestCheckoutStep("shipping");
+    } else {
+      setGuestCheckoutStep("info");
+    }
+  }, [isAuthenticated]);
+
+  // Update state and country for guest checkout
+  useEffect(() => {
+    if (guestInfo && !isAuthenticated) {
+      setState(guestInfo.state);
+      setCountry(guestInfo.country);
+      setGuestCheckoutStep("shipping");
+    }
+  }, [guestInfo, isAuthenticated]);
+
+  useEffect(() => {
+    if (mockFetchDeliveryFee) {
+      const timeout = setTimeout(() => {
+        setMockFetchDeliveryFee(false);
+      }, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [mockFetchDeliveryFee]);
 
   const handleAddressChange = (value: string) => {
     // Find the selected address from options
@@ -136,6 +199,57 @@ const ShippingAndCheckout = ({}: Props) => {
     },
   });
 
+  // Handle receipt file selection
+  const handleReceiptFileSelect = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type (images and PDFs)
+      const allowedTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/webp",
+        "application/pdf",
+      ];
+      if (!allowedTypes.includes(file.type)) {
+        toaster.create({
+          type: "error",
+          title: "Invalid file type",
+          description: "Please select an image file (JPEG, PNG, WebP) or PDF",
+        });
+        return;
+      }
+
+      // Validate file size (1MB limit)
+      const maxSize = 1024 * 1024; // 1MB
+      if (file.size > maxSize) {
+        toaster.create({
+          type: "error",
+          title: "File too large",
+          description: "Please select a file smaller than 1MB",
+        });
+        return;
+      }
+
+      setReceiptFile(file);
+    }
+  };
+
+  // Handle file input click
+  const handleFileInputClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Handle receipt removal
+  const handleRemoveReceipt = () => {
+    setReceiptFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   const [internationalState, setInternationalState] = useState(
     formik.values.state
   );
@@ -185,36 +299,22 @@ const ShippingAndCheckout = ({}: Props) => {
   });
 
   // Calculate total price
-  const totalPrice = cart?.reduce((sum: any, item: any) => {
-    return sum + item?.stock?.price * item?.quantity;
-  }, 0);
+  // const totalPrice = cart?.reduce((sum: any, item: any) => {
+  //   return sum + item?.stock?.price * item?.quantity;
+  // }, 0);
 
   const paymentMethod = [
     {
-      label: "Debit card - Paystack",
+      label: "Paystack",
       description: "",
       type: "card",
-      value: "Debit card - Paystack",
+      value: "PAYSTACK",
     },
     // {
-    //   label: "Debit card - Flutterwave",
-    //   description: "",
-    //   type: "card",
-    //   value: "Debit card - Flutterwave",
-    // },
-    // {
-    //   label: "Bank transfer - Paystack",
-    //   description:
-    //     "Please pay the exact fees when using the Bank Transfer option. Do not pay less or more to avoid dispense errors.",
+    //   label: "Bank Transfer",
+    //   description: "Pay into the merchant's bank account.",
     //   type: "transfer",
-    //   value: "Bank transfer - Paystack",
-    // },
-    // {
-    //   label: "Bank transfer - Flutterwave",
-    //   description:
-    //     "Please pay the exact fees when using the Bank Transfer option. Do not pay less or more to avoid dispense errors.",
-    //   type: "transfer",
-    //   value: "Bank transfer - Flutterwave",
+    //   value: "DIRECT_TRANSFER",
     // },
   ];
 
@@ -224,19 +324,61 @@ const ShippingAndCheckout = ({}: Props) => {
     isLoading: deliveryOptionsLoading,
     refetch,
   } = useQuery({
-    queryKey: ["delivery-options", country, state],
-    queryFn: () => getDeliveryOptionsFn(state as string, country as string),
-    enabled: !!state && !!country,
+    queryKey: [
+      isAuthenticated ? "delivery-options" : "guest-delivery-options",
+      country,
+      state,
+      ...(isAuthenticated ? [] : [cart]),
+    ],
+    queryFn: () => {
+      if (isAuthenticated) {
+        return getDeliveryOptionsFn(state as string, country as string);
+      } else {
+        // Guest delivery options with cart items
+        if (!cart?.length) {
+          throw new Error("Cart is empty");
+        }
+
+        const cartItems = cart.map((item: any) => ({
+          stock_id: item.stock.id,
+          quantity: item.quantity,
+        }));
+
+        return getGuestDeliveryOptionsFn(
+          state as string,
+          country as string,
+          cartItems
+        );
+      }
+    },
+    enabled: !!state && !!country && (!isAuthenticated ? !!cart?.length : true),
   });
 
-  // Calculate the total amount to be paid
-  const sumTotalAmount =
-    totalPrice +
-    (selectedShippingMethod?.amount || 0) +
-    (deliveryOptionsData?.data?.vat || 0);
+  // // Calculate the total amount to be paid
+  // const sumTotalAmount =
+  //   totalPrice +
+  //   (selectedShippingMethod?.amount || 0) +
+  //   (deliveryOptionsData?.data?.vat || 0);
 
   const webOrderSaleMutation = useMutation({
     mutationFn: async (data: any) => {
+      // For bank transfer, upload receipt first
+      if (data.paymentMethod === "DIRECT_TRANSFER" && receiptFile) {
+        setIsUploadingReceipt(true);
+        try {
+          const receiptUrl = await uploadFileToBackend(
+            receiptFile,
+            "receipts",
+            true
+          ); // false for admin endpoint
+          data.receiptUrl = receiptUrl;
+        } catch (error) {
+          setIsUploadingReceipt(false);
+          throw new Error("Failed to upload receipt");
+        }
+        setIsUploadingReceipt(false);
+      }
+
       const response = await webOrderSaleFn(data);
       return response;
     },
@@ -244,8 +386,22 @@ const ShippingAndCheckout = ({}: Props) => {
       try {
         const paymentLink = response?.data?.paymentLink;
 
-        if (paymentLink) {
+        // For Paystack payments, redirect to payment page
+        if (paymentLink && selectedPaymentMethod === "PAYSTACK") {
           window.location.href = paymentLink;
+        } else if (selectedPaymentMethod === "DIRECT_TRANSFER") {
+          // For bank transfer, show success message and redirect to orders
+          toaster.create({
+            type: "success",
+            title: "Order placed successfully",
+            description:
+              "Your order has been received. You will be notified once payment is verified.",
+          });
+
+          // Redirect to orders page (not dashboard/orders to avoid payment verification)
+          setTimeout(() => {
+            window.location.href = "/orders";
+          }, 2000);
         }
 
         queryClient.invalidateQueries({ queryKey: ["cart"] });
@@ -258,6 +414,7 @@ const ShippingAndCheckout = ({}: Props) => {
       }
     },
     onError: (error: any) => {
+      setIsUploadingReceipt(false);
       toaster.create({
         type: "error",
         title: error?.response?.data?.message || "Transaction failed",
@@ -268,20 +425,109 @@ const ShippingAndCheckout = ({}: Props) => {
 
   // Handle disclaimer modal flow
   const handlePlaceOrder = () => {
+    if (!isAuthenticated && !guestInfo) {
+      toaster.create({
+        type: "error",
+        title: "Please fill in your information first",
+        description: "Complete the guest information form to continue",
+      });
+      setGuestCheckoutStep("info");
+      return;
+    }
+
+    if (!selectedShippingMethod) {
+      toaster.create({
+        type: "error",
+        title: "Please select a shipping method",
+      });
+      return;
+    }
+
+    // For Bank Transfer, validate receipt upload
+    if (selectedPaymentMethod === "DIRECT_TRANSFER" && !receiptFile) {
+      toaster.create({
+        type: "error",
+        title: "Receipt required",
+        description: "Please upload your payment receipt for bank transfer",
+      });
+      return;
+    }
+
     setShowDisclaimerModal(true);
   };
 
-  const handleDisclaimerAgree = () => {
+  const handleDisclaimerAgree = async () => {
     setShowDisclaimerModal(false);
-    // Proceed with original order placement
-    webOrderSaleMutation.mutate({
-      shippingAddressId: selectedShippingMethod?.id,
-      deliveryType: selectedShippingMethod?.type,
-    });
+
+    try {
+      let receiptUrl = "";
+
+      // If it's a bank transfer, upload the receipt first
+      if (selectedPaymentMethod === "DIRECT_TRANSFER" && receiptFile) {
+        setIsUploadingReceipt(true);
+        try {
+          receiptUrl = await uploadFileToBackend(receiptFile, "receipts", true); // false for admin endpoint
+        } catch (error) {
+          setIsUploadingReceipt(false);
+          toaster.create({
+            type: "error",
+            title: "Failed to upload receipt",
+            description: "Please try uploading the receipt again",
+          });
+          return;
+        }
+        setIsUploadingReceipt(false);
+      }
+
+      if (isAuthenticated) {
+        // Proceed with authenticated user order placement
+        webOrderSaleMutation.mutate({
+          shippingAddressId: selectedShippingMethod?.id,
+          deliveryType: selectedShippingMethod?.type,
+          paymentMethod: selectedPaymentMethod,
+          receiptUrl: receiptUrl || undefined,
+        });
+      } else {
+        // Proceed with guest checkout
+        if (!guestInfo) {
+          toaster.create({
+            type: "error",
+            title: "Guest information is missing",
+          });
+          return;
+        }
+
+        const orderData = {
+          shippingAddressId: selectedShippingMethod?.id || "",
+          deliveryType: selectedShippingMethod?.type || "",
+          paymentMethod: selectedPaymentMethod,
+          receiptUrl: receiptUrl || undefined,
+        };
+
+        webOrderSaleMutation.mutate(orderData);
+      }
+    } catch (error) {
+      toaster.create({
+        type: "error",
+        title: "Failed to process order",
+        description: "Please try again",
+      });
+    }
   };
 
   const handleDisclaimerCancel = () => {
     setShowDisclaimerModal(false);
+  };
+
+  // Handle guest information submission
+  const handleGuestInfoSubmit = (data: GuestCustomer) => {
+    setGuestInfo(data);
+    setGuestCheckoutStep("shipping");
+    toaster.create({
+      type: "success",
+      title: "Information saved successfully",
+      description: "You can now proceed to select shipping options",
+    });
   };
 
   const [selectedDeliveryType, setSelectedDeliveryType] =
@@ -316,6 +562,7 @@ const ShippingAndCheckout = ({}: Props) => {
 
   const handleMethodSelect = (method: IDeliveryOption) => {
     setShippingMethod(method);
+    setMockFetchDeliveryFee(true);
     setExpandedDeliveryType(method.type as DeliveryType);
   };
 
@@ -369,15 +616,18 @@ const ShippingAndCheckout = ({}: Props) => {
                     </Text>
                     {addressesOptions!?.length > 1 && (
                       <Button
-                        borderRadius={"3xl"}
-                        px={6}
-                        color={"#1E1E1E"}
+                        variant="plain"
+                        color="primary"
                         fontWeight={600}
-                        variant={"outline"}
-                        fontSize={{ base: "12px", sm: "16px" }}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                        px={0}
+                        py={0}
+                        minWidth={0}
+                        height="fit-content"
+                        textDecoration="underline"
                         onClick={() => setChangeAddressOpen(true)}
                       >
-                        Change
+                        Update shipping address
                       </Button>
                     )}
                   </HStack>
@@ -987,6 +1237,36 @@ const ShippingAndCheckout = ({}: Props) => {
                                   height={"16px"}
                                 />
                               </HStack>
+                            ) : item.type === "transfer" ? (
+                              <Stack width={"full"} spaceY={4}>
+                                <Text
+                                  color={"#575757"}
+                                  fontWeight={400}
+                                  fontSize={{ base: "14px", sm: "16px" }}
+                                >
+                                  {item.description}
+                                </Text>
+                                <Text
+                                  color={"#575757"}
+                                  fontWeight={400}
+                                  fontSize={{ base: "12px", sm: "14px" }}
+                                  fontStyle="italic"
+                                >
+                                  This payment is not confirmed automatically
+                                  and requires manual confirmation by the
+                                  merchant.
+                                </Text>
+                                <Text
+                                  color={"#575757"}
+                                  fontWeight={400}
+                                  fontSize={{ base: "12px", sm: "14px" }}
+                                  fontStyle="italic"
+                                >
+                                  Disclaimer: Direct payments to the merchant's
+                                  bank account are outside Bumpa's system and
+                                  limits our ability to assist with disputes.
+                                </Text>
+                              </Stack>
                             ) : (
                               <Text
                                 color={"#575757"}
@@ -1002,6 +1282,125 @@ const ShippingAndCheckout = ({}: Props) => {
                     ))}
                   </Stack>
                 </RadioGroup.Root>
+
+                {/* Bank Transfer Details Section */}
+                {selectedPaymentMethod === "DIRECT_TRANSFER" && (
+                  <Stack
+                    bg="yellow.50"
+                    borderRadius="xl"
+                    p={5}
+                    gap={4}
+                    border="1px solid"
+                    borderColor="yellow.200"
+                  >
+                    <Text
+                      color="#1E1E1E"
+                      fontWeight={600}
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      Kindly make your payment directly into the DOLLAR bank
+                      account below and upload a proof of payment:
+                    </Text>
+
+                    <Stack gap={2}>
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={600}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Account Name: JENNY'S GLOW SKIN CARE ENTERPRISE
+                      </Text>
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={600}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Account No.: 0623750000
+                      </Text>
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={600}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Bank Name: GUARANTEE TRUST BANK (GTB)
+                      </Text>
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={600}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Sort Code: 058152926
+                      </Text>
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={600}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Swift Code: GTBINGLA
+                      </Text>
+                    </Stack>
+
+                    <Stack gap={3}>
+                      <Text
+                        color="#1E1E1E"
+                        fontWeight={500}
+                        fontSize={{ base: "14px", sm: "16px" }}
+                      >
+                        Made the payment? Upload the payment receipt.
+                      </Text>
+
+                      {/* File Upload Area */}
+                      <Box
+                        border="2px dashed"
+                        borderColor={receiptFile ? "green.300" : "gray.300"}
+                        borderRadius="xl"
+                        p={4}
+                        bg={receiptFile ? "green.50" : "gray.50"}
+                        cursor="pointer"
+                        onClick={handleFileInputClick}
+                        _hover={{ bg: receiptFile ? "green.100" : "gray.100" }}
+                      >
+                        <HStack justify="center" gap={2}>
+                          <Box as="span" fontSize="20px">
+                            📎
+                          </Box>
+                          <Text
+                            color={receiptFile ? "green.700" : "#575757"}
+                            fontWeight={500}
+                            fontSize={{ base: "14px", sm: "16px" }}
+                            textAlign="center"
+                          >
+                            {receiptFile
+                              ? `Selected: ${receiptFile.name}`
+                              : "Click here to upload receipt (Image or PDF)"}
+                          </Text>
+                        </HStack>
+                      </Box>
+
+                      {/* Hidden file input */}
+                      <Input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={handleReceiptFileSelect}
+                        style={{ display: "none" }}
+                      />
+
+                      {/* Remove receipt button */}
+                      {receiptFile && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleRemoveReceipt}
+                          colorScheme="red"
+                          alignSelf="flex-start"
+                        >
+                          Remove Receipt
+                        </Button>
+                      )}
+                    </Stack>
+                  </Stack>
+                )}
               </Stack>
             </Stack>
 
@@ -1034,14 +1433,23 @@ const ShippingAndCheckout = ({}: Props) => {
                         </Text>
 
                         <HStack gap={6}>
-                          <Text
+                          {/* <Text
                             color={"#1E1E1E"}
                             fontWeight={600}
                             fontSize={{ base: "14px", sm: "16px" }}
                           >
                             {" "}
                             ₦{cart?.stock?.price?.toLocaleString()}
-                          </Text>
+                          </Text> */}
+                          <PriceDisplay
+                            price={cart?.stock?.price}
+                            activeDiscount={
+                              activeDiscountContext?.activeDiscount
+                            }
+                            discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                              cart?.stock?.price
+                            )}
+                          />
                           <Text
                             color={"#575757"}
                             fontWeight={500}
@@ -1093,7 +1501,31 @@ const ShippingAndCheckout = ({}: Props) => {
                   >
                     Summary
                   </Text>
-                  <Stack
+
+                  {isCartLoading || mockFetchDeliveryFee ? (
+                    Array.from(Array(3)).map((_, i) => (
+                      <HStack key={i} align={"flex-start"} gap="5">
+                        <Skeleton height={5} width={5} borderRadius={"full"} />
+                        <Stack flex="1" gap={4}>
+                          <Skeleton height="4" width="40%" />
+                          <Skeleton height="4" />
+                        </Stack>
+                      </HStack>
+                    ))
+                  ) : (
+                    <CheckoutSummary
+                      subtotal={subtotal}
+                      vat={vat}
+                      totalWeight={totalWeight}
+                      discountAmount={discountAmount}
+                      deliveryFee={selectedShippingMethod?.amount ?? undefined}
+                      selectedShippingMethod={selectedShippingMethod}
+                      deliveryFeeLabel="Delivery Fee"
+                      total={total + (selectedShippingMethod?.amount ?? 0)}
+                    />
+                  )}
+
+                  {/* <Stack
                     gap={0.5}
                     separator={<Box height={"1px"} bg={"gray.50"} />}
                   >
@@ -1172,7 +1604,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         </Text>
                       </HStack>
                     )}
-                  </Stack>
+                  </Stack> */}
                 </Stack>
               </Stack>
               {/* Place order */}
@@ -1182,12 +1614,23 @@ const ShippingAndCheckout = ({}: Props) => {
                 bg={"primary"}
                 fontSize={{ base: "14px", sm: "16px" }}
                 fontWeight={600}
-                disabled={!(selectedShippingMethod && state)}
-                loadingText={"Processing order..."}
-                loading={webOrderSaleMutation.isPending}
+                disabled={
+                  !(selectedShippingMethod && state) ||
+                  (selectedPaymentMethod === "DIRECT_TRANSFER" && !receiptFile)
+                }
+                loadingText={
+                  isUploadingReceipt
+                    ? "Uploading receipt..."
+                    : selectedPaymentMethod === "DIRECT_TRANSFER"
+                    ? "Placing order..."
+                    : "Processing order..."
+                }
+                loading={webOrderSaleMutation.isPending || isUploadingReceipt}
                 onClick={handlePlaceOrder}
               >
-                Place order
+                {selectedPaymentMethod === "DIRECT_TRANSFER"
+                  ? "I'VE MADE PAYMENT"
+                  : "Place order"}
               </Button>
             </Stack>
           </Flex>

@@ -2,12 +2,14 @@
 
 import ReviewCard from "@/components/products/reviewCard";
 import StockStatus from "@/components/products/stockStatus";
+import PriceDisplay from "@/components/shared/PriceDisplay";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/features/auth/useAuth";
 import { addToCartFn } from "@/features/cart/cartApi";
 import { useCart } from "@/features/cart/useCart";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { getStockReviewsFn } from "@/features/reviews/reviewApi";
 import { IProduct } from "@/utils/types";
 import {
@@ -59,6 +61,8 @@ const ProductDetails = ({ product }: Props) => {
   const handleDecrement = () => {
     setLocalQuantity((prev) => Math.max(1, prev - 1));
   };
+
+  const activeDiscountContext = useActiveDiscount();
 
   const handleAddToCart = () => {
     if (!product?.quantity) {
@@ -174,9 +178,9 @@ const ProductDetails = ({ product }: Props) => {
       priceCurrency: "NGN",
       price: product?.price,
       availability:
-        product?.status === "IN_STOCK"
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
+        product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
     },
     aggregateRating: product?.rating
@@ -285,14 +289,13 @@ const ProductDetails = ({ product }: Props) => {
               />
             </Box>
             <Separator color="#000" />
-            <Text
-              fontWeight={700}
-              color={"#1E1E1E"}
-              fontSize={{ base: "20px", md: "26px" }}
-              itemProp="price"
-            >
-              ₦{product?.price?.toLocaleString()}
-            </Text>
+            <PriceDisplay
+              price={product?.price ?? 0}
+              activeDiscount={activeDiscountContext?.activeDiscount}
+              discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                product?.price ?? 0
+              )}
+            />
             <HStack gap={1}>
               <IconButton
                 onClick={handleDecrement}
@@ -333,7 +336,14 @@ const ProductDetails = ({ product }: Props) => {
                 <GoPlus />
               </IconButton>
 
-              <StockStatus status={product?.status!} ml={4} />
+              <StockStatus
+                status={
+                  product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+                    ? "OUT_OF_STOCK"
+                    : product?.status!
+                }
+                ml={4}
+              />
             </HStack>
             <Flex gap={4} justify={{ base: "space-between", sm: "flex-start" }}>
               <Button
@@ -344,7 +354,9 @@ const ProductDetails = ({ product }: Props) => {
                 loading={isAdding}
                 loadingText="Adding..."
                 onClick={handleAddToCart}
-                disabled={product?.status === "OUT_OF_STOCK"}
+                disabled={
+                  product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+                }
               >
                 Add to cart
               </Button>
@@ -353,7 +365,9 @@ const ProductDetails = ({ product }: Props) => {
                 py={2}
                 borderRadius={"full"}
                 bg={"primary"}
-                disabled={product?.status === "OUT_OF_STOCK"}
+                disabled={
+                  product?.status === "OUT_OF_STOCK" || product?.quantity === 0
+                }
                 onClick={handleBuyNow}
               >
                 Buy now

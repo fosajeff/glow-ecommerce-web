@@ -4,6 +4,7 @@ import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { IProduct } from "@/utils/types";
 import {
+  Box,
   Button,
   Flex,
   HStack,
@@ -17,6 +18,8 @@ import React from "react";
 import { FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
 import ProgressLink from "./progressLink";
+import PriceDisplay from "./PriceDisplay";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 
 interface Props {
   product: IProduct;
@@ -25,13 +28,13 @@ interface Props {
 const ProductCard = ({ product }: Props) => {
   if (!product) return null;
 
-  const { id, name, price, images, status } = product;
+  const { id, name, price, images, status, quantity } = product;
 
   const imageUrl =
     images?.length > 0
       ? images?.[0]
       : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
-  const outOfStock = status === "OUT_OF_STOCK";
+  const outOfStock = status === "OUT_OF_STOCK" || quantity === 0;
   const hasOldPrice = true;
 
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -39,6 +42,8 @@ const ProductCard = ({ product }: Props) => {
 
   const { updateQuantityToCart, isInCart, getItemQuantity, isAdding } =
     useCart();
+
+  const activeDiscountContext = useActiveDiscount();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -131,22 +136,24 @@ const ProductCard = ({ product }: Props) => {
               align={"center"}
               justify={"space-between"}
               itemProp="offers"
+              gap={{ base: 1, sm: 2 }}
+              flexWrap={{ base: "wrap", sm: "nowrap" }}
             >
-              <Text
-                fontWeight="700"
-                fontSize={{ base: "18px", sm: "20px", md: "22px" }}
-                lineHeight={{ base: "16px", sm: "16px", md: "20px" }}
-                letterSpacing={"4%"}
-                itemProp="price"
-              >
-                ₦{price?.toLocaleString()}
-              </Text>
+              <Box flex="1" minW="0">
+                <PriceDisplay
+                  price={price}
+                  activeDiscount={activeDiscountContext?.activeDiscount}
+                  discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                    price
+                  )}
+                />
+              </Box>
 
               {Number(product?.rating) > 0 && (
-                <HStack gap={1}>
+                <HStack gap={1} flexShrink={0}>
                   <Text
                     fontWeight="600"
-                    fontSize={{ base: "12px", sm: "12px", md: "14px" }}
+                    fontSize={{ base: "10px", sm: "12px", md: "14px" }}
                     lineHeight={"normal"}
                     letterSpacing={"4%"}
                     color={"#57575780"}
@@ -155,8 +162,8 @@ const ProductCard = ({ product }: Props) => {
                   </Text>
 
                   <Image
-                    width={{ base: "12px", sm: "14px", md: "17px" }}
-                    height={{ base: "12px", sm: "12px", md: "16px" }}
+                    width={{ base: "10px", sm: "12px", md: "17px" }}
+                    height={{ base: "10px", sm: "12px", md: "16px" }}
                     src="/star-fill.svg"
                     alt={"star"}
                   />
@@ -200,13 +207,13 @@ const ProductCard = ({ product }: Props) => {
 
         <Flex
           direction={{
-            base: "column-reverse",
-            sm: "column-reverse",
+            base: "column",
+            sm: "column",
             md: "row",
           }}
           align={"center"}
           justify={"space-between"}
-          gap={2}
+          gap={{ base: 2, sm: 2, md: 2 }}
           mt={"auto"}
         >
           <Button
@@ -215,6 +222,9 @@ const ProductCard = ({ product }: Props) => {
             onClick={handleAddToCart}
             loading={isAdding}
             loadingText="Adding..."
+            size={{ base: "sm", sm: "md" }}
+            fontSize={{ base: "12px", sm: "14px" }}
+            width={{ base: "full", sm: "full", md: "auto" }}
             _disabled={{
               cursor: "not-allowed",
               bgColor: "#b5b7b6",
@@ -227,7 +237,7 @@ const ProductCard = ({ product }: Props) => {
               <>
                 <span className="btn-text">Add to Cart</span>
                 <span className="plus-icon">
-                  <FiPlus size={20} />
+                  <FiPlus size={16} />
                 </span>
               </>
             )}
@@ -237,9 +247,11 @@ const ProductCard = ({ product }: Props) => {
             <Text
               color={"#EE3B3B"}
               fontWeight="500"
-              fontSize={"14px"}
+              fontSize={{ base: "12px", sm: "14px" }}
               lineHeight={"16px"}
               letterSpacing={"4%"}
+              textAlign="center"
+              width="full"
             >
               Out of stock
             </Text>

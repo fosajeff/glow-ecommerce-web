@@ -59,13 +59,54 @@ export const getDeliveryOptionsFn = async (state: string, country: string) => {
   return response.data;
 };
 
+export const getGuestDeliveryOptionsFn = async (
+  state: string,
+  country: string,
+  cartItems: Array<{ stock_id: string; quantity: number }>
+) => {
+  const response = await API.post<IDeliveryOptionsResponse>(
+    `/sales/guest-delivery-options`,
+    {
+      state,
+      country,
+      cartItems: cartItems.map((item) => ({
+        stockId: item.stock_id,
+        quantity: item.quantity,
+      })),
+    },
+    { skipAuth: true }
+  );
+
+  return response.data;
+};
+
 export const webOrderSaleFn = async (payload: {
   shippingAddressId: string;
   deliveryType: string;
+  paymentMethod: "PAYSTACK" | "DIRECT_TRANSFER";
+  receiptUrl?: string;
 }) => {
   const response = await API.post<GenericResponse<any>>(
     `/sales/web-order`,
     payload
+  );
+  return response.data;
+};
+
+// Fetch backend-driven cart totals (subtotal, discount, vat, total)
+export const getCartRecalculateFn = async () => {
+  const response = await API.get<GenericResponse<any>>("/carts/recalculate");
+  return response.data;
+};
+
+// Fetch guest cart totals based on cart items
+export const getGuestCartRecalculateFn = async (
+  cartItems: Array<{ stock_id: string; quantity: number }>
+) => {
+  const response = await API.post<GenericResponse<any>>(
+    "/carts/recalculate-guest",
+    { cartItems },
+    { skipAuth: true }
   );
   return response.data;
 };

@@ -9,6 +9,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import WhatsAppButton from "@/components/shared/whatsappButton";
 import "nprogress/nprogress.css";
 import { ProgressBar, RouteProgress } from "@/components/shared/progressBar";
+import { ActiveDiscountProvider } from "@/features/discount/ActiveDiscountContext";
 
 const dm_serif_display = DM_Serif_Display({
   variable: "--font-dm-serif-display",

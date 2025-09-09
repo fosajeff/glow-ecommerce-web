@@ -352,3 +352,42 @@ export interface IReviewResponse
 
 export interface IBranchesResponse
   extends GenericResponse<DataResponse<IBranch[]>> {}
+
+export interface IDiscount {
+  name: string;
+  description: string | null;
+  type: "PERCENTAGE" | "AMOUNT";
+  percentage: number;
+  amount: number | null;
+  scope: "ALL_PRODUCTS" | "CATEGORIES" | "PRODUCTS";
+  enabled: boolean;
+}
+
+export interface IDiscountResponse
+  extends GenericResponse<DataResponse<IDiscount[]>> {}
+
+// Guest Checkout Types
+export interface GuestCustomer {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  socialMediaHandle?: string;
+  country: string;
+  streetAddress: string;
+  postalCode?: string;
+  city: string;
+  state: string;
+}
+
+export interface GuestOrder {
+  id: string;
+  reference: string;
+  order_number: string;
+  status: string;
+  shipping_status: string;
+  amount: number;
+  currency: string;
+  created_at: string;
+  guest_info: GuestCustomer;
+}

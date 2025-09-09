@@ -51,6 +51,7 @@ export const useWishlist = () => {
               name: product.name,
               images: product.images,
               quantity: product.quantity,
+              weight: product.weight,
               currency: product.currency,
               price: product.price,
               description: product.description,

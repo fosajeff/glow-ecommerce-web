@@ -88,3 +88,37 @@ export const uploadImage = async (file: any): Promise<string> => {
     throw error;
   }
 };
+
+/**
+ * Upload file to backend API endpoint
+ */
+export const uploadFileToBackend = async (
+  file: File,
+  folder: string = "receipts",
+  usePublicEndpoint: boolean = true
+): Promise<string> => {
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const endpoint = usePublicEndpoint ? "/upload/public" : "/upload/single";
+    const response = await API.post<GenericResponse<{ url: string }>>(
+      `${endpoint}?folder=${folder}`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    if (response.data?.success && response.data?.data?.url) {
+      return response.data.data.url;
+    } else {
+      throw new Error(response.data?.message || "Failed to upload file");
+    }
+  } catch (error) {
+    console.error("Error uploading file to backend:", error);
+    throw error;
+  }
+};
