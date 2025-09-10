@@ -961,7 +961,7 @@ const GuestCheckoutPage = () => {
                         </RadioGroup.Item>
 
                         {/* Bank Transfer Option */}
-                        {/* <RadioGroup.Item
+                        <RadioGroup.Item
                           value="DIRECT_TRANSFER"
                           width="full"
                           alignItems="flex-start"
@@ -1019,7 +1019,7 @@ const GuestCheckoutPage = () => {
                               </Stack>
                             </Stack>
                           </RadioGroup.ItemText>
-                        </RadioGroup.Item> */}
+                        </RadioGroup.Item>
                       </Stack>
                     </RadioGroup.Root>
                   </Stack>
