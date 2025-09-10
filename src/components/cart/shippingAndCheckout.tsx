@@ -310,12 +310,12 @@ const ShippingAndCheckout = ({}: Props) => {
       type: "card",
       value: "PAYSTACK",
     },
-    // {
-    //   label: "Bank Transfer",
-    //   description: "Pay into the merchant's bank account.",
-    //   type: "transfer",
-    //   value: "DIRECT_TRANSFER",
-    // },
+    {
+      label: "Bank Transfer",
+      description: "Pay into the merchant's bank account.",
+      type: "transfer",
+      value: "DIRECT_TRANSFER",
+    },
   ];
 
   // Modify your delivery options query to keep the original structure
