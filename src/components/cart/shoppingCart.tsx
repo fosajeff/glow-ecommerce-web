@@ -267,7 +267,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                       });
                       return;
                     }
-                    handleTabChange("Shipping");
+                    window.location.href = "/cart?tab=shipping";
                   }}
                   disabled={hasStockIssues}
                   cursor={hasStockIssues ? "not-allowed" : "pointer"}

@@ -180,7 +180,7 @@ const GuestCheckoutPage = () => {
   const total = cartTotals?.data?.total || 0;
 
   // Delivery options query
-  const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading } =
+  const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading, refetch: refetchDeliveryOptions } =
     useQuery({
       queryKey: [
         "guest-delivery-options",
@@ -201,6 +201,10 @@ const GuestCheckoutPage = () => {
       },
       enabled:
         !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
+      staleTime: 0, // Always consider data stale to force refetch
+      gcTime: 0, // Don't cache the data
+      refetchOnMount: true, // Always refetch when component mounts
+      refetchOnWindowFocus: false, // Don't refetch on window focus
     });
 
   // Guest checkout mutation
@@ -256,26 +260,54 @@ const GuestCheckoutPage = () => {
     }
   }, [totalItems, router]);
 
+  // Auto-refetch delivery options when switching to shipping step
+  useEffect(() => {
+    if (currentStep === "shipping" && guestInfo?.country && guestInfo?.state) {
+      refetchDeliveryOptions();
+    }
+  }, [currentStep, guestInfo?.country, guestInfo?.state, refetchDeliveryOptions]);
+
   // Step progression handlers
   const handleGuestInfoSubmit = async (data: GuestCustomer) => {
     setGuestInfo(data);
 
-    // Invalidate delivery options query to force refetch with new guest info
-    await queryClient.invalidateQueries({
-      queryKey: ["guest-delivery-options"],
-    });
+    // Clear any existing delivery option selection since we're updating guest info
+    setSelectedDeliveryOption(null);
+    setSelectedDeliveryType(null);
+    setExpandedDeliveryType(null);
 
-    // Also refetch the specific query with new parameters
-    queryClient.refetchQueries({
-      queryKey: ["guest-delivery-options", data.country, data.state, cartItems],
-    });
-
+    // Move to shipping step first
     setCurrentStep("shipping");
-    toaster.create({
-      type: "success",
-      title: "Information saved successfully",
-      description: "Please select a delivery option",
-    });
+
+    // Force refetch delivery options after a brief delay to ensure step transition is complete
+    setTimeout(async () => {
+      try {
+        // Clear cached delivery options
+        await queryClient.invalidateQueries({
+          queryKey: ["guest-delivery-options"],
+        });
+        
+        await queryClient.removeQueries({
+          queryKey: ["guest-delivery-options"],
+        });
+
+        // Refetch with updated guest information
+        await refetchDeliveryOptions();
+
+        toaster.create({
+          type: "success",
+          title: "Information saved successfully",
+          description: "Delivery options updated",
+        });
+      } catch (error) {
+        console.error("Error refetching delivery options:", error);
+        toaster.create({
+          type: "success",
+          title: "Information saved successfully",
+          description: "Please select a delivery option",
+        });
+      }
+    }, 200);
   };
 
   const handleDeliveryOptionSelect = (option: DeliveryOption) => {
@@ -1039,8 +1071,8 @@ const GuestCheckoutPage = () => {
                         fontWeight={600}
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
-                        Kindly make your payment directly into the DOLLAR bank
-                        account below and upload a proof of payment:
+                        Kindly make your payment directly into the bank account
+                        below and upload a proof of payment:
                       </Text>
 
                       <Stack spaceY={2}>
@@ -1056,7 +1088,7 @@ const GuestCheckoutPage = () => {
                           fontWeight={600}
                           fontSize={{ base: "14px", sm: "16px" }}
                         >
-                          Account No.: 0623750000
+                          Account No.: 0623666525
                         </Text>
                         <Text
                           color="#1E1E1E"
@@ -1065,7 +1097,7 @@ const GuestCheckoutPage = () => {
                         >
                           Bank Name: GUARANTEE TRUST BANK (GTB)
                         </Text>
-                        <Text
+                        {/* <Text
                           color="#1E1E1E"
                           fontWeight={600}
                           fontSize={{ base: "14px", sm: "16px" }}
@@ -1078,7 +1110,7 @@ const GuestCheckoutPage = () => {
                           fontSize={{ base: "14px", sm: "16px" }}
                         >
                           Swift Code: GTBINGLA
-                        </Text>
+                        </Text> */}
                       </Stack>
 
                       <Stack spaceY={4}>
