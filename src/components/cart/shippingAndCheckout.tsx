@@ -1298,8 +1298,8 @@ const ShippingAndCheckout = ({}: Props) => {
                       fontWeight={600}
                       fontSize={{ base: "14px", sm: "16px" }}
                     >
-                      Kindly make your payment directly into the DOLLAR bank
-                      account below and upload a proof of payment:
+                      Kindly make your payment directly into the bank account
+                      below and upload a proof of payment:
                     </Text>
 
                     <Stack gap={2}>
@@ -1315,7 +1315,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         fontWeight={600}
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
-                        Account No.: 0623750000
+                        Account No.: 0623666525
                       </Text>
                       <Text
                         color="#1E1E1E"
@@ -1324,7 +1324,7 @@ const ShippingAndCheckout = ({}: Props) => {
                       >
                         Bank Name: GUARANTEE TRUST BANK (GTB)
                       </Text>
-                      <Text
+                      {/* <Text
                         color="#1E1E1E"
                         fontWeight={600}
                         fontSize={{ base: "14px", sm: "16px" }}
@@ -1337,7 +1337,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
                         Swift Code: GTBINGLA
-                      </Text>
+                      </Text> */}
                     </Stack>
 
                     <Stack gap={3}>

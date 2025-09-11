@@ -117,21 +117,18 @@ const GuestInformationForm = memo(
       }
     }, [formik.values.country]);
 
-    const handleCountryChange = useCallback(
-      (e: any) => {
-        // Handle both event object (from regular input) and direct value (from CustomSelect)
-        const newCountry = e?.target?.value || e;
+    const handleCountryChange = useCallback((e: any) => {
+      // Handle both event object (from regular input) and direct value (from CustomSelect)
+      const newCountry = e?.target?.value || e;
 
-        // Update country value
-        formik.setFieldValue("country", newCountry);
+      // Update country value
+      formik.setFieldValue("country", newCountry);
 
-        // Reset state when country changes to non-Nigeria
-        if (newCountry !== "Nigeria") {
-          formik.setFieldValue("state", "");
-        }
-      },
-      [] // Remove all dependencies to prevent recreation
-    );
+      // Reset state when country changes to non-Nigeria
+      if (newCountry !== "Nigeria") {
+        formik.setFieldValue("state", "");
+      }
+    }, []);
 
     // Memoize postal code field props to prevent unnecessary re-renders
     const postalCodeProps = useMemo(() => {
@@ -144,20 +141,14 @@ const GuestInformationForm = memo(
     }, [formik.values.country]);
 
     // Memoize state change handler
-    const handleStateChange = useCallback(
-      (value: string) => {
-        formik.setFieldValue("state", value);
-      },
-      [] // Remove dependency to prevent recreation
-    );
+    const handleStateChange = useCallback((value: string) => {
+      formik.setFieldValue("state", value);
+    }, []);
 
-    const handleSubmit = useCallback(
-      (e: React.FormEvent) => {
-        e.preventDefault();
-        formik.handleSubmit();
-      },
-      [] // Remove dependency to prevent recreation
-    );
+    const handleSubmit = useCallback((e: React.FormEvent) => {
+      e.preventDefault();
+      formik.handleSubmit();
+    }, []);
 
     return (
       <Stack
