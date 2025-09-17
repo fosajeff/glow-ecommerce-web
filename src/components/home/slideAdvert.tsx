@@ -37,17 +37,17 @@ const SlideAdvert = () => {
     dots: true,
     infinite: true,
     speed: 500,
-    slidesToShow: 1, // Default: show 1 slide (mobile-first)
+    slidesToShow: 3, // Default: show 3 slides (desktop-first)
     slidesToScroll: 1,
-    centerMode: false, // Default: no center mode (mobile-first)
-    centerPadding: "0px",
+    centerMode: true, // Default: center mode (desktop-first)
+    centerPadding: "60px",
     responsive: [
       {
-        breakpoint: 1024, // Desktop and above
+        breakpoint: 1024, // When screen is smaller than 1024px (tablet and mobile)
         settings: {
-          slidesToShow: 3,
-          centerMode: true,
-          centerPadding: "60px",
+          slidesToShow: 1,
+          centerMode: false,
+          centerPadding: "0px",
           dots: true,
         },
       },
@@ -102,26 +102,26 @@ const SlideAdvert = () => {
         </Stack>
       </SectionWrapper>
       <style jsx global>{`
-        /* Default: normal slides for mobile */
+        /* Default: faded and scaled for side slides (desktop) */
         .discount-slide {
           transition: transform 0.3s, opacity 0.3s;
-          opacity: 1;
-          filter: none;
-          transform: scale(1);
+          opacity: 0.5;
+          filter: blur(1px);
+          transform: scale(0.95);
         }
-        /* Desktop only: faded and scaled for side slides */
-        @media (min-width: 1025px) {
+        /* Center slide: fully visible (desktop) */
+        .slick-center .discount-slide {
+          opacity: 1 !important;
+          filter: none !important;
+          transform: scale(1.08);
+          z-index: 2;
+        }
+        /* Mobile and tablet: normal slides */
+        @media (max-width: 1024px) {
           .discount-slide {
-            opacity: 0.5;
-            filter: blur(1px);
-            transform: scale(0.95);
-          }
-          /* Center slide: fully visible */
-          .slick-center .discount-slide {
             opacity: 1 !important;
             filter: none !important;
-            transform: scale(1.08);
-            z-index: 2;
+            transform: scale(1) !important;
           }
         }
       `}</style>
