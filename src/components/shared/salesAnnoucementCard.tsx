@@ -73,7 +73,6 @@ export default function SalesAnnouncementCard() {
           </motion.div>
         </Flex>
       </Stack>
-      );
     </>
   );
 }
