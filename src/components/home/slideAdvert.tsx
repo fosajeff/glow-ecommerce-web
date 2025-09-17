@@ -78,9 +78,9 @@ const SlideAdvert = () => {
           </VStack>
 
           {/* Desktop Slider - Hidden on mobile */}
-          <Box 
-            w="100%" 
-            mx="auto" 
+          <Box
+            w="100%"
+            mx="auto"
             px={{ base: 0, md: 4 }}
             display={{ base: "none", lg: "block" }} // Hidden on mobile, visible on desktop
           >
@@ -108,8 +108,8 @@ const SlideAdvert = () => {
           </Box>
 
           {/* Mobile Slider - Hidden on desktop */}
-          <Box 
-            w="100%" 
+          <Box
+            w="100%"
             mx="auto"
             display={{ base: "block", lg: "none" }} // Visible on mobile, hidden on desktop
           >
