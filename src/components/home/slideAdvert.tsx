@@ -33,25 +33,26 @@ const flyers = [
 ];
 
 const SlideAdvert = () => {
-  const sliderSettings = {
+  // Desktop slider settings
+  const desktopSliderSettings = {
     dots: true,
     infinite: true,
     speed: 500,
-    slidesToShow: 3, // Default: show 3 slides (desktop-first)
+    slidesToShow: 3,
     slidesToScroll: 1,
-    centerMode: true, // Default: center mode (desktop-first)
+    centerMode: true,
     centerPadding: "60px",
-    responsive: [
-      {
-        breakpoint: 1024, // When screen is smaller than 1024px (tablet and mobile)
-        settings: {
-          slidesToShow: 1,
-          centerMode: false,
-          centerPadding: "0px",
-          dots: true,
-        },
-      },
-    ],
+  };
+
+  // Mobile slider settings
+  const mobileSliderSettings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    centerMode: false,
+    centerPadding: "0px",
   };
 
   return (
@@ -76,23 +77,57 @@ const SlideAdvert = () => {
             </Text>
           </VStack>
 
-          <Box w="100%" mx="auto" px={{ base: 0, md: 4 }}>
-            <Slider {...sliderSettings}>
+          {/* Desktop Slider - Hidden on mobile */}
+          <Box 
+            w="100%" 
+            mx="auto" 
+            px={{ base: 0, md: 4 }}
+            display={{ base: "none", lg: "block" }} // Hidden on mobile, visible on desktop
+          >
+            <Slider {...desktopSliderSettings}>
               {flyers.map((flyer, idx) => (
                 <Box
                   key={idx}
                   w="100%"
                   h="auto"
-                  px={{ base: 0, md: 2 }}
-                  className="discount-slide"
+                  px={2}
+                  className="discount-slide-desktop"
                 >
                   <Image
                     src={flyer.image}
                     alt={flyer.title}
-                    borderRadius={{ base: "lg", md: "xl" }}
+                    borderRadius="xl"
                     objectFit="contain"
                     w="100%"
-                    h={{ base: "250px", md: "350px", lg: "480px" }}
+                    h={{ md: "350px", lg: "480px" }}
+                    boxShadow="lg"
+                  />
+                </Box>
+              ))}
+            </Slider>
+          </Box>
+
+          {/* Mobile Slider - Hidden on desktop */}
+          <Box 
+            w="100%" 
+            mx="auto"
+            display={{ base: "block", lg: "none" }} // Visible on mobile, hidden on desktop
+          >
+            <Slider {...mobileSliderSettings}>
+              {flyers.map((flyer, idx) => (
+                <Box
+                  key={idx}
+                  w="100%"
+                  h="auto"
+                  className="discount-slide-mobile"
+                >
+                  <Image
+                    src={flyer.image}
+                    alt={flyer.title}
+                    borderRadius="lg"
+                    objectFit="contain"
+                    w="100%"
+                    h="250px"
                     boxShadow="lg"
                   />
                 </Box>
@@ -102,27 +137,26 @@ const SlideAdvert = () => {
         </Stack>
       </SectionWrapper>
       <style jsx global>{`
-        /* Default: faded and scaled for side slides (desktop) */
-        .discount-slide {
+        /* Desktop slider: faded and scaled for side slides */
+        .discount-slide-desktop {
           transition: transform 0.3s, opacity 0.3s;
           opacity: 0.5;
           filter: blur(1px);
           transform: scale(0.95);
         }
-        /* Center slide: fully visible (desktop) */
-        .slick-center .discount-slide {
+        /* Desktop center slide: fully visible */
+        .slick-center .discount-slide-desktop {
           opacity: 1 !important;
           filter: none !important;
           transform: scale(1.08);
           z-index: 2;
         }
-        /* Mobile and tablet: normal slides */
-        @media (max-width: 1024px) {
-          .discount-slide {
-            opacity: 1 !important;
-            filter: none !important;
-            transform: scale(1) !important;
-          }
+        /* Mobile slider: all slides fully visible */
+        .discount-slide-mobile {
+          transition: transform 0.3s, opacity 0.3s;
+          opacity: 1;
+          filter: none;
+          transform: scale(1);
         }
       `}</style>
     </>
