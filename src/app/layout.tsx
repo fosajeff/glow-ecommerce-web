@@ -1,15 +1,15 @@
+import ClientLayout from "@/components/shared/clientLayout";
+import { ProgressBar, RouteProgress } from "@/components/shared/progressBar";
+import SalesAnnouncementCard from "@/components/shared/salesAnnoucementCard";
 import { AppProvider } from "@/components/ui/provider";
+import { Toaster } from "@/components/ui/toaster";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { DM_Serif_Display, Raleway } from "next/font/google";
-import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
-import ScrollToTop from "@/components/shared/scrollToTop";
-import ClientLayout from "@/components/shared/clientLayout";
-import { GoogleAnalytics } from "@next/third-parties/google";
-import WhatsAppButton from "@/components/shared/whatsappButton";
 import "nprogress/nprogress.css";
-import { ProgressBar, RouteProgress } from "@/components/shared/progressBar";
-import { ActiveDiscountProvider } from "@/features/discount/ActiveDiscountContext";
+import "slick-carousel/slick/slick-theme.css";
+import "slick-carousel/slick/slick.css";
+import "./globals.css";
 
 const dm_serif_display = DM_Serif_Display({
   variable: "--font-dm-serif-display",
@@ -55,6 +55,7 @@ export default function RootLayout({
         <ProgressBar />
         <RouteProgress />
         <AppProvider>
+          <SalesAnnouncementCard />
           <ClientLayout>{children}</ClientLayout>
           <Toaster />
           {/* <WhatsAppButton /> */}
