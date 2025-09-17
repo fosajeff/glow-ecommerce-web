@@ -43,22 +43,12 @@ const SlideAdvert = () => {
     centerPadding: "60px", // Adjust for how much of the side images you want visible
     responsive: [
       {
-        breakpoint: 1024, // Tablet and below
+        breakpoint: 768,
         settings: {
           slidesToShow: 1,
           centerMode: false,
           centerPadding: "0px",
           dots: true,
-        },
-      },
-      {
-        breakpoint: 768, // Mobile
-        settings: {
-          slidesToShow: 1,
-          centerMode: false,
-          centerPadding: "0px",
-          dots: true,
-          variableWidth: false,
         },
       },
     ],
@@ -72,7 +62,6 @@ const SlideAdvert = () => {
           py={{ base: 8, sm: 8, md: 12 }}
           spaceY={{ base: 1 }}
           mb={10}
-          overflow="hidden" // Prevent horizontal overflow
         >
           <VStack>
             <Text
@@ -90,9 +79,7 @@ const SlideAdvert = () => {
           <Box
             w="100%"
             mx="auto"
-            px={{ base: 0, md: 4 }} // No padding on mobile, some on desktop
-            overflow="hidden" // Prevent overflow
-            maxW="100vw" // Ensure it doesn't exceed viewport width
+            px={{ base: 0, md: 4 }}
           >
             <Slider {...sliderSettings}>
               {flyers.map((flyer, idx) => (
@@ -100,19 +87,17 @@ const SlideAdvert = () => {
                   key={idx}
                   w="100%"
                   h="auto"
-                  px={{ base: 0, md: 2 }} // No padding on mobile
+                  px={{ base: 0, md: 2 }}
                   className="discount-slide"
-                  maxW="100%" // Ensure slide doesn't exceed container
                 >
                   <Image
                     src={flyer.image}
                     alt={flyer.title}
-                    borderRadius={{ base: "0", md: "xl" }} // No border radius on mobile
-                    objectFit="cover"
+                    borderRadius={{ base: "lg", md: "xl" }}
+                    objectFit="contain"
                     w="100%"
-                    h={{ base: "300px", md: "350px", lg: "480px" }}
-                    boxShadow={{ base: "none", md: "lg" }} // No shadow on mobile
-                    maxW="100%" // Prevent image overflow
+                    h={{ base: "250px", md: "350px", lg: "480px" }}
+                    boxShadow="lg"
                   />
                 </Box>
               ))}
@@ -135,48 +120,12 @@ const SlideAdvert = () => {
           transform: scale(1.08);
           z-index: 2;
         }
-        /* On tablet and mobile, remove fading and blur for all slides */
-        @media (max-width: 1024px) {
+        /* On mobile, remove fading and blur for all slides */
+        @media (max-width: 768px) {
           .discount-slide {
             opacity: 1 !important;
             filter: none !important;
             transform: scale(1) !important;
-          }
-          .slick-slide {
-            padding: 0 !important;
-            width: 100% !important;
-          }
-          .slick-list {
-            margin: 0 !important;
-            padding: 0 !important;
-            width: 100% !important;
-          }
-          .slick-track {
-            margin: 0 !important;
-            display: flex !important;
-            align-items: center !important;
-          }
-          .slick-slide > div {
-            width: 100% !important;
-          }
-        }
-        /* Prevent horizontal overflow */
-        .slick-slider {
-          overflow: hidden;
-          width: 100%;
-        }
-        .slick-list {
-          overflow: hidden;
-          width: 100%;
-        }
-        /* Ensure single slide on mobile */
-        @media (max-width: 768px) {
-          .slick-slide {
-            width: 100vw !important;
-            max-width: 100% !important;
-          }
-          .slick-track {
-            width: auto !important;
           }
         }
       `}</style>
