@@ -76,29 +76,29 @@ const SlideAdvert = () => {
           </VStack>
 
           {/* <Box w={["100%", "100%", "100%"]} mx="auto"> */}
-            <Slider {...sliderSettings}>
-              {flyers.map((flyer, idx) => (
-                <Box
-                  key={idx}
+          <Slider {...sliderSettings}>
+            {flyers.map((flyer, idx) => (
+              <Box
+                key={idx}
+                w="100%"
+                h="auto"
+                px={2}
+                className="discount-slide"
+              >
+                <Image
+                  src={flyer.image}
+                  alt={flyer.title}
+                  borderRadius="xl"
+                  objectFit="contain"
                   w="100%"
-                  h="auto"
-                  px={2}
-                  className="discount-slide"
-                >
-                  <Image
-                    src={flyer.image}
-                    alt={flyer.title}
-                    borderRadius="xl"
-                    objectFit="contain"
-                    w="100%"
-                    h={["220px", "350px", "480px"]}
-                    boxShadow="lg"
-                    bg="white"
-                  />
-                {/* </Box> */}
-              ))}
-            </Slider>
-          </Box>
+                  h={["220px", "350px", "480px"]}
+                  boxShadow="lg"
+                  bg="white"
+                />
+              </Box>
+            ))}
+          </Slider>
+          {/* </Box> */}
         </Stack>
       </SectionWrapper>
       <style jsx global>{`
