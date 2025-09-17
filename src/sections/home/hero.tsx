@@ -15,6 +15,12 @@ import ProgressLink from "@/components/shared/progressLink";
 
 const desktopHeroImages = [
   {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+6.webp",
+    alt: "30% off all products",
+    title: "30% off all products",
+    description: "Curated bundles for every skin type",
+  },
+  {
     src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+1.webp",
     alt: "Glow Naturally with Jenny's Glow Botanics",
     title: "Glow Naturally with Jenny's Glow Botanics",
@@ -38,9 +44,21 @@ const desktopHeroImages = [
     title: "Get the Glow Your Skin Deserve",
     description: "Curated bundles for every skin type",
   },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+5.webp",
+    alt: "New Arrivals",
+    title: "New Arrivals",
+    description: "Curated bundles for every skin type",
+  },
 ];
 
 const mobileHeroImages = [
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+6-mobile.webp",
+    alt: "30% off all products",
+    title: "30% off all products",
+    description: "Discover our best-selling skincare products",
+  },
   {
     src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+1-mobile.webp",
     alt: "Glow Naturally with Jenny's Glow Botanics",
@@ -63,6 +81,12 @@ const mobileHeroImages = [
     src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+4-mobile.webp",
     alt: "Get the Glow Your Skin Deserve",
     title: "Get the Glow Your Skin Deserve",
+    description: "Curated bundles for every skin type",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+5-mobile.webp",
+    alt: "New Arrivals",
+    title: "New Arrivals",
     description: "Curated bundles for every skin type",
   },
 ];
