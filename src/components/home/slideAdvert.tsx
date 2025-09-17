@@ -37,17 +37,17 @@ const SlideAdvert = () => {
     dots: true,
     infinite: true,
     speed: 500,
-    slidesToShow: 3, // Show 3 slides at a time (center + sides)
+    slidesToShow: 1, // Default: show 1 slide (mobile-first)
     slidesToScroll: 1,
-    centerMode: true,
-    centerPadding: "60px", // Adjust for how much of the side images you want visible
+    centerMode: false, // Default: no center mode (mobile-first)
+    centerPadding: "0px",
     responsive: [
       {
-        breakpoint: 768,
+        breakpoint: 1024, // Desktop and above
         settings: {
-          slidesToShow: 1,
-          centerMode: false,
-          centerPadding: "0px",
+          slidesToShow: 3,
+          centerMode: true,
+          centerPadding: "60px",
           dots: true,
         },
       },
@@ -76,11 +76,7 @@ const SlideAdvert = () => {
             </Text>
           </VStack>
 
-          <Box
-            w="100%"
-            mx="auto"
-            px={{ base: 0, md: 4 }}
-          >
+          <Box w="100%" mx="auto" px={{ base: 0, md: 4 }}>
             <Slider {...sliderSettings}>
               {flyers.map((flyer, idx) => (
                 <Box
@@ -106,26 +102,26 @@ const SlideAdvert = () => {
         </Stack>
       </SectionWrapper>
       <style jsx global>{`
-        /* Default: faded and scaled for side slides */
+        /* Default: normal slides for mobile */
         .discount-slide {
           transition: transform 0.3s, opacity 0.3s;
-          opacity: 0.5;
-          filter: blur(1px);
-          transform: scale(0.95);
+          opacity: 1;
+          filter: none;
+          transform: scale(1);
         }
-        /* Center slide: fully visible */
-        .slick-center .discount-slide {
-          opacity: 1 !important;
-          filter: none !important;
-          transform: scale(1.08);
-          z-index: 2;
-        }
-        /* On mobile, remove fading and blur for all slides */
-        @media (max-width: 768px) {
+        /* Desktop only: faded and scaled for side slides */
+        @media (min-width: 1025px) {
           .discount-slide {
+            opacity: 0.5;
+            filter: blur(1px);
+            transform: scale(0.95);
+          }
+          /* Center slide: fully visible */
+          .slick-center .discount-slide {
             opacity: 1 !important;
             filter: none !important;
-            transform: scale(1) !important;
+            transform: scale(1.08);
+            z-index: 2;
           }
         }
       `}</style>
