@@ -75,7 +75,7 @@ const SlideAdvert = () => {
             </Text>
           </VStack>
 
-          <Box w={["100%", "90%", "80%"]} mx="auto" mt={-20}>
+          <Box w={["100%", "100%", "100%"]} mx="auto">
             <Slider {...sliderSettings}>
               {flyers.map((flyer, idx) => (
                 <Box
