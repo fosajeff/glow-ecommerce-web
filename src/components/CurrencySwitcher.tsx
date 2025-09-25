@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
+import { Button, HStack, Text, Box } from "@chakra-ui/react";
 import { useCurrency } from "../providers/CurrencyProvider";
-import { getCurrencySymbol } from "../utils/currency";
 
 const CurrencySwitcher: React.FC = () => {
   const { baseCurrency } = useCurrency();
@@ -37,17 +37,35 @@ const CurrencySwitcher: React.FC = () => {
   };
 
   return (
-    <div className="relative">
-      <button
+    <Box position="relative">
+      <Button
         onClick={() => handleCurrencyChange(getTargetCurrency())}
-        className="flex items-center space-x-2 px-3 py-2 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors bg-white text-sm"
+        variant="outline"
+        size="sm"
+        px={3}
+        py={2}
+        borderColor="gray.200"
+        bg="white"
+        _hover={{
+          borderColor: "primary",
+          bg: "secondary",
+        }}
+        _focus={{
+          boxShadow: "0 0 0 1px var(--chakra-colors-primary)",
+          borderColor: "primary",
+        }}
+        transition="all 0.2s"
       >
-        <span className="font-medium">{getButtonText()}</span>
-        <span className="text-xs text-gray-500">
-          ({getTargetSymbol()} {getTargetCurrency()})
-        </span>
-      </button>
-    </div>
+        <HStack gap={2}>
+          <Text fontWeight="medium" fontSize="sm">
+            {getButtonText()}
+          </Text>
+          <Text fontSize="xs" color="gray.500">
+            ({getTargetSymbol()} {getTargetCurrency()})
+          </Text>
+        </HStack>
+      </Button>
+    </Box>
   );
 };
 

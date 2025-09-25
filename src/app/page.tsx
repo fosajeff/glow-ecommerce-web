@@ -28,11 +28,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Premium Beauty Products | Jenny's Glow",
     description: "Discover our collection of skincare and body care essentials",
-    url: "https://jennysglow.com",
+    url: "https://jennysglowng.com",
     type: "website",
     images: [
       {
-        url: "https://jennysglow.com/images/home-og-image.jpg",
+        url: "https://jennysglowng.com/images/home-og-image.jpg",
         width: 1200,
         height: 630,
         alt: "Jenny's Glow Product Collection",
@@ -44,10 +44,10 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Premium Beauty Products | Jenny's Glow",
     description: "Discover our collection of skincare and body care essentials",
-    images: ["https://jennysglow.com/images/home-twitter-image.jpg"],
+    images: ["https://jennysglowng.com/images/home-twitter-image.jpg"],
   },
   alternates: {
-    canonical: "https://jennysglow.com",
+    canonical: "https://jennysglowng.com",
   },
 };
 

@@ -1,6 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Button,
+  Dialog,
+  HStack,
+  Text,
+  VStack,
+  Portal,
+} from "@chakra-ui/react";
 import { useCurrency } from "../providers/CurrencyProvider";
 
 interface StoreLocationModalProps {
@@ -32,6 +41,11 @@ const StoreLocationModal: React.FC<StoreLocationModalProps> = ({
     setBaseCurrency("USD");
     setIsOpen(false);
     onClose();
+    // Update localStorage
+    localStorage.setItem("JG_BASE_CURRENCY", "USD");
+
+    // Reload the website to apply changes
+    window.location.reload();
   };
 
   const handleClose = () => {
@@ -39,76 +53,193 @@ const StoreLocationModal: React.FC<StoreLocationModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-xl">
-        {/* Close button */}
-        <button
-          onClick={handleClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl"
-          aria-label="Close"
+    <Portal>
+      <Dialog.Root
+        open={isOpen}
+        onOpenChange={() => {
+          // Prevent closing on backdrop click - only allow explicit close actions
+        }}
+      >
+        <Dialog.Backdrop
+          bg="blackAlpha.500"
+          backdropFilter="blur(4px)"
+          position="fixed"
+          top="0"
+          left="0"
+          right="0"
+          bottom="0"
+          zIndex="999999"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            // Prevent backdrop click from closing modal
+          }}
+          style={{
+            zIndex: 999999,
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
+        />
+        <Dialog.Positioner
+          position="fixed"
+          top="0"
+          left="0"
+          right="0"
+          bottom="0"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          p={{ base: 4, md: 8 }}
+          zIndex="1000000"
+          style={{
+            zIndex: 1000000,
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
         >
-          ×
-        </button>
-
-        {/* Header */}
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Choose Your Store Location
-          </h2>
-          <p className="text-gray-600">
-            Select your preferred shopping location to see prices in your local
-            currency
-          </p>
-        </div>
-
-        {/* Options */}
-        <div className="space-y-4">
-          {/* Nigeria Option */}
-          <button
-            onClick={handleSelectNigeria}
-            className="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all duration-200 text-left group"
+          <Dialog.Content
+            maxWidth={{ base: "95vw", md: "500px" }}
+            width="full"
+            borderRadius="3xl"
+            p={0}
+            bg="white"
+            boxShadow="xl"
+            position="relative"
+            overflow="hidden"
+            zIndex="1000001"
+            style={{
+              zIndex: 1000001,
+              backgroundColor: "white",
+              borderRadius: "1.5rem",
+            }}
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 group-hover:text-green-700">
-                  Shop from Nigeria
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Prices in Nigerian Naira (₦)
-                </p>
-              </div>
-              <div className="text-2xl">🇳🇬</div>
-            </div>
-          </button>
+            <Dialog.Header
+              px={{ base: 4, md: 6 }}
+              py={{ base: 4, md: 6 }}
+              textAlign="center"
+              pb={2}
+              bg="white"
+              position="relative"
+            >
+              <Dialog.CloseTrigger
+                position="absolute"
+                top={{ base: 4, md: 4 }}
+                right={{ base: 4, md: 4 }}
+                bg="transparent"
+                border="none"
+                fontSize="xl"
+                color="gray.400"
+                _hover={{ color: "gray.600" }}
+                cursor="pointer"
+                zIndex="1000002"
+                onClick={handleClose}
+              />
+              <VStack gap={2}>
+                <Dialog.Title
+                  fontSize={{ base: "xl", md: "2xl" }}
+                  fontWeight="bold"
+                  color="gray.900"
+                >
+                  Choose Your Store Location
+                </Dialog.Title>
+                <Text fontSize="md" color="gray.600" fontWeight="normal">
+                  Select your preferred shopping location to see prices in your
+                  local currency
+                </Text>
+              </VStack>
+            </Dialog.Header>
 
-          {/* International Option */}
-          <button
-            onClick={handleSelectInternational}
-            className="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 text-left group"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 group-hover:text-blue-700">
-                  Shop Internationally
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Prices in US Dollars ($)
-                </p>
-              </div>
-              <div className="text-2xl">🌍</div>
-            </div>
-          </button>
-        </div>
+            <Dialog.Body px={{ base: 4, md: 6 }} pb={6}>
+              <VStack gap={4}>
+                {/* Nigeria Option */}
+                <Button
+                  onClick={handleSelectNigeria}
+                  variant="outline"
+                  w="full"
+                  h="auto"
+                  p={4}
+                  border="2px"
+                  borderColor="gray.200"
+                  borderRadius="xl"
+                  _hover={{
+                    borderColor: "green.500",
+                    bg: "green.50",
+                  }}
+                  _focus={{
+                    borderColor: "green.500",
+                    boxShadow: "0 0 0 1px var(--chakra-colors-green-500)",
+                  }}
+                >
+                  <HStack justify="space-between" w="full">
+                    <VStack align="start" gap={1}>
+                      <Text
+                        fontWeight="semibold"
+                        color="gray.900"
+                        _groupHover={{ color: "green.700" }}
+                      >
+                        Shop from Nigeria
+                      </Text>
+                      <Text fontSize="sm" color="gray.600">
+                        Prices in Nigerian Naira (₦)
+                      </Text>
+                    </VStack>
+                    <Text fontSize="2xl">🇳🇬</Text>
+                  </HStack>
+                </Button>
 
-        {/* Footer note */}
-        <p className="text-xs text-gray-500 text-center mt-6">
-          You can change this preference anytime from the site header
-        </p>
-      </div>
-    </div>
+                {/* International Option */}
+                <Button
+                  onClick={handleSelectInternational}
+                  variant="outline"
+                  w="full"
+                  h="auto"
+                  p={4}
+                  border="2px"
+                  borderColor="gray.200"
+                  borderRadius="xl"
+                  _hover={{
+                    borderColor: "blue.500",
+                    bg: "blue.50",
+                  }}
+                  _focus={{
+                    borderColor: "blue.500",
+                    boxShadow: "0 0 0 1px var(--chakra-colors-blue-500)",
+                  }}
+                >
+                  <HStack justify="space-between" w="full">
+                    <VStack align="start" gap={1}>
+                      <Text
+                        fontWeight="semibold"
+                        color="gray.900"
+                        _groupHover={{ color: "blue.700" }}
+                      >
+                        Shop Internationally
+                      </Text>
+                      <Text fontSize="sm" color="gray.600">
+                        Prices in US Dollars ($)
+                      </Text>
+                    </VStack>
+                    <Text fontSize="2xl">🌍</Text>
+                  </HStack>
+                </Button>
+              </VStack>
+
+              {/* Footer note */}
+              <Text fontSize="xs" color="gray.500" textAlign="center" mt={6}>
+                You can change this preference anytime from the site header
+              </Text>
+            </Dialog.Body>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+    </Portal>
   );
 };
 

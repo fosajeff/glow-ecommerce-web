@@ -8,7 +8,7 @@ interface HomePageWithModalProps {
 }
 
 const HomePageWithModal: React.FC<HomePageWithModalProps> = ({ children }) => {
-  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     // Check if user has visited before and has currency preference
