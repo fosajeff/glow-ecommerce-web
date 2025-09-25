@@ -19,7 +19,7 @@ export interface GuestCheckoutData {
     stockId: string;
     quantity: number;
   }>;
-  paymentMethod: "PAYSTACK" | "DIRECT_TRANSFER";
+  paymentMethod: "PAYSTACK" | "PAYSTACK_USD" | "DIRECT_TRANSFER";
   receiptUrl?: string; // For bank transfer payments
 }
 

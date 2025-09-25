@@ -3,6 +3,7 @@
 import React from "react";
 import SectionWrapper from "./sectionWrapper";
 import {
+  Box,
   Button,
   Field,
   Flex,
@@ -22,6 +23,7 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 import NextLink from "next/link";
 import ProgressLink from "./progressLink";
+import CurrencySwitcher from "../CurrencySwitcher";
 
 const Footer = () => {
   const schema = Yup.object().shape({
@@ -198,6 +200,24 @@ const Footer = () => {
               <FooterLink href="/track-order">Track order</FooterLink>
               <FooterLink href="/stores">Store locations</FooterLink>
               <FooterLink href="/disclaimer">Disclaimers & Policies</FooterLink>
+            </Stack>
+
+            {/* CURRENCY SWITCHER */}
+            <Stack flex={1}>
+              <Text
+                fontSize={{ base: "12px", sm: "14px" }}
+                color={"#1E1E1E"}
+                textTransform={"uppercase"}
+                fontWeight={500}
+                letterSpacing={"1.5px"}
+                lineHeight={{ base: "16px", sm: "24px" }}
+                mb={2}
+              >
+                Shopping Location
+              </Text>
+              <Box>
+                <CurrencySwitcher />
+              </Box>
             </Stack>
           </Flex>
         </Flex>

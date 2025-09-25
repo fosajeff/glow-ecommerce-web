@@ -1,15 +1,16 @@
 import React from "react";
 import { Box, HStack, Text, Stack } from "@chakra-ui/react";
 import { gramsToKg } from "@/utils/constants";
+import { useCurrency } from "@/providers/CurrencyProvider";
 
 interface CheckoutSummaryProps {
-  subtotal: number;
-  vat?: number;
-  discountAmount?: number;
-  deliveryFee?: number | null;
+  subtotal: number; // in main currency units (Naira/USD)
+  vat?: number; // in main currency units (Naira/USD)
+  discountAmount?: number; // in main currency units (Naira/USD)
+  deliveryFee?: number | null; // in main currency units (Naira/USD)
   deliveryFeeLabel?: string;
-  total?: number;
-  totalWeight?: number;
+  total?: number; // in main currency units (Naira/USD)
+  totalWeight?: number; // in grams
   selectedShippingMethod?: any;
 }
 
@@ -23,6 +24,7 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
   discountAmount,
   selectedShippingMethod,
 }) => {
+  const { formatPrice } = useCurrency();
   return (
     <Stack gap={0.5} separator={<Box height={"1px"} bg={"gray.50"} />}>
       <HStack justifyContent="space-between" mb={2}>
@@ -38,7 +40,7 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
           color="#1E1E1E"
           fontSize={{ base: "14px", sm: "16px" }}
         >
-          ₦{subtotal?.toLocaleString() || 0}
+          {formatPrice(subtotal || 0)}
         </Text>
       </HStack>
 
@@ -77,7 +79,7 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
             fontWeight={600}
             fontSize={{ base: "12px", sm: "14px" }}
           >
-            You saved ₦{discountAmount.toLocaleString()}
+            You saved {formatPrice(discountAmount)}
           </Box>
         </HStack>
       )}
@@ -96,7 +98,7 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
             color="#1E1E1E"
             fontSize={{ base: "14px", sm: "16px" }}
           >
-            ₦{vat?.toLocaleString()}
+            {formatPrice(vat || 0)}
           </Text>
         </HStack>
       )}
@@ -117,7 +119,7 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
             color="#1E1E1E"
             fontSize={{ base: "14px", sm: "16px" }}
           >
-            ₦{deliveryFee?.toLocaleString()}
+            {formatPrice(deliveryFee || 0)}
           </Text>
         )}
       </HStack>
@@ -136,7 +138,7 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
             color="#1E1E1E"
             fontSize={{ base: "16px", sm: "18px" }}
           >
-            ₦{total?.toLocaleString() || 0}
+            {formatPrice(total || 0)}
           </Text>
         </HStack>
       )}

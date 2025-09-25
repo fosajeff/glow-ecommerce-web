@@ -50,6 +50,7 @@ import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
 import PriceDisplay from "../shared/PriceDisplay";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { uploadFileToBackend } from "@/features/others/otherApi";
+import { useCurrency } from "@/providers/CurrencyProvider";
 
 type Props = {};
 
@@ -76,6 +77,7 @@ const ShippingAndCheckout = ({}: Props) => {
   const queryClient = useQueryClient();
   const { cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
+  const { formatPrice, baseCurrency } = useCurrency();
 
   // Guest checkout state
   const [isGuestMode, setIsGuestMode] = useState(!isAuthenticated);
@@ -131,6 +133,28 @@ const ShippingAndCheckout = ({}: Props) => {
       setGuestCheckoutStep("info");
     }
   }, [isAuthenticated]);
+
+  // Automatically select payment method based on currency
+  useEffect(() => {
+    if (baseCurrency === "USD") {
+      setPaymentMethod("PAYSTACK_USD");
+    } else {
+      setPaymentMethod("PAYSTACK");
+    }
+  }, [baseCurrency]);
+
+  // Clear delivery selections when currency changes to USD (only HOME_DELIVERY allowed)
+  useEffect(() => {
+    if (
+      baseCurrency === "USD" &&
+      selectedShippingMethod &&
+      selectedShippingMethod.type !== "HOME_DELIVERY"
+    ) {
+      setShippingMethod(undefined);
+      setSelectedDeliveryType(null);
+      setExpandedDeliveryType(null);
+    }
+  }, [baseCurrency, selectedShippingMethod]);
 
   // Update state and country for guest checkout
   useEffect(() => {
@@ -305,10 +329,10 @@ const ShippingAndCheckout = ({}: Props) => {
 
   const paymentMethod = [
     {
-      label: "Paystack",
+      label: baseCurrency === "USD" ? "Paystack (USD)" : "Paystack",
       description: "",
       type: "card",
-      value: "PAYSTACK",
+      value: baseCurrency === "USD" ? "PAYSTACK_USD" : "PAYSTACK",
     },
     {
       label: "Bank Transfer",
@@ -387,7 +411,11 @@ const ShippingAndCheckout = ({}: Props) => {
         const paymentLink = response?.data?.paymentLink;
 
         // For Paystack payments, redirect to payment page
-        if (paymentLink && selectedPaymentMethod === "PAYSTACK") {
+        if (
+          paymentLink &&
+          (selectedPaymentMethod === "PAYSTACK" ||
+            selectedPaymentMethod === "PAYSTACK_USD")
+        ) {
           window.location.href = paymentLink;
         } else if (selectedPaymentMethod === "DIRECT_TRANSFER") {
           // For bank transfer, show success message and redirect to orders
@@ -539,9 +567,16 @@ const ShippingAndCheckout = ({}: Props) => {
   // Safely get delivery types
   const deliveryTypes = deliveryOptionsData?.data?.options
     ? (Object.keys(deliveryOptionsData.data.options) as DeliveryType[]).filter(
-        (type): type is DeliveryType =>
-          deliveryOptionsData.data?.options?.[type as DeliveryType] !==
-          undefined
+        (type): type is DeliveryType => {
+          // For USD currency, only show HOME_DELIVERY option
+          if (baseCurrency === "USD" && type !== "HOME_DELIVERY") {
+            return false;
+          }
+          return (
+            deliveryOptionsData.data?.options?.[type as DeliveryType] !==
+            undefined
+          );
+        }
       )
     : [];
 
@@ -1105,9 +1140,9 @@ const ShippingAndCheckout = ({}: Props) => {
                                                     sm: "18px",
                                                   }}
                                                 >
-                                                  ₦
-                                                  {item.amount?.toLocaleString() ||
-                                                    0}
+                                                  {formatPrice(
+                                                    item.amount || 0
+                                                  )}
                                                 </Text>
                                               </HStack>
                                             </Stack>
@@ -1542,7 +1577,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         color={"#1E1E1E"}
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
-                        ₦{totalPrice?.toLocaleString() || 0}
+                        ₦{subtotal?.toLocaleString() || 0}
                       </Text>
                     </HStack>
 

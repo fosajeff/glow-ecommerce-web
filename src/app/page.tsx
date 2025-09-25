@@ -10,6 +10,7 @@ import React from "react";
 import { Metadata } from "next";
 import Discount from "@/sections/home/discount";
 import SlideAdvert from "@/components/home/slideAdvert";
+import HomePageWithModal from "@/components/home/HomePageWithModal";
 
 export const metadata: Metadata = {
   title: "Premium Skincare & Body care Products | Jenny's Glow",
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <>
+    <HomePageWithModal>
       <Header />
       <HeroSection />
       <FeaturedProducts />
@@ -63,6 +64,6 @@ export default function Home() {
       <CustomerReviews />
       <Partners />
       <Footer />
-    </>
+    </HomePageWithModal>
   );
 }
