@@ -1135,34 +1135,55 @@ const GuestCheckoutPage = () => {
                         >
                           Account Name: JENNY'S GLOW SKIN CARE ENTERPRISE
                         </Text>
-                        <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Account No.: 0623666525
-                        </Text>
-                        <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Bank Name: GUARANTEE TRUST BANK (GTB)
-                        </Text>
-                        {/* <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Sort Code: 058152926
-                        </Text>
-                        <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Swift Code: GTBINGLA
-                        </Text> */}
+                        {baseCurrency === "NGN" ? (
+                          <>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Account No.: 0623666525
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Bank Name: GUARANTEE TRUST BANK (GTB)
+                            </Text>
+                          </>
+                        ) : (
+                          <>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Account No.: 0623750000
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Bank Name: GUARANTEE TRUST BANK (GTB)
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Sort Code: 058152926
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Swift Code: GTBINGLA
+                            </Text>
+                          </>
+                        )}
                       </Stack>
 
                       <Stack spaceY={4}>
