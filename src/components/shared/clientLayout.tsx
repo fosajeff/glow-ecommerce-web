@@ -7,6 +7,7 @@ import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { useAuth } from "@/features/auth/useAuth";
 import { ActiveDiscountProvider } from "@/features/discount/ActiveDiscountContext";
+import { CurrencyProvider } from "@/providers/CurrencyProvider";
 
 export default function ClientLayout({
   children,
@@ -25,5 +26,9 @@ export default function ClientLayout({
     });
   }, [items, wishlist, router, logout]);
 
-  return <ActiveDiscountProvider>{children}</ActiveDiscountProvider>;
+  return (
+    <CurrencyProvider>
+      <ActiveDiscountProvider>{children}</ActiveDiscountProvider>
+    </CurrencyProvider>
+  );
 }

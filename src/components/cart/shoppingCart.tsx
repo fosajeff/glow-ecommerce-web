@@ -19,15 +19,17 @@ import { toaster } from "@/components/ui/toaster";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
 import { CartItem } from "./cartItem";
-import { gramsToKg } from "@/utils/constants";
+// import { gramsToKg } from "@/utils/constants";
 import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { useCurrency } from "@/providers/CurrencyProvider";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
+  const { formatPrice } = useCurrency();
   const { clearCart, isClearing, cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
@@ -170,7 +172,8 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                     color={"#1E1E1E"}
                     fontSize={{ base: "16px", sm: "18px" }}
                   >
-                    ₦{subtotal?.toLocaleString()}
+                    {/* ₦{subtotal?.toLocaleString()} */}
+                    {formatPrice(subtotal)}
                   </Text>
                 </HStack>
               </>

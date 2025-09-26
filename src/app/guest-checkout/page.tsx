@@ -19,6 +19,7 @@ import { useCart } from "@/features/cart/useCart";
 import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { uploadFileToBackend } from "@/features/others/otherApi";
+import { useCurrency } from "@/providers/CurrencyProvider";
 import { DeliveryType, GuestCustomer } from "@/utils/types";
 import {
   Box,
@@ -107,6 +108,7 @@ const GuestCheckoutPage = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { cart, totalItems, clearCart } = useCart();
+  const { baseCurrency, formatPrice } = useCurrency();
 
   // Format cart items for API calls
   const cartItems =
@@ -155,7 +157,7 @@ const GuestCheckoutPage = () => {
 
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<
-    "PAYSTACK" | "DIRECT_TRANSFER"
+    "PAYSTACK" | "PAYSTACK_USD" | "DIRECT_TRANSFER"
   >("PAYSTACK");
 
   // Receipt upload state for bank transfer
@@ -180,32 +182,34 @@ const GuestCheckoutPage = () => {
   const total = cartTotals?.data?.total || 0;
 
   // Delivery options query
-  const { data: deliveryOptionsData, isLoading: deliveryOptionsLoading, refetch: refetchDeliveryOptions } =
-    useQuery({
-      queryKey: [
-        "guest-delivery-options",
-        guestInfo?.country,
-        guestInfo?.state,
-        cartItems,
-      ],
-      queryFn: () => {
-        if (!guestInfo?.state || !guestInfo?.country || !cartItems?.length) {
-          throw new Error("Missing required data for delivery options");
-        }
+  const {
+    data: deliveryOptionsData,
+    isLoading: deliveryOptionsLoading,
+    refetch: refetchDeliveryOptions,
+  } = useQuery({
+    queryKey: [
+      "guest-delivery-options",
+      guestInfo?.country,
+      guestInfo?.state,
+      cartItems,
+    ],
+    queryFn: () => {
+      if (!guestInfo?.state || !guestInfo?.country || !cartItems?.length) {
+        throw new Error("Missing required data for delivery options");
+      }
 
-        return getGuestDeliveryOptionsFn(
-          guestInfo.state,
-          guestInfo.country,
-          cartItems
-        );
-      },
-      enabled:
-        !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
-      staleTime: 0, // Always consider data stale to force refetch
-      gcTime: 0, // Don't cache the data
-      refetchOnMount: true, // Always refetch when component mounts
-      refetchOnWindowFocus: false, // Don't refetch on window focus
-    });
+      return getGuestDeliveryOptionsFn(
+        guestInfo.state,
+        guestInfo.country,
+        cartItems
+      );
+    },
+    enabled: !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
+    staleTime: 0, // Always consider data stale to force refetch
+    gcTime: 0, // Don't cache the data
+    refetchOnMount: true, // Always refetch when component mounts
+    refetchOnWindowFocus: false, // Don't refetch on window focus
+  });
 
   // Guest checkout mutation
   const guestCheckoutMutation = useMutation({
@@ -215,7 +219,10 @@ const GuestCheckoutPage = () => {
     },
     onSuccess: async (response) => {
       try {
-        if (selectedPaymentMethod === "PAYSTACK") {
+        if (
+          selectedPaymentMethod === "PAYSTACK" ||
+          selectedPaymentMethod === "PAYSTACK_USD"
+        ) {
           const paymentLink = response?.data?.paymentLink;
           if (paymentLink) {
             // Clear cart before redirecting to payment
@@ -260,12 +267,39 @@ const GuestCheckoutPage = () => {
     }
   }, [totalItems, router]);
 
+  // Automatically select payment method based on currency
+  useEffect(() => {
+    if (baseCurrency === "USD") {
+      setSelectedPaymentMethod("PAYSTACK_USD");
+    } else {
+      setSelectedPaymentMethod("PAYSTACK");
+    }
+  }, [baseCurrency]);
+
+  // Clear delivery selections when currency changes to USD (only HOME_DELIVERY allowed)
+  useEffect(() => {
+    if (
+      baseCurrency === "USD" &&
+      selectedDeliveryOption &&
+      selectedDeliveryOption.type !== "HOME_DELIVERY"
+    ) {
+      setSelectedDeliveryOption(null);
+      setSelectedDeliveryType(null);
+      setExpandedDeliveryType(null);
+    }
+  }, [baseCurrency, selectedDeliveryOption]);
+
   // Auto-refetch delivery options when switching to shipping step
   useEffect(() => {
     if (currentStep === "shipping" && guestInfo?.country && guestInfo?.state) {
       refetchDeliveryOptions();
     }
-  }, [currentStep, guestInfo?.country, guestInfo?.state, refetchDeliveryOptions]);
+  }, [
+    currentStep,
+    guestInfo?.country,
+    guestInfo?.state,
+    refetchDeliveryOptions,
+  ]);
 
   // Step progression handlers
   const handleGuestInfoSubmit = async (data: GuestCustomer) => {
@@ -286,7 +320,7 @@ const GuestCheckoutPage = () => {
         await queryClient.invalidateQueries({
           queryKey: ["guest-delivery-options"],
         });
-        
+
         await queryClient.removeQueries({
           queryKey: ["guest-delivery-options"],
         });
@@ -389,8 +423,13 @@ const GuestCheckoutPage = () => {
   // Get available delivery types
   const deliveryTypes = deliveryOptionsData?.data?.options
     ? (Object.keys(deliveryOptionsData.data.options) as DeliveryType[]).filter(
-        (type): type is DeliveryType =>
-          deliveryOptionsData.data?.options?.[type] !== undefined
+        (type): type is DeliveryType => {
+          // For USD currency, only show HOME_DELIVERY option
+          if (baseCurrency === "USD" && type !== "HOME_DELIVERY") {
+            return false;
+          }
+          return deliveryOptionsData.data?.options?.[type] !== undefined;
+        }
       )
     : [];
 
@@ -414,7 +453,10 @@ const GuestCheckoutPage = () => {
       return;
     }
 
-    if (selectedPaymentMethod === "PAYSTACK") {
+    if (
+      selectedPaymentMethod === "PAYSTACK" ||
+      selectedPaymentMethod === "PAYSTACK_USD"
+    ) {
       setShowDisclaimerModal(true);
     } else {
       setShowBankTransferModal(true);
@@ -707,7 +749,7 @@ const GuestCheckoutPage = () => {
                                   sm: "16px",
                                 }}
                               >
-                                ₦{(item.amount || 0)?.toLocaleString()}
+                                {formatPrice(item.amount || 0)}
                               </Text>
                             </HStack>
                           </Stack>
@@ -933,10 +975,16 @@ const GuestCheckoutPage = () => {
                       value={selectedPaymentMethod}
                       onValueChange={(value) => {
                         setSelectedPaymentMethod(
-                          value.value as "PAYSTACK" | "DIRECT_TRANSFER"
+                          value.value as
+                            | "PAYSTACK"
+                            | "PAYSTACK_USD"
+                            | "DIRECT_TRANSFER"
                         );
                         // Clear receipt when switching away from bank transfer
-                        if (value.value === "PAYSTACK") {
+                        if (
+                          value.value === "PAYSTACK" ||
+                          value.value === "PAYSTACK_USD"
+                        ) {
                           setReceiptFile(null);
                         }
                       }}
@@ -945,7 +993,9 @@ const GuestCheckoutPage = () => {
                       <Stack separator={<Separator />} spaceY={4} width="full">
                         {/* Paystack Option */}
                         <RadioGroup.Item
-                          value="PAYSTACK"
+                          value={
+                            baseCurrency === "USD" ? "PAYSTACK_USD" : "PAYSTACK"
+                          }
                           width="full"
                           alignItems="flex-start"
                           gap={4}
@@ -969,7 +1019,9 @@ const GuestCheckoutPage = () => {
                                 fontWeight={700}
                                 fontSize={{ base: "14px", sm: "16px" }}
                               >
-                                Paystack
+                                {baseCurrency === "USD"
+                                  ? "Paystack (USD)"
+                                  : "Paystack"}
                               </Text>
                               <HStack gap={8}>
                                 <Image
@@ -1083,34 +1135,55 @@ const GuestCheckoutPage = () => {
                         >
                           Account Name: JENNY'S GLOW SKIN CARE ENTERPRISE
                         </Text>
-                        <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Account No.: 0623666525
-                        </Text>
-                        <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Bank Name: GUARANTEE TRUST BANK (GTB)
-                        </Text>
-                        {/* <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Sort Code: 058152926
-                        </Text>
-                        <Text
-                          color="#1E1E1E"
-                          fontWeight={600}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Swift Code: GTBINGLA
-                        </Text> */}
+                        {baseCurrency === "NGN" ? (
+                          <>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Account No.: 0623666525
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Bank Name: GUARANTEE TRUST BANK (GTB)
+                            </Text>
+                          </>
+                        ) : (
+                          <>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Account No.: 0623750000
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Bank Name: GUARANTEE TRUST BANK (GTB)
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Sort Code: 058152926
+                            </Text>
+                            <Text
+                              color="#1E1E1E"
+                              fontWeight={600}
+                              fontSize={{ base: "14px", sm: "16px" }}
+                            >
+                              Swift Code: GTBINGLA
+                            </Text>
+                          </>
+                        )}
                       </Stack>
 
                       <Stack spaceY={4}>
@@ -1202,7 +1275,7 @@ const GuestCheckoutPage = () => {
                         )}
                       </Text>
                       <Text fontSize="sm">
-                        ₦{(selectedDeliveryOption.amount || 0).toLocaleString()}
+                        {formatPrice(selectedDeliveryOption.amount || 0)}
                       </Text>
                     </Box>
 
@@ -1228,7 +1301,8 @@ const GuestCheckoutPage = () => {
                           !receiptFile)
                       }
                     >
-                      {selectedPaymentMethod === "PAYSTACK"
+                      {selectedPaymentMethod === "PAYSTACK" ||
+                      selectedPaymentMethod === "PAYSTACK_USD"
                         ? "Place Order & Pay"
                         : "I HAVE MADE PAYMENT"}
                     </Button>
@@ -1331,14 +1405,13 @@ const GuestCheckoutPage = () => {
                         </VStack>
                         <VStack align="end" gap={0}>
                           <Text fontSize="sm" fontWeight={600}>
-                            ₦
-                            {(
+                            {formatPrice(
                               (activeDiscountContext?.activeDiscount
                                 ? activeDiscountContext.getDiscountProductPrice(
                                     item.stock?.price
                                   )
                                 : item.stock?.price) * item.quantity
-                            )?.toLocaleString()}
+                            )}
                           </Text>
                           {activeDiscountContext?.activeDiscount && (
                             <Text
@@ -1346,10 +1419,7 @@ const GuestCheckoutPage = () => {
                               color="#575757"
                               textDecor="line-through"
                             >
-                              ₦
-                              {(
-                                item.stock?.price * item.quantity
-                              )?.toLocaleString()}
+                              {formatPrice(item.stock?.price * item.quantity)}
                             </Text>
                           )}
                         </VStack>

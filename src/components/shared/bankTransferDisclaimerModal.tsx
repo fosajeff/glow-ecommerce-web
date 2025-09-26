@@ -143,11 +143,10 @@ const BankTransferDisclaimerModal = ({
 
                   <DisclaimerContent title="DELIVERY NOTICE">
                     <Text color={"black"}>
-                      Our standard delivery timeline is 7–14 working days after
-                      confirmation of payment. However, during online
-                      promotional sales or high-volume periods, delivery may
-                      take up to 30 days. We appreciate your patience and remain
-                      committed to ensuring your order arrives safely.
+                      Our standard delivery timeline is 7–14 working days.
+                      However, during online sales, delivery starts 1 month
+                      after sales. We appreciate your patience and remain
+                      committed to ensuring your order arrives safely.
                     </Text>
                   </DisclaimerContent>
                 </Stack>

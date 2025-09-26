@@ -46,6 +46,7 @@ import { GoTriangleDown } from "react-icons/go";
 import { useDebounce } from "use-debounce";
 import HeaderHoverCard from "./headerHoverCard";
 import ProgressLink from "./progressLink";
+import CurrencySwitcher from "../CurrencySwitcher";
 
 const Header = () => {
   const pathname = usePathname();
@@ -182,6 +183,10 @@ const Header = () => {
       path: "/company",
     },
     { path: "/contact-us", label: "Contact Us" },
+    {
+      label: "Currency",
+      component: "CurrencySwitcher",
+    },
   ];
 
   return (
@@ -302,6 +307,11 @@ const Header = () => {
 
             {/* ICONS */}
             <HStack align={"center"} gap={{ base: 3, sm: 4, md: 4, lg: 8 }}>
+              {/* Currency Switcher */}
+              <Box display={{ base: "none", md: "block" }}>
+                <CurrencySwitcher />
+              </Box>
+
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
@@ -694,10 +704,16 @@ const Header = () => {
                 >
                   {mobileMenuLinks.map((mobileMenu, index) => (
                     <Box key={index}>
-                      <MobileMenuItem
-                        mobileMenu={mobileMenu}
-                        pathname={pathname}
-                      />
+                      {mobileMenu.component === "CurrencySwitcher" ? (
+                        <Box px={2} py={3}>
+                          <CurrencySwitcher />
+                        </Box>
+                      ) : (
+                        <MobileMenuItem
+                          mobileMenu={mobileMenu}
+                          pathname={pathname}
+                        />
+                      )}
                     </Box>
                   ))}
                 </Stack>
