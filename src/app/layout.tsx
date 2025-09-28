@@ -55,7 +55,7 @@ export default function RootLayout({
         <ProgressBar />
         <RouteProgress />
         <AppProvider>
-          <SalesAnnouncementCard />
+  {/* <SalesAnnouncementCard /> */}
           <ClientLayout>{children}</ClientLayout>
           <Toaster />
           {/* <WhatsAppButton /> */}
