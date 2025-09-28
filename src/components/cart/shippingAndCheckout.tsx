@@ -1184,8 +1184,7 @@ const ShippingAndCheckout = ({}: Props) => {
                         fontSize={{ base: "14px", md: "16px" }}
                         textAlign="center"
                       >
-                        No shipping method available for the current address,
-                        Please change address and try again!
+                        Failed to load delivery options. Please check your network and try again!
                       </Text>
                       <Button
                         border={"1px solid #97a97c"}

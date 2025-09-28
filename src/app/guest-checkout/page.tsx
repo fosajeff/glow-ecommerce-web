@@ -561,7 +561,7 @@ const GuestCheckoutPage = () => {
       return (
         <VStack justify="center" width="full">
           <Text color="red.500">
-            No delivery options available for your location
+            Failed to load delivery options. Please check your network and try again.
           </Text>
         </VStack>
       );
