@@ -59,8 +59,8 @@ export default function Home() {
       <FeaturedProducts />
       <ProductCategories />
       <BestSellingProducts />
-      {/* <Discount /> */}
-      <SlideAdvert />
+      <Discount />
+      {/* <SlideAdvert /> */}
       <CustomerReviews />
       <Partners />
       <Footer />
