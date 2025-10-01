@@ -34,7 +34,7 @@ const ProductCard = ({ product }: Props) => {
     images?.length > 0
       ? images?.[0]
       : "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/fallback.png";
-  const outOfStock = false;
+  const outOfStock = status === "OUT_OF_STOCK" || quantity === 0;
   const hasOldPrice = true;
 
   const { isInWishlist, toggleWishlist } = useWishlist();
