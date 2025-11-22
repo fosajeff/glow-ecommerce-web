@@ -1,13 +1,12 @@
-import React, { useState } from "react";
-import { Button, Stack, Text, Separator } from "@chakra-ui/react";
-import { useMutation } from "@tanstack/react-query";
-import SectionWrapper from "@/components/shared/sectionWrapper";
-import { DisclaimerContent } from "@/components/shared/disclaimerContent";
-import { CustomInput } from "@/components/shared/inputs";
 import { CustomDialog } from "@/components/shared/dialog";
+import { CustomInput } from "@/components/shared/inputs";
+import SectionWrapper from "@/components/shared/sectionWrapper";
 import { toaster } from "@/components/ui/toaster";
 import { signinFn } from "@/features/auth/authApi";
 import { closeAccountFn } from "@/features/customer/customerApi";
+import { Button, Separator, Stack, Text } from "@chakra-ui/react";
+import { useMutation } from "@tanstack/react-query";
+import React, { useState } from "react";
 
 const DeleteAccountSection = () => {
   const [email, setEmail] = useState("");
