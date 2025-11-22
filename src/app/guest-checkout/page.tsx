@@ -18,7 +18,7 @@ import {
 import { useCart } from "@/features/cart/useCart";
 import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
-import { uploadFileToBackend } from "@/features/others/otherApi";
+import { uploadFileToBackend } from "@/features/others/uploadFile";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { DeliveryType, GuestCustomer } from "@/utils/types";
 import {
@@ -561,7 +561,8 @@ const GuestCheckoutPage = () => {
       return (
         <VStack justify="center" width="full">
           <Text color="red.500">
-            Failed to load delivery options. Please check your network and try again.
+            Failed to load delivery options. Please check your network and try
+            again.
           </Text>
         </VStack>
       );

@@ -49,7 +49,7 @@ import CheckoutSummary from "./CheckoutSummary";
 import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
 import PriceDisplay from "../shared/PriceDisplay";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
-import { uploadFileToBackend } from "@/features/others/otherApi";
+import { uploadFileToBackend } from "@/features/others/uploadFile";
 import { useCurrency } from "@/providers/CurrencyProvider";
 
 type Props = {};
@@ -1184,7 +1184,8 @@ const ShippingAndCheckout = ({}: Props) => {
                         fontSize={{ base: "14px", md: "16px" }}
                         textAlign="center"
                       >
-                        Failed to load delivery options. Please check your network and try again!
+                        Failed to load delivery options. Please check your
+                        network and try again!
                       </Text>
                       <Button
                         border={"1px solid #97a97c"}

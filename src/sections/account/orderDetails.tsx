@@ -18,7 +18,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import moment from "moment";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useMutation } from "@tanstack/react-query";
@@ -44,7 +44,7 @@ const OrderDetailsSection = () => {
 
   const formik = useFormik({
     initialValues: {
-      stockId: selectedStock?.stock_id || order?.stocks[0]?.stock_id,
+      stockId: selectedStock?.id || order?.stocks[0]?.id,
       rating: 0,
       review: "",
       images: [],
@@ -89,6 +89,13 @@ const OrderDetailsSection = () => {
       return newUrls;
     },
   });
+
+  // Update stockId when selectedStock changes
+  useEffect(() => {
+    if (selectedStock?.id) {
+      formik.setFieldValue("stockId", selectedStock.id);
+    }
+  }, [selectedStock]);
 
   return (
     <SectionWrapper bg="white">
