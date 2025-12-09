@@ -38,6 +38,12 @@ const desktopHeroImages = [
     title: "Get the Glow Your Skin Deserve",
     description: "Curated bundles for every skin type",
   },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+5.webp",
+    alt: "New Arrivals",
+    title: "New Arrivals",
+    description: "Curated bundles for every skin type",
+  },
 ];
 
 const mobileHeroImages = [
@@ -63,6 +69,12 @@ const mobileHeroImages = [
     src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+4-mobile.webp",
     alt: "Get the Glow Your Skin Deserve",
     title: "Get the Glow Your Skin Deserve",
+    description: "Curated bundles for every skin type",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide+5-mobile.webp",
+    alt: "New Arrivals",
+    title: "New Arrivals",
     description: "Curated bundles for every skin type",
   },
 ];

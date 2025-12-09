@@ -160,7 +160,11 @@ const ProductDetails = ({ product }: Props) => {
       0,
   } as const;
 
-  const reviewTotal = reviewData?.data?.pagination?.total || 0;
+  const reviewTotal = reviewData?.data?.pagination?.total
+    ? typeof reviewData.data.pagination.total === "string"
+      ? parseInt(reviewData.data.pagination.total, 10)
+      : reviewData.data.pagination.total
+    : 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -259,7 +263,7 @@ const ProductDetails = ({ product }: Props) => {
               >
                 {product?.name}
               </Text>
-              {product?.rating! > 0 && (
+              {reviewTotal > 0 && product?.rating && product.rating > 0 && (
                 <HStack gap={4}>
                   <Rating defaultValue={product?.rating} readOnly size="lg" />
                   <Text fontWeight={500} fontSize={"14px"} color={"#575757"}>
@@ -383,7 +387,7 @@ const ProductDetails = ({ product }: Props) => {
                 <Tabs.Trigger value="additional">
                   Additional Informations
                 </Tabs.Trigger>
-                {reviewTotal! > 0 && (
+                {reviewTotal > 0 && (
                   <Tabs.Trigger value="reviews">
                     Reviews({reviewTotal})
                   </Tabs.Trigger>
@@ -525,41 +529,42 @@ const ProductDetails = ({ product }: Props) => {
                   as="section"
                   aria-labelledby="reviews-heading"
                 >
-                  <HStack gap={{ base: 4, md: 6 }} align={"stretch"}>
-                    <Stack
-                      bg={"#F4F4F4"}
-                      borderRadius={{ base: "xl", md: "3xl" }}
-                      py={4}
-                      px={{ base: 4, md: 6 }}
-                      spaceY={{ base: 0, sm: 2 }}
-                      maxWidth={{ base: "full", md: "200px" }}
-                    >
-                      <Stack gap={0} spaceY={0}>
-                        <Text
-                          fontWeight={700}
-                          fontSize={{ base: "28px", md: "60px" }}
-                          color={"#313131"}
-                          lineHeight={{ base: "32px", md: "65px" }}
-                        >
-                          {product?.rating}
-                        </Text>
-                        <Rating
-                          defaultValue={product?.rating}
-                          allowHalf
-                          readOnly
-                          size={{ base: "md", md: "lg" }}
-                        />
-                      </Stack>
-                      <Text
-                        fontWeight={400}
-                        fontSize={{ base: "10px", md: "14px" }}
-                        color={"#313131"}
+                  {reviewTotal > 0 && product?.rating && product.rating > 0 && (
+                    <HStack gap={{ base: 4, md: 6 }} align={"stretch"}>
+                      <Stack
+                        bg={"#F4F4F4"}
+                        borderRadius={{ base: "xl", md: "3xl" }}
+                        py={4}
+                        px={{ base: 4, md: 6 }}
+                        spaceY={{ base: 0, sm: 2 }}
+                        maxWidth={{ base: "full", md: "200px" }}
                       >
-                        Based on {reviewTotal} reviews
-                      </Text>
-                    </Stack>
+                        <Stack gap={0} spaceY={0}>
+                          <Text
+                            fontWeight={700}
+                            fontSize={{ base: "28px", md: "60px" }}
+                            color={"#313131"}
+                            lineHeight={{ base: "32px", md: "65px" }}
+                          >
+                            {product?.rating}
+                          </Text>
+                          <Rating
+                            defaultValue={product?.rating}
+                            allowHalf
+                            readOnly
+                            size={{ base: "md", md: "lg" }}
+                          />
+                        </Stack>
+                        <Text
+                          fontWeight={400}
+                          fontSize={{ base: "10px", md: "14px" }}
+                          color={"#313131"}
+                        >
+                          Based on {reviewTotal} reviews
+                        </Text>
+                      </Stack>
 
-                    {/* <Stack
+                      {/* <Stack
                       width="full"
                       height={""}
                       maxWidth={"470px"}
@@ -681,60 +686,61 @@ const ProductDetails = ({ product }: Props) => {
                         </Text>
                       </HStack>
                     </Stack> */}
-                    <Stack
-                      width="full"
-                      height={""}
-                      maxWidth={"470px"}
-                      bg={"#F4F4F4"}
-                      borderRadius={{ base: "xl", md: "3xl" }}
-                      py={{ base: 4, md: 6 }}
-                      px={{ base: 4, md: 6 }}
-                      spaceY={2}
-                      gap={0}
-                    >
-                      {[5, 4, 3, 2, 1].map((star) => (
-                        <HStack key={star} gap={{ base: 2, md: 6 }}>
-                          <Text
-                            flex="none"
-                            fontSize={{ base: "12px", md: "14px" }}
-                          >
-                            {star} star
-                          </Text>
-                          <Box
-                            flex={1}
-                            width={"full"}
-                            maxWidth={"300px"}
-                            height={"6px"}
-                            borderRadius={"8px"}
-                            bg={"#E5E5E5"} // Base color
-                            position="relative"
-                          >
+                      <Stack
+                        width="full"
+                        height={""}
+                        maxWidth={"470px"}
+                        bg={"#F4F4F4"}
+                        borderRadius={{ base: "xl", md: "3xl" }}
+                        py={{ base: 4, md: 6 }}
+                        px={{ base: 4, md: 6 }}
+                        spaceY={2}
+                        gap={0}
+                      >
+                        {[5, 4, 3, 2, 1].map((star) => (
+                          <HStack key={star} gap={{ base: 2, md: 6 }}>
+                            <Text
+                              flex="none"
+                              fontSize={{ base: "12px", md: "14px" }}
+                            >
+                              {star} star
+                            </Text>
                             <Box
-                              position="absolute"
-                              left={0}
-                              top={0}
-                              width={`${
-                                (ratingCounts[
-                                  star as keyof typeof ratingCounts
-                                ] /
-                                  reviewTotal) *
-                                100
-                              }%`}
+                              flex={1}
+                              width={"full"}
+                              maxWidth={"300px"}
                               height={"6px"}
                               borderRadius={"8px"}
-                              bg={"gold"} // Progress color
-                            />
-                          </Box>
-                          <Text
-                            flex="none"
-                            fontSize={{ base: "12px", md: "14px" }}
-                          >
-                            {ratingCounts[star as keyof typeof ratingCounts]}
-                          </Text>
-                        </HStack>
-                      ))}
-                    </Stack>
-                  </HStack>
+                              bg={"#E5E5E5"} // Base color
+                              position="relative"
+                            >
+                              <Box
+                                position="absolute"
+                                left={0}
+                                top={0}
+                                width={`${
+                                  (ratingCounts[
+                                    star as keyof typeof ratingCounts
+                                  ] /
+                                    reviewTotal) *
+                                  100
+                                }%`}
+                                height={"6px"}
+                                borderRadius={"8px"}
+                                bg={"gold"} // Progress color
+                              />
+                            </Box>
+                            <Text
+                              flex="none"
+                              fontSize={{ base: "12px", md: "14px" }}
+                            >
+                              {ratingCounts[star as keyof typeof ratingCounts]}
+                            </Text>
+                          </HStack>
+                        ))}
+                      </Stack>
+                    </HStack>
+                  )}
 
                   {reviewData?.data?.data?.map((review) => {
                     const customer =

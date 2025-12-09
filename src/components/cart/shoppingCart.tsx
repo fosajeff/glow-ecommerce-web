@@ -19,15 +19,17 @@ import { toaster } from "@/components/ui/toaster";
 import { useRouter } from "next/navigation";
 import { MdDelete } from "react-icons/md";
 import { CartItem } from "./cartItem";
-import { gramsToKg } from "@/utils/constants";
+// import { gramsToKg } from "@/utils/constants";
 import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { useCurrency } from "@/providers/CurrencyProvider";
 
 type Props = {
   handleTabChange: (tab: string) => void;
 };
 
 const ShoppingCart = ({ handleTabChange }: Props) => {
+  const { formatPrice } = useCurrency();
   const { clearCart, isClearing, cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
@@ -40,21 +42,24 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
   // });
 
   // Calculate total price
-  const subTotalFeCalculated = cart?.reduce((sum: any, item: any) => {
-    return (
-      sum +
-      (activeDiscountContext?.activeDiscount
-        ? activeDiscountContext.getDiscountProductPrice(item?.stock?.price ?? 0)
-        : item?.stock?.price ?? 0) *
-        item?.quantity
-    );
-  }, 0);
+  const subTotalFeCalculated =
+    cart?.reduce((sum: any, item: any) => {
+      return (
+        sum +
+        (activeDiscountContext?.activeDiscount
+          ? activeDiscountContext.getDiscountProductPrice(
+              item?.stock?.price ?? 0
+            )
+          : item?.stock?.price ?? 0) *
+          item?.quantity
+      );
+    }, 0) ?? 0;
   // const totalWeightFeCalculated = cart?.reduce((sum: any, item: any) => {
   //   return sum + (item?.stock?.weight ?? 0) * item?.quantity;
   // }, 0);
 
   const { data: cartTotals, isFetching: isCartLoading } = useCartRecalculate();
-  const subtotal = cartTotals?.data?.subtotal || subTotalFeCalculated || 0;
+  const subtotal = cartTotals?.data?.subtotal ?? subTotalFeCalculated ?? 0;
   // const totalWeight =
   //   cartTotals?.data?.totalWeight || totalWeightFeCalculated || 0;
 
@@ -170,7 +175,8 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                     color={"#1E1E1E"}
                     fontSize={{ base: "16px", sm: "18px" }}
                   >
-                    ₦{subtotal?.toLocaleString()}
+                    {/* ₦{subtotal?.toLocaleString()} */}
+                    {formatPrice(subtotal)}
                   </Text>
                 </HStack>
               </>
@@ -267,7 +273,7 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                       });
                       return;
                     }
-                    handleTabChange("Shipping");
+                    window.location.href = "/cart?tab=shipping";
                   }}
                   disabled={hasStockIssues}
                   cursor={hasStockIssues ? "not-allowed" : "pointer"}

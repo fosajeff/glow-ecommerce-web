@@ -89,7 +89,7 @@ const ShopSection = ({
 
   const FilterList = [
     "default",
-    "popularity",
+    // "popularity",
     "latest",
     "price-low-to-high",
     "price-high-to-low",
@@ -97,7 +97,7 @@ const ShopSection = ({
 
   const filterLabels = {
     default: "Default sorting",
-    popularity: "Sort by popularity",
+    // popularity: "Sort by popularity",
     latest: "Sort by latest",
     "price-low-to-high": "Sort by price: low to high",
     "price-high-to-low": "Sort by price: high to low",
@@ -161,10 +161,10 @@ const ShopSection = ({
         sortBy = "price";
         sortDirection = "DESC";
         break;
-      case "popularity":
-        sortBy = "popularity";
-        sortDirection = "DESC";
-        break;
+      // case "popularity":
+      //   sortBy = "popularity";
+      //   sortDirection = "DESC";
+      //   break;
       case "default":
       default:
         sortBy = "";

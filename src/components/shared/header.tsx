@@ -24,14 +24,7 @@ import {
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
 import { usePathname, useSearchParams } from "next/navigation";
-import React, {
-  ReactNode,
-  Suspense,
-  use,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { IoClose, IoSearchOutline } from "react-icons/io5";
 import { RxHamburgerMenu } from "react-icons/rx";
@@ -41,7 +34,7 @@ import { MenuContent, MenuItem, MenuRoot, MenuTrigger } from "../ui/menu";
 
 import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
-import { getActiveDiscountFn } from "@/features/discount/discountApi";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import {
   getOnlineStockFn,
   getProductCategoriesFn,
@@ -53,7 +46,7 @@ import { GoTriangleDown } from "react-icons/go";
 import { useDebounce } from "use-debounce";
 import HeaderHoverCard from "./headerHoverCard";
 import ProgressLink from "./progressLink";
-import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import CurrencySwitcher from "../CurrencySwitcher";
 
 const Header = () => {
   const pathname = usePathname();
@@ -65,7 +58,7 @@ const Header = () => {
   const [isBannerOpen, setIsBannerOpen] = useState(true);
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [currency, setCurrency] = useState("NGN");
-  const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
+  // const currencyList = ["NGN", "USD", "EUR", "GBP", "CHF", "CAD", "GHC"];
   const { totalItems, syncLocalCartToServer, items } = useCart();
   const { syncLocalWishlist } = useWishlist();
   const { isAuthenticated, user } = useAuth();
@@ -133,7 +126,7 @@ const Header = () => {
       };
     });
 
-  const filteredCurrencyList = currencyList.filter((item) => item !== currency);
+  // const filteredCurrencyList = currencyList.filter((item) => item !== currency);
 
   const {
     data: searchResults,
@@ -190,6 +183,10 @@ const Header = () => {
       path: "/company",
     },
     { path: "/contact-us", label: "Contact Us" },
+    {
+      label: "Currency",
+      component: "CurrencySwitcher",
+    },
   ];
 
   return (
@@ -310,6 +307,11 @@ const Header = () => {
 
             {/* ICONS */}
             <HStack align={"center"} gap={{ base: 3, sm: 4, md: 4, lg: 8 }}>
+              {/* Currency Switcher */}
+              <Box display={{ base: "none", md: "block" }}>
+                <CurrencySwitcher />
+              </Box>
+
               <MenuRoot>
                 <MenuTrigger asChild>
                   <Button
@@ -702,10 +704,16 @@ const Header = () => {
                 >
                   {mobileMenuLinks.map((mobileMenu, index) => (
                     <Box key={index}>
-                      <MobileMenuItem
-                        mobileMenu={mobileMenu}
-                        pathname={pathname}
-                      />
+                      {mobileMenu.component === "CurrencySwitcher" ? (
+                        <Box px={2} py={3}>
+                          <CurrencySwitcher />
+                        </Box>
+                      ) : (
+                        <MobileMenuItem
+                          mobileMenu={mobileMenu}
+                          pathname={pathname}
+                        />
+                      )}
                     </Box>
                   ))}
                 </Stack>

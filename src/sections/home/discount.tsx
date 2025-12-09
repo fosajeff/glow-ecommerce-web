@@ -1,9 +1,9 @@
-import React from "react";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { Flex, Stack, Text, VStack } from "@chakra-ui/react";
+
 import DiscountCard from "@/components/home/discountCard";
 
-const Discount = async () => {
+const Discount = () => {
   return (
     <>
       <SectionWrapper>

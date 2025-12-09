@@ -55,19 +55,16 @@ export const StockSelect = ({
   const stockCollection = createListCollection({
     items: stocks.map((stock) => ({
       ...stock,
-      id: stock.stock_id,
       name: stock.name,
       avatar: stock.images[0] || "",
     })),
     itemToString: (item) => item.name,
-    itemToValue: (item) => item.stock_id,
+    itemToValue: (item) => item.id,
   });
 
   const handleSelectionChange = (selectedIds: string[]) => {
     const selectedStockId = selectedIds[0];
-    const selectedStock = stocks.find(
-      (stock) => stock.stock_id === selectedStockId
-    );
+    const selectedStock = stocks.find((stock) => stock.id === selectedStockId);
     onStockSelect(selectedStock || null);
   };
 
@@ -93,11 +90,7 @@ export const StockSelect = ({
       <Select.Positioner>
         <Select.Content>
           {stockCollection.items.map((item) => (
-            <Select.Item
-              item={item}
-              key={item.stock_id}
-              justifyContent="flex-start"
-            >
+            <Select.Item item={item} key={item.id} justifyContent="flex-start">
               <Avatar.Root shape="rounded" size="2xs">
                 <Avatar.Image src={item.images[0]} alt={item.name} />
                 <Avatar.Fallback name={item.name} />

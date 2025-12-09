@@ -1,21 +1,21 @@
 import { IDiscount } from "@/utils/types";
 import React from "react";
 import { Box, Text } from "@chakra-ui/react";
+import { useCurrency } from "@/providers/CurrencyProvider";
 
 interface PriceDisplayProps {
-  price: number; // discounted price from backend
-  originalPrice?: number; // original price from backend
-  currency?: string;
+  price: number; // discounted price from backend (in main currency units)
+  originalPrice?: number; // original price from backend (in main currency units)
   activeDiscount?: IDiscount | null;
-  discountPrice?: number | null;
+  discountPrice?: number | null; // discount price (in main currency units)
 }
 
 const PriceDisplay: React.FC<PriceDisplayProps> = ({
   price,
-  currency = "₦",
   activeDiscount,
   discountPrice,
 }) => {
+  const { formatPrice } = useCurrency();
   return (
     <Box
       display="flex"
@@ -31,8 +31,7 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
             color="green.700"
             lineHeight="1.2"
           >
-            {currency}
-            {discountPrice?.toLocaleString()}
+            {discountPrice ? formatPrice(discountPrice) : formatPrice(price)}
           </Text>
           <Box
             display="flex"
@@ -46,8 +45,7 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
               fontSize={{ base: "xs", sm: "sm" }}
               lineHeight="1.2"
             >
-              {currency}
-              {price?.toLocaleString()}
+              {formatPrice(price)}
             </Text>
             {activeDiscount?.percentage ? (
               <Box
@@ -74,8 +72,7 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
           color="black"
           lineHeight="1.2"
         >
-          {currency}
-          {price?.toLocaleString()}
+          {formatPrice(price)}
         </Text>
       )}
     </Box>
