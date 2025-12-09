@@ -158,12 +158,14 @@ const Footer = () => {
                 minWidth={{ base: "auto", sm: "200px" }}
                 align="center"
               >
-                <Image
-                  src="/logo.svg"
-                  alt="Logo"
-                  width={{ base: "123px", sm: "123px", md: "190px" }}
-                  height={{ base: "21px", sm: "21px", md: "35px" }}
-                />
+                <ProgressLink href="/">
+                  <Image
+                    src="/logo.svg"
+                    alt="Logo"
+                    width={{ base: "123px", sm: "123px", md: "190px" }}
+                    height={{ base: "21px", sm: "21px", md: "35px" }}
+                  />
+                </ProgressLink>
                 <Stack width={"full"} spaceY={2} align="center">
                   <Link
                     fontSize={{ base: "12px", sm: "14px" }}
@@ -213,10 +215,9 @@ const Footer = () => {
                 <FooterLink href="/company">About Us</FooterLink>
                 <FooterLink href="contact-us">Contact us</FooterLink>
                 <FooterLink href="/track-order">Track order</FooterLink>
+                <FooterLink href="/privacy-policy">Privacy Policy</FooterLink>
                 <FooterLink href="/stores">Store locations</FooterLink>
-                <FooterLink href="/disclaimer">
-                  Disclaimers & Policies
-                </FooterLink>
+                <FooterLink href="/disclaimer">Disclaimers</FooterLink>
               </Stack>
 
               {/* CURRENCY SWITCHER - Desktop Only */}
