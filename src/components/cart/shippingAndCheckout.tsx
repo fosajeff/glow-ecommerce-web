@@ -1,6 +1,29 @@
 "use client";
 
 import {
+  createAddressFn,
+  getAddressesFn,
+} from "@/features/addresses/addressesApi";
+import { useAuth } from "@/features/auth/useAuth";
+import {
+  getDeliveryOptionsFn,
+  getGuestDeliveryOptionsFn,
+  webOrderSaleFn,
+} from "@/features/cart/cartApi";
+import { useCart } from "@/features/cart/useCart";
+import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import useActiveDiscount from "@/features/discount/useActiveDiscount";
+import { uploadFileToBackend } from "@/features/others/uploadFile";
+import { useCountries } from "@/features/others/useCountries";
+import { useCurrency } from "@/providers/CurrencyProvider";
+import { stateOptions } from "@/utils/constants";
+import {
+  DeliveryType,
+  GuestCustomer,
+  ICustomerAddress,
+  IDeliveryOption,
+} from "@/utils/types";
+import {
   Box,
   Button,
   Flex,
@@ -14,43 +37,19 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import React, { useEffect, useState, useRef } from "react";
-import { CustomSelect } from "../shared/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  getDeliveryOptionsFn,
-  getGuestDeliveryOptionsFn,
-  webOrderSaleFn,
-} from "@/features/cart/cartApi";
-import {
-  DeliveryType,
-  ICustomerAddress,
-  IDeliveryOption,
-  GuestCustomer,
-} from "@/utils/types";
-import { toaster } from "../ui/toaster";
-import { useCart } from "@/features/cart/useCart";
-import { useAuth } from "@/features/auth/useAuth";
-import EmptyItem from "../shared/emptyItem";
-import GuestInformationForm from "./guestInformationForm";
-import { CustomDialog } from "../shared/dialog";
-import {
-  createAddressFn,
-  getAddressesFn,
-} from "@/features/addresses/addressesApi";
-import { CustomInput, CustomTextArea } from "../shared/inputs";
-import { countryOptions, stateOptions } from "@/utils/constants";
-import * as Yup from "yup";
 import { useFormik } from "formik";
+import React, { useEffect, useRef, useState } from "react";
 import { TbReload } from "react-icons/tb";
-import { Inter } from "next/font/google";
+import * as Yup from "yup";
+import { CustomDialog } from "../shared/dialog";
 import DisclaimerModal from "../shared/disclaimerModal";
-import CheckoutSummary from "./CheckoutSummary";
-import { useCartRecalculate } from "@/features/cart/useCartRecalculate";
+import EmptyItem from "../shared/emptyItem";
+import { CustomInput, CustomTextArea } from "../shared/inputs";
 import PriceDisplay from "../shared/PriceDisplay";
-import useActiveDiscount from "@/features/discount/useActiveDiscount";
-import { uploadFileToBackend } from "@/features/others/uploadFile";
-import { useCurrency } from "@/providers/CurrencyProvider";
+import { CustomSelect } from "../shared/select";
+import { toaster } from "../ui/toaster";
+import CheckoutSummary from "./CheckoutSummary";
 
 type Props = {};
 
@@ -78,6 +77,7 @@ const ShippingAndCheckout = ({}: Props) => {
   const { cart, totalItems } = useCart();
   const { isAuthenticated } = useAuth();
   const { formatPrice, baseCurrency } = useCurrency();
+  const { countryOptions, isLoading: isCountriesLoading } = useCountries();
 
   // Guest checkout state
   const [isGuestMode, setIsGuestMode] = useState(!isAuthenticated);
@@ -178,7 +178,7 @@ const ShippingAndCheckout = ({}: Props) => {
     // Find the selected address from options
 
     const newAddress = addressesData?.data?.data?.find(
-      (addr) => addr.id === value
+      (addr) => addr.id === value,
     );
 
     if (newAddress) {
@@ -225,7 +225,7 @@ const ShippingAndCheckout = ({}: Props) => {
 
   // Handle receipt file selection
   const handleReceiptFileSelect = (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -275,7 +275,7 @@ const ShippingAndCheckout = ({}: Props) => {
   };
 
   const [internationalState, setInternationalState] = useState(
-    formik.values.state
+    formik.values.state,
   );
 
   useEffect(() => {
@@ -371,7 +371,7 @@ const ShippingAndCheckout = ({}: Props) => {
         return getGuestDeliveryOptionsFn(
           state as string,
           country as string,
-          cartItems
+          cartItems,
         );
       }
     },
@@ -393,7 +393,7 @@ const ShippingAndCheckout = ({}: Props) => {
           const receiptUrl = await uploadFileToBackend(
             receiptFile,
             "receipts",
-            true
+            true,
           ); // false for admin endpoint
           data.receiptUrl = receiptUrl;
         } catch (error) {
@@ -576,7 +576,7 @@ const ShippingAndCheckout = ({}: Props) => {
             deliveryOptionsData.data?.options?.[type as DeliveryType] !==
             undefined
           );
-        }
+        },
       )
     : [];
 
@@ -588,7 +588,7 @@ const ShippingAndCheckout = ({}: Props) => {
     if (
       selectedShippingMethod &&
       !deliveryOptionsData?.data?.options?.[type]?.some(
-        (opt) => opt.id === selectedShippingMethod.id
+        (opt) => opt.id === selectedShippingMethod.id,
       )
     ) {
       setShippingMethod(undefined);
@@ -930,7 +930,7 @@ const ShippingAndCheckout = ({}: Props) => {
                               (opt) =>
                                 opt.id ===
                                 (selectedShippingMethod &&
-                                  selectedShippingMethod.id)
+                                  selectedShippingMethod.id),
                             );
 
                             const getOptions = () => {
@@ -998,7 +998,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                       value={selectedShippingMethod?.id || ""}
                                       onValueChange={(selectedValue) => {
                                         const method = options.find(
-                                          (m) => m.id === selectedValue.value
+                                          (m) => m.id === selectedValue.value,
                                         );
                                         if (method) {
                                           handleMethodSelect(method);
@@ -1089,7 +1089,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                                         onClick={() => {
                                                           setIsOpen(true);
                                                           setExpandedDeliveryType(
-                                                            type
+                                                            type,
                                                           );
                                                         }}
                                                         textDecoration={
@@ -1141,7 +1141,7 @@ const ShippingAndCheckout = ({}: Props) => {
                                                   }}
                                                 >
                                                   {formatPrice(
-                                                    item.amount || 0
+                                                    item.amount || 0,
                                                   )}
                                                 </Text>
                                               </HStack>
@@ -1503,7 +1503,7 @@ const ShippingAndCheckout = ({}: Props) => {
                               activeDiscountContext?.activeDiscount
                             }
                             discountPrice={activeDiscountContext?.getDiscountProductPrice(
-                              cart?.stock?.price
+                              cart?.stock?.price,
                             )}
                           />
                           <Text
@@ -1678,8 +1678,8 @@ const ShippingAndCheckout = ({}: Props) => {
                   isUploadingReceipt
                     ? "Uploading receipt..."
                     : selectedPaymentMethod === "DIRECT_TRANSFER"
-                    ? "Placing order..."
-                    : "Processing order..."
+                      ? "Placing order..."
+                      : "Processing order..."
                 }
                 loading={webOrderSaleMutation.isPending || isUploadingReceipt}
                 onClick={handlePlaceOrder}
