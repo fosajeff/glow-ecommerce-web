@@ -1,10 +1,19 @@
 import API from "@/utils/axios";
 import { createHash } from "crypto";
 
-import { IContactUsPayload, GenericResponse } from "@/utils/types";
+import {
+  IContactUsPayload,
+  GenericResponse,
+  ICountriesResponse,
+} from "@/utils/types";
 
 export const contactUsFn = async (payload: IContactUsPayload) => {
   const response = await API.post<GenericResponse<any>>(`/contact-us`, payload);
+  return response.data;
+};
+
+export const getCountriesFn = async () => {
+  const response = await API.get<ICountriesResponse>(`/countries`);
   return response.data;
 };
 

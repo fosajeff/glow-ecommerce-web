@@ -8,10 +8,8 @@ import { CustomInput, CustomTextArea } from "../shared/inputs";
 import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import { CustomSelect } from "../shared/select";
 import { toaster } from "@/components/ui/toaster";
-import {
-  countryOptions,
-  stateOptions as nigerianStateOptions,
-} from "@/utils/constants";
+import { stateOptions as nigerianStateOptions } from "@/utils/constants";
+import { useCountries } from "@/features/others/useCountries";
 
 interface GuestInformationFormProps {
   onSubmit: (data: GuestCustomer) => void;
@@ -60,6 +58,7 @@ const GuestInformationForm = memo(
     initialData = null,
   }: GuestInformationFormProps) => {
     const [stateOptions, setStateOptions] = useState(nigerianStateOptions);
+    const { countryOptions, isLoading: isCountriesLoading } = useCountries();
 
     // Memoize initial values to prevent formik recreation
     const initialValues = useMemo(

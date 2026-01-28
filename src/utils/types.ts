@@ -391,3 +391,10 @@ export interface GuestOrder {
   created_at: string;
   guest_info: GuestCustomer;
 }
+
+export interface ICountry {
+  name: string;
+  country_id: number;
+}
+
+export interface ICountriesResponse extends GenericResponse<ICountry[]> {}

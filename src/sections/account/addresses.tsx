@@ -31,8 +31,9 @@ import {
 import { toaster } from "@/components/ui/toaster";
 import EmptyItem from "@/components/shared/emptyItem";
 import { ICustomerAddress } from "@/utils/types";
-import { countryOptions, stateOptions } from "@/utils/constants";
+import { stateOptions } from "@/utils/constants";
 import { getBestSellerProductsFn } from "@/features/product/productApi";
+import { useCountries } from "@/features/others/useCountries";
 
 type Props = {};
 
@@ -52,6 +53,7 @@ const AddressesSection = (props: Props) => {
     null
   );
   const queryClient = useQueryClient();
+  const { countryOptions, isLoading: isCountriesLoading } = useCountries();
 
   const schema = Yup.object().shape({
     country: Yup.string().required("Country is required"),
