@@ -1220,7 +1220,7 @@ const ShippingAndCheckout = ({}: Props) => {
 
                 <RadioGroup.Root
                   value={selectedPaymentMethod}
-                  onValueChange={(e) => setPaymentMethod(e.value)}
+                  onValueChange={(e) => setPaymentMethod((e.value ?? "") as string)}
                   colorPalette={"green"}
                 >
                   <Stack separator={<Separator />} spaceY={4} width={"full"}>
@@ -1706,7 +1706,7 @@ const ShippingAndCheckout = ({}: Props) => {
         <RadioGroup.Root
           value={selectedAddress?.id || ""}
           onValueChange={(val) => {
-            handleAddressChange(val.value);
+            handleAddressChange(val.value || "");
             setChangeAddressOpen(false);
           }}
           colorPalette="green"
