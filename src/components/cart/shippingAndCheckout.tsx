@@ -346,6 +346,8 @@ const ShippingAndCheckout = ({}: Props) => {
   const {
     data: deliveryOptionsData,
     isLoading: deliveryOptionsLoading,
+    isError: isDeliveryOptionsError,
+    error: deliveryOptionsError,
     refetch,
   } = useQuery({
     queryKey: [
@@ -1180,24 +1182,87 @@ const ShippingAndCheckout = ({}: Props) => {
                   ) : (
                     <VStack justify="center" width="full">
                       <Text
-                        color="#575757"
+                        color={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? "red.500"
+                            : "#575757"
+                        }
                         fontSize={{ base: "14px", md: "16px" }}
                         textAlign="center"
+                        fontWeight={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? 500
+                            : 400
+                        }
+                        bg={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? "red.50"
+                            : undefined
+                        }
+                        border={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? "1px solid"
+                            : undefined
+                        }
+                        borderColor={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? "red.200"
+                            : undefined
+                        }
+                        borderRadius={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? "xl"
+                            : undefined
+                        }
+                        px={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? 4
+                            : undefined
+                        }
+                        py={
+                          isDeliveryOptionsError &&
+                          (deliveryOptionsError as any)?.response?.status ===
+                            400
+                            ? 3
+                            : undefined
+                        }
                       >
-                        Failed to load delivery options. Please check your
-                        network and try again!
+                        {isDeliveryOptionsError &&
+                        (deliveryOptionsError as any)?.response?.status === 400
+                          ? (deliveryOptionsError as any)?.response?.data
+                              ?.message
+                          : "Failed to load delivery options. Please check your network and try again!"}
                       </Text>
-                      <Button
-                        border={"1px solid #97a97c"}
-                        color={"primary"}
-                        borderRadius={"20px"}
-                        bg={"secondary"}
-                        onClick={() => refetch()}
-                        fontSize={{ base: "14px", sm: "16px" }}
-                        fontWeight={600}
-                      >
-                        <TbReload color="97a97c" /> Retry
-                      </Button>
+                      {!(
+                        isDeliveryOptionsError &&
+                        (deliveryOptionsError as any)?.response?.status === 400
+                      ) && (
+                        <Button
+                          border={"1px solid #97a97c"}
+                          color={"primary"}
+                          borderRadius={"20px"}
+                          bg={"secondary"}
+                          onClick={() => refetch()}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                          fontWeight={600}
+                        >
+                          <TbReload color="97a97c" /> Retry
+                        </Button>
+                      )}
                     </VStack>
                   )}
                 </Stack>
@@ -1220,7 +1285,9 @@ const ShippingAndCheckout = ({}: Props) => {
 
                 <RadioGroup.Root
                   value={selectedPaymentMethod}
-                  onValueChange={(e) => setPaymentMethod((e.value ?? "") as string)}
+                  onValueChange={(e) =>
+                    setPaymentMethod((e.value ?? "") as string)
+                  }
                   colorPalette={"green"}
                 >
                   <Stack separator={<Separator />} spaceY={4} width={"full"}>
@@ -1672,8 +1739,16 @@ const ShippingAndCheckout = ({}: Props) => {
                 fontWeight={600}
                 disabled={
                   !(selectedShippingMethod && state) ||
-                  (selectedPaymentMethod === "DIRECT_TRANSFER" && !receiptFile)
+                  (selectedPaymentMethod === "DIRECT_TRANSFER" &&
+                    !receiptFile) ||
+                  (isDeliveryOptionsError &&
+                    (deliveryOptionsError as any)?.response?.status === 400)
                 }
+                _disabled={{
+                  cursor: "not-allowed",
+                  bgColor: "#b5b7b6",
+                  pointerEvents: "none",
+                }}
                 loadingText={
                   isUploadingReceipt
                     ? "Uploading receipt..."

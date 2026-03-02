@@ -19,7 +19,7 @@ export const getCartsFn = async (filters?: {
         "Cache-Control": "no-cache",
         Pragma: "no-cache",
       },
-    }
+    },
   );
   return response.data;
 };
@@ -30,7 +30,7 @@ export const addToCartFn = async (payload: {
 }) => {
   const response = await API.post<GenericResponse<any>>(
     `/carts/add-stock`,
-    payload
+    payload,
   );
   return response.data;
 };
@@ -41,7 +41,7 @@ export const removeFromCartFn = async (payload: {
 }) => {
   const response = await API.patch<GenericResponse<any>>(
     `/carts/remove-stock`,
-    payload
+    payload,
   );
   return response.data;
 };
@@ -53,7 +53,7 @@ export const clearCartFn = async () => {
 
 export const getDeliveryOptionsFn = async (state: string, country: string) => {
   const response = await API.get<IDeliveryOptionsResponse>(
-    `/sales/delivery-options?state=${state}&country=${country}`
+    `/sales/delivery-options?state=${state}&country=${country}`,
   );
 
   return response.data;
@@ -62,7 +62,7 @@ export const getDeliveryOptionsFn = async (state: string, country: string) => {
 export const getGuestDeliveryOptionsFn = async (
   state: string,
   country: string,
-  cartItems: Array<{ stock_id: string; quantity: number }>
+  cartItems: Array<{ stock_id: string; quantity: number }>,
 ) => {
   const response = await API.post<IDeliveryOptionsResponse>(
     `/sales/guest-delivery-options`,
@@ -74,7 +74,7 @@ export const getGuestDeliveryOptionsFn = async (
         quantity: item.quantity,
       })),
     },
-    { skipAuth: true }
+    { skipAuth: true },
   );
 
   return response.data;
@@ -88,7 +88,7 @@ export const webOrderSaleFn = async (payload: {
 }) => {
   const response = await API.post<GenericResponse<any>>(
     `/sales/web-order`,
-    payload
+    payload,
   );
   return response.data;
 };
@@ -101,12 +101,26 @@ export const getCartRecalculateFn = async () => {
 
 // Fetch guest cart totals based on cart items
 export const getGuestCartRecalculateFn = async (
-  cartItems: Array<{ stock_id: string; quantity: number }>
-) => {
-  const response = await API.post<GenericResponse<any>>(
-    "/carts/recalculate-guest",
-    { cartItems },
-    { skipAuth: true }
-  );
-  return response.data;
+  cartItems: Array<{ stock_id: string; quantity: number }>,
+): Promise<GenericResponse<any> & { stockError?: string }> => {
+  try {
+    const response = await API.post<GenericResponse<any>>(
+      "/carts/recalculate-guest",
+      { cartItems },
+      { skipAuth: true },
+    );
+    return response.data;
+  } catch (error: any) {
+    if (error?.response?.status === 400) {
+      // Return stock error as data so TanStack Query treats it as a success
+      return {
+        success: false,
+        status: "error",
+        message: error.response.data?.message,
+        stockError: error.response.data?.message,
+        data: null,
+      };
+    }
+    throw error;
+  }
 };

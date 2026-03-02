@@ -129,7 +129,7 @@ const GuestCheckoutPage = () => {
       })
       .filter(
         (
-          item: { stock_id: any; quantity: number | null | undefined } | null
+          item: { stock_id: any; quantity: number | null | undefined } | null,
         ) => {
           // Filter out null items and validate cart item data
           return (
@@ -140,11 +140,14 @@ const GuestCheckoutPage = () => {
             item.quantity !== null &&
             item.quantity !== undefined
           );
-        }
+        },
       ) || [];
 
   const { data: cartTotals, isLoading: isCartLoading } =
     useGuestCartRecalculate(cartItems, totalItems > 0);
+
+  // Detect insufficient stock returned from recalculate-guest endpoint
+  const insufficientStockMessage = (cartTotals as any)?.stockError ?? null;
   const activeDiscountContext = useActiveDiscount();
 
   // State management
@@ -201,7 +204,7 @@ const GuestCheckoutPage = () => {
       return getGuestDeliveryOptionsFn(
         guestInfo.state,
         guestInfo.country,
-        cartItems
+        cartItems,
       );
     },
     enabled: !!guestInfo?.state && !!guestInfo?.country && !!cartItems?.length,
@@ -367,7 +370,7 @@ const GuestCheckoutPage = () => {
 
   // Receipt upload handlers
   const handleReceiptFileSelect = (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -429,7 +432,7 @@ const GuestCheckoutPage = () => {
             return false;
           }
           return deliveryOptionsData.data?.options?.[type] !== undefined;
-        }
+        },
       )
     : [];
 
@@ -595,7 +598,7 @@ const GuestCheckoutPage = () => {
           const isExpanded = expandedDeliveryType === type;
 
           const filteredOptions = options.filter(
-            (opt) => opt.id === selectedDeliveryOption?.id
+            (opt) => opt.id === selectedDeliveryOption?.id,
           );
 
           const getOptions = () => {
@@ -663,7 +666,7 @@ const GuestCheckoutPage = () => {
                     value={selectedDeliveryOption?.id || ""}
                     onValueChange={(selectedValue) => {
                       const method = options.find(
-                        (m) => m.id === selectedValue.value
+                        (m) => m.id === selectedValue.value,
                       );
                       if (method) {
                         handleMethodSelect(method);
@@ -876,6 +879,8 @@ const GuestCheckoutPage = () => {
                   setCurrentStep("shipping");
                 }}
                 initialData={guestInfo}
+                disabled={!!insufficientStockMessage}
+                stockError={insufficientStockMessage}
               />
             )}
 
@@ -924,6 +929,22 @@ const GuestCheckoutPage = () => {
 
                 {renderDeliveryOptions()}
 
+                {insufficientStockMessage && (
+                  <Text
+                    color="red.500"
+                    fontSize="sm"
+                    fontWeight={500}
+                    bg="red.50"
+                    border="1px solid"
+                    borderColor="red.200"
+                    borderRadius="xl"
+                    px={4}
+                    py={3}
+                  >
+                    {insufficientStockMessage}
+                  </Text>
+                )}
+
                 {selectedDeliveryOption && (
                   <Button
                     bg="primary"
@@ -932,6 +953,12 @@ const GuestCheckoutPage = () => {
                     onClick={() => setCurrentStep("payment")}
                     size="lg"
                     width="100%"
+                    disabled={!!insufficientStockMessage}
+                    _disabled={{
+                      cursor: "not-allowed",
+                      bgColor: "#b5b7b6",
+                      pointerEvents: "none",
+                    }}
                   >
                     Continue to Payment
                   </Button>
@@ -979,7 +1006,7 @@ const GuestCheckoutPage = () => {
                           value.value as
                             | "PAYSTACK"
                             | "PAYSTACK_USD"
-                            | "DIRECT_TRANSFER"
+                            | "DIRECT_TRANSFER",
                         );
                         // Clear receipt when switching away from bank transfer
                         if (
@@ -1400,7 +1427,7 @@ const GuestCheckoutPage = () => {
                               activeDiscountContext?.activeDiscount
                             }
                             discountPrice={activeDiscountContext?.getDiscountProductPrice(
-                              item.stock?.price
+                              item.stock?.price,
                             )}
                           />
                         </VStack>
@@ -1409,9 +1436,9 @@ const GuestCheckoutPage = () => {
                             {formatPrice(
                               (activeDiscountContext?.activeDiscount
                                 ? activeDiscountContext.getDiscountProductPrice(
-                                    item.stock?.price
+                                    item.stock?.price,
                                   )
-                                : item.stock?.price) * item.quantity
+                                : item.stock?.price) * item.quantity,
                             )}
                           </Text>
                           {activeDiscountContext?.activeDiscount && (
