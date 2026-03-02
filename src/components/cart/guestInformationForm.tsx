@@ -14,6 +14,8 @@ import { useCountries } from "@/features/others/useCountries";
 interface GuestInformationFormProps {
   onSubmit: (data: GuestCustomer) => void;
   isLoading?: boolean;
+  disabled?: boolean;
+  stockError?: string | null;
   initialData?: GuestCustomer | null;
 }
 
@@ -55,6 +57,8 @@ const GuestInformationForm = memo(
   ({
     onSubmit,
     isLoading = false,
+    disabled = false,
+    stockError = null,
     initialData = null,
   }: GuestInformationFormProps) => {
     const [stateOptions, setStateOptions] = useState(nigerianStateOptions);
@@ -74,7 +78,7 @@ const GuestInformationForm = memo(
         city: initialData?.city || "",
         state: initialData?.state || "",
       }),
-      [initialData]
+      [initialData],
     );
 
     const formik = useFormik<GuestCustomer>({
@@ -144,10 +148,14 @@ const GuestInformationForm = memo(
       formik.setFieldValue("state", value);
     }, []);
 
-    const handleSubmit = useCallback((e: React.FormEvent) => {
-      e.preventDefault();
-      formik.handleSubmit();
-    }, []);
+    const handleSubmit = useCallback(
+      (e: React.FormEvent) => {
+        e.preventDefault();
+        if (disabled) return;
+        formik.handleSubmit();
+      },
+      [disabled],
+    );
 
     return (
       <Stack
@@ -388,6 +396,23 @@ const GuestInformationForm = memo(
               }}
             />
 
+            {/* Insufficient stock error */}
+            {stockError && (
+              <Text
+                color="red.500"
+                fontSize="sm"
+                fontWeight={500}
+                bg="red.50"
+                border="1px solid"
+                borderColor="red.200"
+                borderRadius="xl"
+                px={4}
+                py={3}
+              >
+                {stockError}
+              </Text>
+            )}
+
             {/* Submit Button */}
             <Button
               type="submit"
@@ -398,6 +423,12 @@ const GuestInformationForm = memo(
               fontWeight={600}
               loading={isLoading}
               loadingText="Saving information..."
+              disabled={disabled}
+              _disabled={{
+                cursor: "not-allowed",
+                bgColor: "#b5b7b6",
+                pointerEvents: "none",
+              }}
               mt={{ base: 4, sm: 6 }}
               size={{ base: "md", sm: "lg" }}
               width="100%"
@@ -408,7 +439,7 @@ const GuestInformationForm = memo(
         </form>
       </Stack>
     );
-  }
+  },
 );
 
 // Add display name for debugging

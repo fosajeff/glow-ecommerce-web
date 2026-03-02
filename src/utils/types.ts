@@ -1,6 +1,7 @@
 export interface GenericResponse<T> {
   success: boolean;
   message: string;
+  status?: string;
   data?: T;
   pagination?: any;
 }
@@ -347,11 +348,13 @@ export interface IReview {
   stock: Stock;
 }
 
-export interface IReviewResponse
-  extends GenericResponse<DataResponse<IReview[]>> {}
+export interface IReviewResponse extends GenericResponse<
+  DataResponse<IReview[]>
+> {}
 
-export interface IBranchesResponse
-  extends GenericResponse<DataResponse<IBranch[]>> {}
+export interface IBranchesResponse extends GenericResponse<
+  DataResponse<IBranch[]>
+> {}
 
 export interface IDiscount {
   name: string;
@@ -363,8 +366,9 @@ export interface IDiscount {
   enabled: boolean;
 }
 
-export interface IDiscountResponse
-  extends GenericResponse<DataResponse<IDiscount[]>> {}
+export interface IDiscountResponse extends GenericResponse<
+  DataResponse<IDiscount[]>
+> {}
 
 // Guest Checkout Types
 export interface GuestCustomer {
