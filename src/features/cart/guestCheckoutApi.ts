@@ -74,7 +74,7 @@ export interface GuestOrderTrackingResponse {
 export const guestCheckoutFn = async (
   data: GuestCheckoutData
 ): Promise<GuestCheckoutResponse> => {
-  const response = await apiClient.post("/sales/guest-checkout", data);
+  const response = await apiClient.post("/sales/guest-checkout", { ...data, source: "WEBSITE" });
   return response.data;
 };
 
