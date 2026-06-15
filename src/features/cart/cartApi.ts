@@ -88,7 +88,7 @@ export const webOrderSaleFn = async (payload: {
 }) => {
   const response = await API.post<GenericResponse<any>>(
     `/sales/web-order`,
-    payload,
+    { ...payload, source: "WEBSITE" },
   );
   return response.data;
 };
