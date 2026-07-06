@@ -77,6 +77,18 @@ const mobileHeroImages = [
     title: "New Arrivals",
     description: "Curated bundles for every skin type",
   },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-3.webp",
+    alt: "Now available on android and ios",
+    title: "Now available on android and ios",
+    description: "Curated bundles for every skin type",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-4.webp",
+    alt: "Now available on android and ios",
+    title: "Now available on android and ios",
+    description: "Curated bundles for every skin type",
+  },
 ];
 
 const HeroSection = () => {
@@ -115,7 +127,7 @@ const HeroSection = () => {
 
   const prevImage = () => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? heroImages.length - 1 : prevIndex - 1
+      prevIndex === 0 ? heroImages.length - 1 : prevIndex - 1,
     );
     startTimer();
   };

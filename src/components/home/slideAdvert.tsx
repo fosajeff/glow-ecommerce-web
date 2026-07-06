@@ -8,27 +8,22 @@ const flyers = [
   {
     title: "30% off",
     image:
-      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/sales-1.webp",
+      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-1.webp",
   },
   {
     title: "30% off",
     image:
-      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/sales-2.webp",
+      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-2.webp",
   },
   {
     title: "30% off",
     image:
-      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/sales-3.webp",
+      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-3.webp",
   },
   {
     title: "30% off",
     image:
-      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/sales-4.webp",
-  },
-  {
-    title: "30% off",
-    image:
-      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/sales-5.webp",
+      "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-4.webp",
   },
 ];
 
@@ -139,7 +134,9 @@ const SlideAdvert = () => {
       <style jsx global>{`
         /* Desktop slider: faded and scaled for side slides */
         .discount-slide-desktop {
-          transition: transform 0.3s, opacity 0.3s;
+          transition:
+            transform 0.3s,
+            opacity 0.3s;
           opacity: 0.5;
           filter: blur(1px);
           transform: scale(0.95);
@@ -153,7 +150,9 @@ const SlideAdvert = () => {
         }
         /* Mobile slider: all slides fully visible */
         .discount-slide-mobile {
-          transition: transform 0.3s, opacity 0.3s;
+          transition:
+            transform 0.3s,
+            opacity 0.3s;
           opacity: 1;
           filter: none;
           transform: scale(1);

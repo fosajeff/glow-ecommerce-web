@@ -60,7 +60,7 @@ export default function Home() {
       <ProductCategories />
       <BestSellingProducts />
       <Discount />
-      {/* <SlideAdvert /> */}
+      <SlideAdvert />
       <CustomerReviews />
       <Partners />
       <Footer />
