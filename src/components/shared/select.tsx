@@ -7,7 +7,7 @@ import {
   Input,
   FieldRootProps,
 } from "@chakra-ui/react";
-import { useState, useMemo, forwardRef, useEffect } from "react";
+import { useState, useMemo, forwardRef } from "react";
 
 interface CustomSelectProps {
   options: Array<{ value: string; label: string }>;
@@ -46,17 +46,12 @@ export const CustomSelect = forwardRef<HTMLInputElement, CustomSelectProps>(
     const focusBorderColor = fieldRootProps?.invalid ? "red.500" : "primary";
 
     const [searchTerm, setSearchTerm] = useState("");
-    const [filteredOptions, setFilteredOptions] = useState(options);
 
-    useEffect(() => {
-      if (searchTerm) {
-        const filtered = options.filter((option) =>
-          option.label.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-        setFilteredOptions(filtered);
-      } else {
-        setFilteredOptions(options);
-      }
+    const filteredOptions = useMemo(() => {
+      if (!searchTerm) return options;
+      return options.filter((option) =>
+        option.label.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }, [searchTerm, options]);
 
     const collection = useMemo(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, HStack, Image, Portal } from "@chakra-ui/react";
+import { CloseButton, Dialog, HStack, Image, Portal } from "@chakra-ui/react";
 import { ReactNode } from "react";
 
 interface DialogProps {
@@ -12,6 +12,7 @@ interface DialogProps {
   title?: string;
   children: ReactNode;
   closeOnInteractOutside?: boolean;
+  showCloseButton?: boolean;
   type?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   scrollBehavior?: "inside" | "outside";
@@ -29,6 +30,8 @@ export const CustomDialog = ({
   placement = "top",
   size = "md",
   onExitComplete,
+  closeOnInteractOutside,
+  showCloseButton = false,
 }: DialogProps) => {
   return (
     <>
@@ -42,13 +45,26 @@ export const CustomDialog = ({
         onOpenChange={(e) => onOpenChange(e.open)}
         placement={placement}
         onExitComplete={onExitComplete}
+        closeOnInteractOutside={closeOnInteractOutside}
       >
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
             <Dialog.Content borderRadius={"3xl"}>
+              {showCloseButton && (
+                <Dialog.CloseTrigger asChild>
+                  <CloseButton
+                    size="sm"
+                    position="absolute"
+                    top={4}
+                    right={4}
+                    zIndex={1}
+                  />
+                </Dialog.CloseTrigger>
+              )}
               <Dialog.Header
                 p={0}
+                width={"full"}
                 overflow={"hidden"}
                 borderTopLeftRadius={"3xl"}
                 borderTopRightRadius={"3xl"}
@@ -56,6 +72,7 @@ export const CustomDialog = ({
               >
                 <HStack
                   p={4}
+                  width={"full"}
                   bg={"secondary"}
                   height={"full"}
                   align={"center"}
@@ -98,16 +115,6 @@ export const CustomDialog = ({
                   {footer}
                 </Dialog.Footer>
               )}
-
-              {/* <Dialog.CloseTrigger
-                asChild
-                width={"fit-content"}
-                position={"absolute"}
-                top={4}
-                right={4}
-              >
-                <CloseButton size="sm" onClick={handleCancel} />
-              </Dialog.CloseTrigger> */}
             </Dialog.Content>
           </Dialog.Positioner>
         </Portal>
@@ -142,12 +149,19 @@ export const MessageDialog = ({
           <Dialog.Content borderRadius={"3xl"}>
             <Dialog.Header
               p={0}
+              width={"full"}
               overflow={"hidden"}
               borderTopLeftRadius={"3xl"}
               borderTopRightRadius={"3xl"}
               minHeight={{ base: "full", sm: "75px" }}
             >
-              <HStack p={4} height={"full"} align={"center"} justify={"center"}>
+              <HStack
+                p={4}
+                width={"full"}
+                height={"full"}
+                align={"center"}
+                justify={"center"}
+              >
                 <Dialog.Title
                   fontSize={{ base: "20px", sm: "24px", md: "24px" }}
                   fontWeight={400}

@@ -104,15 +104,23 @@ const CheckoutSummary: React.FC<CheckoutSummaryProps> = ({
       )}
 
       <HStack justifyContent="space-between" mb={2}>
-        <Text
-          fontWeight={400}
-          color="#575757"
-          fontSize={{ base: "12px", sm: "14px" }}
-        >
-          {selectedShippingMethod
-            ? deliveryFeeLabel
-            : "Delivery fees not added yet"}
-        </Text>
+        {selectedShippingMethod ? (
+          <Text
+            fontWeight={400}
+            color="#575757"
+            fontSize={{ base: "12px", sm: "14px" }}
+          >
+            {deliveryFeeLabel}
+          </Text>
+        ) : (
+          <Text
+            fontWeight={500}
+            color="#d42d2d"
+            fontSize={{ base: "12px", sm: "14px" }}
+          >
+            Delivery fees not added yet
+          </Text>
+        )}
         {selectedShippingMethod && (
           <Text
             fontWeight={600}

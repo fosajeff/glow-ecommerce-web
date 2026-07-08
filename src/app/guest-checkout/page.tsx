@@ -1,5 +1,6 @@
 "use client";
 
+import AddProductsModal from "@/components/cart/AddProductsModal";
 import CheckoutSummary from "@/components/cart/CheckoutSummary";
 import GuestInformationForm from "@/components/cart/guestInformationForm";
 import { ClientRelatedProducts } from "@/components/shared/ClientRelatedProducts";
@@ -19,7 +20,13 @@ import { useCart } from "@/features/cart/useCart";
 import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { uploadFileToBackend } from "@/features/others/uploadFile";
+import { createBookingFn } from "@/features/booking/bookingApi";
+import {
+  loadBookingSession,
+  clearBookingSession,
+} from "@/features/booking/bookingSession";
 import { useCurrency } from "@/providers/CurrencyProvider";
+import { gramsToKg } from "@/utils/constants";
 import { DeliveryType, GuestCustomer } from "@/utils/types";
 import {
   Box,
@@ -36,8 +43,8 @@ import {
   Image,
 } from "@chakra-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, useRef, Suspense } from "react";
 
 type CheckoutStep = "information" | "shipping" | "payment";
 
@@ -104,10 +111,11 @@ const StepItem = ({
   </Flex>
 );
 
-const GuestCheckoutPage = () => {
+const GuestCheckoutContent = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const { cart, totalItems, clearCart } = useCart();
+  const { cart, totalItems, clearCart, addToCart } = useCart();
   const { baseCurrency, formatPrice } = useCurrency();
 
   // Format cart items for API calls
@@ -157,6 +165,9 @@ const GuestCheckoutPage = () => {
     useState<DeliveryOption | null>(null);
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
   const [showBankTransferModal, setShowBankTransferModal] = useState(false);
+  const [isAddProductsOpen, setIsAddProductsOpen] = useState(false);
+  const [bookingId, setBookingId] = useState<string | null>(null);
+  const bookingHydratedRef = useRef(false);
 
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<
@@ -263,12 +274,55 @@ const GuestCheckoutPage = () => {
     },
   });
 
-  // Redirect if cart is empty
+  // Redirect if cart is empty - unless we're about to hydrate from a resumed booking
   useEffect(() => {
-    if (totalItems === 0) {
+    const resumingBooking = !!searchParams.get("bookingId");
+    if (totalItems === 0 && !resumingBooking && !bookingHydratedRef.current) {
       router.push("/cart");
     }
-  }, [totalItems, router]);
+  }, [totalItems, router, searchParams]);
+
+  // Resume a booking created earlier (from the "manage my booking" page)
+  useEffect(() => {
+    const resumeBookingId = searchParams.get("bookingId");
+    if (!resumeBookingId || bookingHydratedRef.current) return;
+
+    try {
+      const session = loadBookingSession(resumeBookingId);
+      if (!session) return;
+
+      bookingHydratedRef.current = true;
+      setBookingId(session.id);
+      setGuestInfo(session.guestInfo);
+
+      clearCart();
+      (session.cartItems || []).forEach((item: any) => {
+        addToCart(
+          { stockId: item.stockId, quantity: item.quantity },
+          {
+            id: item.stockId,
+            name: item.name,
+            images: item.images,
+            weight: item.weight,
+            price: item.price,
+            currency: item.currency,
+          },
+        );
+      });
+
+      setCurrentStep("shipping");
+      clearBookingSession();
+
+      toaster.create({
+        type: "success",
+        title: "Booking resumed",
+        description: "Your saved cart and information have been loaded.",
+      });
+    } catch (error) {
+      console.error("Failed to resume booking:", error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // Automatically select payment method based on currency
   useEffect(() => {
@@ -315,6 +369,24 @@ const GuestCheckoutPage = () => {
 
     // Move to shipping step first
     setCurrentStep("shipping");
+
+    // Save a booking (draft cart + info) so the guest can resume later by email.
+    // This is a value-add, not a hard requirement - never block the step transition on it.
+    if (!bookingId) {
+      createBookingFn({
+        guestInfo: data,
+        cartItems: cart.map((item: any) => ({
+          stockId: item.stock.id,
+          quantity: item.quantity,
+        })),
+      })
+        .then((response) => {
+          setBookingId(response?.data?.id || null);
+        })
+        .catch((error) => {
+          console.error("Failed to save booking (non-blocking):", error);
+        });
+    }
 
     // Force refetch delivery options after a brief delay to ensure step transition is complete
     setTimeout(async () => {
@@ -511,6 +583,7 @@ const GuestCheckoutPage = () => {
       })),
       paymentMethod: selectedPaymentMethod,
       receiptUrl: receiptUrl || undefined,
+      bookingId: bookingId || undefined,
     };
 
     guestCheckoutMutation.mutate(checkoutData);
@@ -874,10 +947,7 @@ const GuestCheckoutPage = () => {
           <Box flex="1" width={{ base: "100%", lg: "auto" }}>
             {currentStep === "information" && (
               <GuestInformationForm
-                onSubmit={(data) => {
-                  setGuestInfo(data);
-                  setCurrentStep("shipping");
-                }}
+                onSubmit={handleGuestInfoSubmit}
                 initialData={guestInfo}
                 disabled={!!insufficientStockMessage}
                 stockError={insufficientStockMessage}
@@ -1358,6 +1428,19 @@ const GuestCheckoutPage = () => {
                 Order Summary ({totalItems} items)
               </Text>
 
+              {currentStep === "payment" ? (
+                <CheckoutSummary
+                  subtotal={subtotal}
+                  vat={vat}
+                  totalWeight={totalWeight}
+                  discountAmount={discountAmount}
+                  deliveryFee={selectedDeliveryOption?.amount}
+                  selectedShippingMethod={selectedDeliveryOption}
+                  deliveryFeeLabel="Delivery Fee"
+                  total={total + (selectedDeliveryOption?.amount || 0)}
+                />
+              ) : (
+                <>
               {isCartLoading ? (
                 Array.from(Array(2)).map((_, i) => (
                   <HStack key={i} align="flex-start" gap="5">
@@ -1481,19 +1564,42 @@ const GuestCheckoutPage = () => {
                 </Stack>
               )}
 
-              <CheckoutSummary
-                subtotal={subtotal}
-                vat={vat}
-                totalWeight={totalWeight}
-                discountAmount={discountAmount}
-                deliveryFee={selectedDeliveryOption?.amount}
-                selectedShippingMethod={selectedDeliveryOption}
-                deliveryFeeLabel="Delivery Fee"
-                total={total + (selectedDeliveryOption?.amount || 0)}
-              />
+                  <HStack justifyContent="space-between">
+                    <Text
+                      fontWeight={400}
+                      color="#575757"
+                      fontSize={{ base: "12px", sm: "14px" }}
+                    >
+                      Total weight
+                    </Text>
+                    <Text
+                      fontWeight={700}
+                      color="#97a97c"
+                      fontSize={{ base: "14px", sm: "16px" }}
+                    >
+                      {gramsToKg(totalWeight ?? 0)?.toLocaleString() || 0} kg
+                    </Text>
+                  </HStack>
+
+                  <Button
+                    variant="outline"
+                    borderColor="primary"
+                    color="primary"
+                    borderRadius="3xl"
+                    onClick={() => setIsAddProductsOpen(true)}
+                  >
+                    + Add More Products
+                  </Button>
+                </>
+              )}
             </Stack>
           </Box>
         </Flex>
+
+        <AddProductsModal
+          isOpen={isAddProductsOpen}
+          onOpenChange={setIsAddProductsOpen}
+        />
 
         {/* Disclaimer Modals */}
         <DisclaimerModal
@@ -1517,6 +1623,15 @@ const GuestCheckoutPage = () => {
       </Box>
       <Footer />
     </>
+  );
+};
+
+// Main exported component with Suspense boundary (useSearchParams requires it)
+const GuestCheckoutPage = () => {
+  return (
+    <Suspense fallback={null}>
+      <GuestCheckoutContent />
+    </Suspense>
   );
 };
 

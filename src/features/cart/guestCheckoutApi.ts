@@ -21,6 +21,7 @@ export interface GuestCheckoutData {
   }>;
   paymentMethod: "PAYSTACK" | "PAYSTACK_USD" | "DIRECT_TRANSFER";
   receiptUrl?: string; // For bank transfer payments
+  bookingId?: string; // ID of the Booking (created at step 1) this order completes, if any
 }
 
 export interface GuestCheckoutResponse {

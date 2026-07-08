@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { getCountriesFn } from "./otherApi";
 import { ISelectOptions } from "@/utils/types";
 
@@ -17,11 +18,15 @@ export const useCountries = () => {
   });
 
   const countries = countriesResponse?.data || [];
-  
-  const countryOptions: ISelectOptions[] = countries.map((country) => ({
-    label: country.name,
-    value: country.name,
-  }));
+
+  const countryOptions: ISelectOptions[] = useMemo(
+    () =>
+      countries.map((country) => ({
+        label: country.name,
+        value: country.name,
+      })),
+    [countries],
+  );
 
   return {
     countries,

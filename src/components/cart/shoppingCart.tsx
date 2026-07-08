@@ -48,9 +48,9 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
         sum +
         (activeDiscountContext?.activeDiscount
           ? activeDiscountContext.getDiscountProductPrice(
-              item?.stock?.price ?? 0
+              item?.stock?.price ?? 0,
             )
-          : item?.stock?.price ?? 0) *
+          : (item?.stock?.price ?? 0)) *
           item?.quantity
       );
     }, 0) ?? 0;
@@ -182,8 +182,8 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
               </>
             )}
             <Text
-              fontWeight={400}
-              color={"#575757"}
+              fontWeight={500}
+              color={"#d42d2d"}
               fontSize={{ base: "14px", sm: "16px" }}
             >
               Delivery fees not added yet
@@ -242,13 +242,13 @@ const ShoppingCart = ({ handleTabChange }: Props) => {
                         cartQuantity: number;
                         availableQuantity: number;
                       },
-                      index: number
+                      index: number,
                     ) => (
                       <Text key={index} fontSize="xs" color="red.500">
                         • {item.name}: {item.cartQuantity} in cart, only{" "}
                         {item.availableQuantity} available
                       </Text>
-                    )
+                    ),
                   )}
                   <Text fontSize="xs" color="red.500" mt={2}>
                     Please adjust quantities before checkout.

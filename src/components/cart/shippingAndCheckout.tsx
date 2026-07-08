@@ -16,7 +16,7 @@ import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { uploadFileToBackend } from "@/features/others/uploadFile";
 import { useCountries } from "@/features/others/useCountries";
 import { useCurrency } from "@/providers/CurrencyProvider";
-import { stateOptions } from "@/utils/constants";
+import { gramsToKg, stateOptions } from "@/utils/constants";
 import {
   DeliveryType,
   GuestCustomer,
@@ -42,6 +42,7 @@ import { useFormik } from "formik";
 import React, { useEffect, useRef, useState } from "react";
 import { TbReload } from "react-icons/tb";
 import * as Yup from "yup";
+import AddProductsModal from "./AddProductsModal";
 import { CustomDialog } from "../shared/dialog";
 import DisclaimerModal from "../shared/disclaimerModal";
 import EmptyItem from "../shared/emptyItem";
@@ -69,6 +70,7 @@ const ShippingAndCheckout = ({}: Props) => {
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
+  const [isAddProductsOpen, setIsAddProductsOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [useNewAddress, setNewAddress] = useState(false);
@@ -1586,149 +1588,113 @@ const ShippingAndCheckout = ({}: Props) => {
                   ))}
                 </Stack>
 
-                <Stack spaceY={2}>
-                  <Box mt={2} width={"full"} height={"1px"} bg={"#1E1E1E4D"} />
-                  <HStack justify={"space-between"}>
-                    <Input
-                      type="text"
-                      placeholder="Coupon code"
-                      width={"full"}
-                      height={{ base: "40px", sm: "40px", md: "44px" }}
-                      borderRadius={"20px"}
-                      focusRingColor={"primary"}
-                      borderColor={"#5757574D"}
-                      _placeholder={{
-                        color: "#9A9A9A",
-                        fontSize: "14px",
-                      }}
-                    />
+                {selectedShippingMethod ? (
+                  <>
+                    <Stack spaceY={2}>
+                      <Box
+                        mt={2}
+                        width={"full"}
+                        height={"1px"}
+                        bg={"#1E1E1E4D"}
+                      />
+                      <HStack justify={"space-between"}>
+                        <Input
+                          type="text"
+                          placeholder="Coupon code"
+                          width={"full"}
+                          height={{ base: "40px", sm: "40px", md: "44px" }}
+                          borderRadius={"20px"}
+                          focusRingColor={"primary"}
+                          borderColor={"#5757574D"}
+                          _placeholder={{
+                            color: "#9A9A9A",
+                            fontSize: "14px",
+                          }}
+                        />
 
-                    <Button
-                      border={"1px solid #97a97c"}
-                      color={"primary"}
-                      borderRadius={"20px"}
-                      bg={"secondary"}
-                      fontSize={{ base: "14px", sm: "16px" }}
-                      fontWeight={600}
-                    >
-                      Apply
-                    </Button>
-                  </HStack>
-                </Stack>
-
-                <Stack spaceY={1}>
-                  <Text
-                    color={"#1E1E1E"}
-                    fontWeight={700}
-                    fontSize={{ base: "14px", sm: "18px" }}
-                  >
-                    Summary
-                  </Text>
-
-                  {isCartLoading || mockFetchDeliveryFee ? (
-                    Array.from(Array(3)).map((_, i) => (
-                      <HStack key={i} align={"flex-start"} gap="5">
-                        <Skeleton height={5} width={5} borderRadius={"full"} />
-                        <Stack flex="1" gap={4}>
-                          <Skeleton height="4" width="40%" />
-                          <Skeleton height="4" />
-                        </Stack>
+                        <Button
+                          border={"1px solid #97a97c"}
+                          color={"primary"}
+                          borderRadius={"20px"}
+                          bg={"secondary"}
+                          fontSize={{ base: "14px", sm: "16px" }}
+                          fontWeight={600}
+                        >
+                          Apply
+                        </Button>
                       </HStack>
-                    ))
-                  ) : (
-                    <CheckoutSummary
-                      subtotal={subtotal}
-                      vat={vat}
-                      totalWeight={totalWeight}
-                      discountAmount={discountAmount}
-                      deliveryFee={selectedShippingMethod?.amount ?? undefined}
-                      selectedShippingMethod={selectedShippingMethod}
-                      deliveryFeeLabel="Delivery Fee"
-                      total={total + (selectedShippingMethod?.amount ?? 0)}
-                    />
-                  )}
+                    </Stack>
 
-                  {/* <Stack
-                    gap={0.5}
-                    separator={<Box height={"1px"} bg={"gray.50"} />}
-                  >
-                    <HStack justify={"space-between"}>
+                    <Stack spaceY={1}>
+                      <Text
+                        color={"#1E1E1E"}
+                        fontWeight={700}
+                        fontSize={{ base: "14px", sm: "18px" }}
+                      >
+                        Summary
+                      </Text>
+
+                      {isCartLoading || mockFetchDeliveryFee ? (
+                        Array.from(Array(3)).map((_, i) => (
+                          <HStack key={i} align={"flex-start"} gap="5">
+                            <Skeleton
+                              height={5}
+                              width={5}
+                              borderRadius={"full"}
+                            />
+                            <Stack flex="1" gap={4}>
+                              <Skeleton height="4" width="40%" />
+                              <Skeleton height="4" />
+                            </Stack>
+                          </HStack>
+                        ))
+                      ) : (
+                        <CheckoutSummary
+                          subtotal={subtotal}
+                          vat={vat}
+                          totalWeight={totalWeight}
+                          discountAmount={discountAmount}
+                          deliveryFee={
+                            selectedShippingMethod?.amount ?? undefined
+                          }
+                          selectedShippingMethod={selectedShippingMethod}
+                          deliveryFeeLabel="Delivery Fee"
+                          total={total + (selectedShippingMethod?.amount ?? 0)}
+                        />
+                      )}
+                    </Stack>
+                  </>
+                ) : (
+                  <Stack spaceY={4}>
+                    <Box mt={2} width={"full"} height={"1px"} bg={"#1E1E1E4D"} />
+                    <HStack justifyContent="space-between">
                       <Text
                         fontWeight={400}
                         color={"#575757"}
                         fontSize={{ base: "12px", sm: "14px" }}
                       >
-                        Sub total
+                        Total weight
                       </Text>
                       <Text
-                        fontWeight={600}
-                        color={"#1E1E1E"}
+                        fontWeight={700}
+                        color={"#97a97c"}
                         fontSize={{ base: "14px", sm: "16px" }}
                       >
-                        ₦{subtotal?.toLocaleString() || 0}
+                        {gramsToKg(totalWeight ?? 0)?.toLocaleString() || 0} kg
                       </Text>
                     </HStack>
 
-                    {deliveryOptionsData?.data?.vat && (
-                      <HStack justify={"space-between"}>
-                        <Text
-                          fontWeight={400}
-                          color={"#575757"}
-                          fontSize={{ base: "12px", sm: "14px" }}
-                        >
-                          VAT
-                        </Text>
-
-                        <Text
-                          fontWeight={600}
-                          color={"#1E1E1E"}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          ₦{deliveryOptionsData?.data?.vat?.toLocaleString()}
-                        </Text>
-                      </HStack>
-                    )}
-                    <HStack justify={"space-between"}>
-                      <Text
-                        fontWeight={400}
-                        color={"#575757"}
-                        fontSize={{ base: "12px", sm: "14px" }}
-                      >
-                        {selectedShippingMethod
-                          ? "Delivery fee"
-                          : "Delivery fees not added yet"}
-                      </Text>
-
-                      {selectedShippingMethod && (
-                        <Text
-                          fontWeight={600}
-                          color={"#1E1E1E"}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          ₦{selectedShippingMethod?.amount?.toLocaleString()}
-                        </Text>
-                      )}
-                    </HStack>
-                    {selectedShippingMethod && (
-                      <HStack justify={"space-between"}>
-                        <Text
-                          fontWeight={600}
-                          color={"#575757"}
-                          fontSize={{ base: "14px", sm: "16px" }}
-                        >
-                          Total
-                        </Text>
-                        <Text
-                          fontWeight={600}
-                          color={"#1E1E1E"}
-                          fontSize={{ base: "16px", sm: "18px" }}
-                        >
-                          ₦{sumTotalAmount?.toLocaleString() || 0}
-                        </Text>
-                      </HStack>
-                    )}
-                  </Stack> */}
-                </Stack>
+                    <Button
+                      variant="outline"
+                      borderColor={"primary"}
+                      color={"primary"}
+                      borderRadius={"20px"}
+                      onClick={() => setIsAddProductsOpen(true)}
+                    >
+                      + Add More Products
+                    </Button>
+                  </Stack>
+                )}
               </Stack>
               {/* Place order */}
               <Button
@@ -1844,6 +1810,11 @@ const ShippingAndCheckout = ({}: Props) => {
         onClose={handleDisclaimerCancel}
         onAgree={handleDisclaimerAgree}
         isProcessing={webOrderSaleMutation.isPending}
+      />
+
+      <AddProductsModal
+        isOpen={isAddProductsOpen}
+        onOpenChange={setIsAddProductsOpen}
       />
     </>
   );

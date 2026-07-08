@@ -177,7 +177,14 @@ const Header = () => {
       submenu: true,
       submenuItems: bathAndBodyOptions,
     },
-    { path: "/track-order", label: "Track Order" },
+    {
+      label: "Track Order",
+      submenu: true,
+      submenuItems: [
+        { path: "/track-order", label: "Track Order" },
+        { path: "/verify-booking", label: "Manage My Booking" },
+      ],
+    },
     {
       label: "About Us",
       path: "/company",
@@ -513,7 +520,15 @@ const Header = () => {
                   ]}
                 />
               </Suspense> */}
-              <NavLink title="Track Order" href="/track-order" />
+              <Suspense fallback={<NavLink title="Track Order" href="#" />}>
+                <NavLinkMenu
+                  title="Track Order"
+                  links={[
+                    { path: "track-order", label: "Track Order" },
+                    { path: "verify-booking", label: "Manage My Booking" },
+                  ]}
+                />
+              </Suspense>
               <NavLink title="About Us" href="company" />
               <NavLink title="Contact us" href="/contact-us" />
             </HStack>

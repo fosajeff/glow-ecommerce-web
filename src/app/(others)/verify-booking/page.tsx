@@ -1,17 +1,31 @@
+"use client";
+
 import Footer from "@/components/shared/footer";
 import Header from "@/components/shared/header";
 import PageHeader from "@/components/shared/pageHeader";
 import VerifyBookingSection from "@/sections/verifyBooking";
-import React from "react";
+import React, { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
-const VerifyBookingPage = () => {
+const VerifyBookingContent = () => {
+  const searchParams = useSearchParams();
+  const prefillCode = searchParams.get("code") || "";
+
   return (
     <>
       <Header />
-      <PageHeader title="Verify Booking" pages={["Orders", "Verify Booking"]} />
-      <VerifyBookingSection />
+      <PageHeader title="Manage My Booking" pages={["Orders", "Manage My Booking"]} />
+      <VerifyBookingSection prefillCode={prefillCode} />
       <Footer />
     </>
+  );
+};
+
+const VerifyBookingPage = () => {
+  return (
+    <Suspense fallback={null}>
+      <VerifyBookingContent />
+    </Suspense>
   );
 };
 
