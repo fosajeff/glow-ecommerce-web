@@ -51,7 +51,7 @@ const FeaturedProducts = async () => {
             color={"#282828"}
           >
             Our curated collection of must-have glow essentials for your best
-            skin yet!
+            skin yet !
           </Text>
         </VStack>
 
