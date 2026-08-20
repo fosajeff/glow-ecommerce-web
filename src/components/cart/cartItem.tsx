@@ -13,7 +13,7 @@ import {
   Spinner,
   Box,
 } from "@chakra-ui/react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FiMinus } from "react-icons/fi";
 import { GoPlus } from "react-icons/go";
 import { useDebouncedCallback } from "use-debounce";
@@ -54,6 +54,15 @@ export const CartItem = ({ product, isWishlist = false }: Props) => {
     getItemQuantity(productId) || 1
   );
   const [pendingDelta, setPendingDelta] = useState<number>(0);
+
+  // Keep in sync with the cart when quantity changes elsewhere (e.g. a
+  // product card outside this list updating the same item), but don't
+  // clobber a local edit that hasn't synced to the server yet.
+  useEffect(() => {
+    if (pendingDelta === 0 && product?.quantity != null) {
+      setLocalQuantity(product.quantity);
+    }
+  }, [product?.quantity]);
 
   // Debounce the sync operation
   const debouncedSync = useDebouncedCallback(() => {
