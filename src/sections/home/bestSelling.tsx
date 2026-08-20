@@ -21,10 +21,11 @@ const BestSellingProducts = async () => {
           ...(productStats?.data?.highestRevenue as StockItem[]),
         ].map((item) => [item.stock_id, item])
       ).values()
-    ).map(({ stock_id: id, ...rest }) => ({
+    ).map(({ stock_id: id, status, available_quantity, ...rest }) => ({
       ...rest,
       id: id as string,
-      status: "IN_STOCK",
+      status: status || "AVAILABLE",
+      quantity: available_quantity ?? 0,
     }));
 
     productList = transformedProducts;

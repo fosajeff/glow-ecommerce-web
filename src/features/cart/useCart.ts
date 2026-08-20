@@ -93,6 +93,7 @@ export const useCart = () => {
       toaster.create({
         title: "Item added to cart",
         type: "success",
+        duration: 1500,
       });
     },
   });
@@ -186,6 +187,7 @@ export const useCart = () => {
       toaster.create({
         title: "Item added to cart",
         type: "success",
+        duration: 1500,
       });
     }
   };
@@ -223,6 +225,7 @@ export const useCart = () => {
       toaster.create({
         title: "Item added to cart",
         type: "success",
+        duration: 1500,
       });
     }
   };
