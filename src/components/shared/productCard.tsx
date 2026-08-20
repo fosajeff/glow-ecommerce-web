@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/features/auth/useAuth";
 import { useCart } from "@/features/cart/useCart";
 import { useWishlist } from "@/features/wishlist/useWishlist";
 import { IProduct } from "@/utils/types";
@@ -9,14 +10,16 @@ import {
   Flex,
   HStack,
   Icon,
+  IconButton,
   Image,
   Separator,
   Stack,
   Text,
 } from "@chakra-ui/react";
-import React from "react";
-import { FiPlus } from "react-icons/fi";
+import React, { useState } from "react";
+import { FiMinus, FiPlus } from "react-icons/fi";
 import { HiHeart } from "react-icons/hi";
+import { useDebouncedCallback } from "use-debounce";
 import ProgressLink from "./progressLink";
 import PriceDisplay from "./PriceDisplay";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
@@ -40,21 +43,90 @@ const ProductCard = ({ product }: Props) => {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const inWishlist = isInWishlist(id);
 
-  const { updateQuantityToCart, isInCart, getItemQuantity, isAdding } =
-    useCart();
+  const {
+    updateQuantityToCart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+    isInCart,
+    getItemQuantity,
+    isAdding,
+    isRemoving,
+  } = useCart();
+  const { isAuthenticated } = useAuth();
 
   const activeDiscountContext = useActiveDiscount();
+
+  const inCart = isInCart(id);
+  const [selectQty, setSelectQty] = useState(1);
+  const [pendingDelta, setPendingDelta] = useState<number>(0);
+
+  const debouncedSync = useDebouncedCallback(() => {
+    if (pendingDelta !== 0) {
+      if (pendingDelta > 0) {
+        increaseQuantity({ stockId: id, quantity: pendingDelta }, product);
+      } else {
+        decreaseQuantity({ stockId: id, quantity: Math.abs(pendingDelta) });
+      }
+      setPendingDelta(0);
+    }
+  }, 1000);
+
+  const syncCartQuantity = (delta: number) => {
+    if (!isAuthenticated) {
+      if (delta > 0) {
+        increaseQuantity({ stockId: id, quantity: delta }, product);
+      } else {
+        decreaseQuantity({ stockId: id, quantity: Math.abs(delta) });
+      }
+      return;
+    }
+    setPendingDelta((prev) => prev + delta);
+    debouncedSync();
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateQuantityToCart({ stockId: product.id, quantity: 1 }, product);
+    updateQuantityToCart({ stockId: id, quantity: selectQty }, product);
+  };
+
+  const handleSelectDecrement = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelectQty((q) => Math.max(1, q - 1));
+  };
+
+  const handleSelectIncrement = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelectQty((q) => (quantity ? Math.min(quantity, q + 1) : q + 1));
+  };
+
+  const handleCartDecrement = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const currentQty = getItemQuantity(id);
+    if (currentQty <= 1) {
+      removeFromCart({ stockId: id, quantity: currentQty });
+      setSelectQty(1);
+      return;
+    }
+    syncCartQuantity(-1);
+  };
+
+  const handleCartIncrement = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const currentQty = getItemQuantity(id);
+    if (quantity && currentQty >= quantity) return;
+    syncCartQuantity(1);
   };
 
   const handleToggleWishlist = (
     e: React.MouseEvent,
     id: string,
-    inWishlist: boolean
+    inWishlist: boolean,
   ) => {
     e.preventDefault();
     toggleWishlist({ productId: id, inWishlist }, product);
@@ -144,7 +216,7 @@ const ProductCard = ({ product }: Props) => {
                   price={price}
                   activeDiscount={activeDiscountContext?.activeDiscount}
                   discountPrice={activeDiscountContext?.getDiscountProductPrice(
-                    price
+                    price,
                   )}
                 />
               </Box>
@@ -216,32 +288,84 @@ const ProductCard = ({ product }: Props) => {
           gap={{ base: 2, sm: 2, md: 2 }}
           mt={"auto"}
         >
-          <Button
-            className={"add-to-cart-btn"}
-            // disabled={outOfStock}
-            onClick={handleAddToCart}
-            loading={isAdding}
-            loadingText="Adding..."
-            size={{ base: "sm", sm: "md" }}
-            fontSize={{ base: "12px", sm: "14px" }}
+          <HStack
+            align={"center"}
+            gap={{ base: 1, sm: 2 }}
             width={{ base: "full", sm: "full", md: "auto" }}
-            _disabled={{
-              cursor: "not-allowed",
-              bgColor: "#b5b7b6",
-              pointerEvents: "none",
-            }}
           >
-            {isInCart(id) ? (
-              `In Cart (${getItemQuantity(id)})`
-            ) : (
-              <>
-                <span className="btn-text">Add to Cart</span>
-                <span className="plus-icon">
-                  <FiPlus size={16} />
-                </span>
-              </>
-            )}
-          </Button>
+            <IconButton
+              aria-label="Decrease quantity"
+              onClick={inCart ? handleCartDecrement : handleSelectDecrement}
+              disabled={isRemoving}
+              border={"0.5px solid #575757"}
+              variant={"outline"}
+              borderRadius={"full"}
+              size={{ base: "2xs", sm: "xs" }}
+              flexShrink={0}
+            >
+              <FiMinus size={14} />
+            </IconButton>
+
+            <Text
+              minW={"18px"}
+              textAlign={"center"}
+              fontWeight={500}
+              fontSize={{ base: "12px", sm: "14px" }}
+              color={"#0D0A0B"}
+            >
+              {inCart ? getItemQuantity(id) : selectQty}
+            </Text>
+
+            <IconButton
+              aria-label="Increase quantity"
+              onClick={inCart ? handleCartIncrement : handleSelectIncrement}
+              disabled={
+                outOfStock ||
+                Boolean(
+                  quantity &&
+                  (inCart ? getItemQuantity(id) : selectQty) >= quantity,
+                )
+              }
+              border={"0.5px solid #575757"}
+              variant={"outline"}
+              borderRadius={"full"}
+              size={{ base: "2xs", sm: "xs" }}
+              flexShrink={0}
+            >
+              <FiPlus size={14} />
+            </IconButton>
+
+            <Button
+              className={"add-to-cart-btn"}
+              disabled={outOfStock}
+              onClick={inCart ? undefined : handleAddToCart}
+              loading={isAdding}
+              loadingText="Adding..."
+              size={{ base: "sm", sm: "md" }}
+              fontSize={{ base: "12px", sm: "14px" }}
+              flex={"1"}
+              style={{
+                backgroundColor: inCart ? "#bc4749" : "#97a97c",
+                cursor: inCart ? "default" : "pointer",
+              }}
+              _disabled={{
+                cursor: "not-allowed",
+                bgColor: "#b5b7b6",
+                pointerEvents: "none",
+              }}
+            >
+              {inCart ? (
+                `In Cart (${getItemQuantity(id)})`
+              ) : (
+                <>
+                  <span className="btn-text">Add to Cart</span>
+                  <span className="plus-icon">
+                    <FiPlus size={16} />
+                  </span>
+                </>
+              )}
+            </Button>
+          </HStack>
 
           {/*{outOfStock && (
             <Text

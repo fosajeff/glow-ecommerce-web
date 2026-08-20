@@ -369,31 +369,49 @@ const Header = () => {
                 }}
                 aria-label={`Shopping cart with ${totalItems} items`}
               >
-                <Image
-                  src="/cart.svg"
-                  alt="cart"
-                  width={"22px"}
-                  height={"22px"}
-                />
-                {/* {totalItems > 0 && ( */}
-                <Badge
-                  position={"absolute"}
-                  top={-3}
-                  right={-3}
-                  bg="primary"
-                  color={"white"}
-                  borderRadius="full"
-                  minW={5}
-                  h={5}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  fontSize="xs"
-                  aria-hidden="true"
+                <motion.div
+                  animate={
+                    totalItems > 0
+                      ? { y: [0, -8, 0, -4, 0], scale: [1, 1.15, 1, 1.08, 1] }
+                      : { y: 0, scale: 1 }
+                  }
+                  transition={
+                    totalItems > 0
+                      ? {
+                          duration: 1,
+                          repeat: Infinity,
+                          repeatDelay: 0.6,
+                          ease: "easeInOut",
+                        }
+                      : undefined
+                  }
                 >
-                  {totalItems ?? 0}
-                </Badge>
-                {/* )} */}
+                  <Image
+                    src="/cart.svg"
+                    alt="cart"
+                    width={"22px"}
+                    height={"22px"}
+                  />
+                  {/* {totalItems > 0 && ( */}
+                  <Badge
+                    position={"absolute"}
+                    top={-3}
+                    right={-3}
+                    bg="red.500"
+                    color={"white"}
+                    borderRadius="full"
+                    minW={5}
+                    h={5}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    fontSize="xs"
+                    aria-hidden="true"
+                  >
+                    {totalItems ?? 0}
+                  </Badge>
+                  {/* )} */}
+                </motion.div>
               </CustomLink>
 
               <CustomLink href="/wishlist" aria-label={`View wishlist items`}>
