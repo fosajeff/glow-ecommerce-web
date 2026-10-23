@@ -328,6 +328,7 @@ export interface IBranch {
   state: string;
   country: string;
   postalCode: string;
+  mapEmbedUrl?: string | null;
   createdById: string;
   createdBy: string | null;
 }

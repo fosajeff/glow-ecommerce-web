@@ -26,6 +26,7 @@ const StoreSection = () => {
         address: `${branch.address ?? ""}, ${branch.city}, ${branch.state}, ${
           branch.country
         }`,
+        mapEmbedUrl: branch.mapEmbedUrl,
       })) || [];
 
   if (isLoading) {
@@ -54,6 +55,7 @@ const StoreSection = () => {
                 key={store.title}
                 title={store.title}
                 address={store.address}
+                mapEmbedUrl={store.mapEmbedUrl}
                 location=""
               />
             ))}

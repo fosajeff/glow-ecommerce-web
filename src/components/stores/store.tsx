@@ -8,9 +8,10 @@ interface Props {
   title: string;
   address: string;
   location: string;
+  mapEmbedUrl?: string | null;
 }
 
-const Store = ({ title, address }: Props) => {
+const Store = ({ title, address, mapEmbedUrl }: Props) => {
   return (
     <Flex
       direction={{ base: "column", md: "row" }}
@@ -64,18 +65,20 @@ const Store = ({ title, address }: Props) => {
           objectFit={"cover"}
         />
       </Box> */}
-      <Box>
-        <iframe
-          width="400"
-          height="200"
-          style={{ borderRadius: "16px", border: 0 }}
-          loading="lazy"
-          allowFullScreen
-          src={`https://www.openstreetmap.org/export/embed.html?search=${encodeURIComponent(
-            address
-          )}&layer=mapnik`}
-        />
-      </Box>
+      {mapEmbedUrl && (
+        <Box>
+          <iframe
+            title={`${title} map`}
+            width="400"
+            height="200"
+            style={{ borderRadius: "16px", border: 0 }}
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+            src={mapEmbedUrl}
+          />
+        </Box>
+      )}
 
       <Button
         bgColor={"white"}
