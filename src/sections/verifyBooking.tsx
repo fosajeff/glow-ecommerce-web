@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Badge,
   Box,
@@ -22,6 +22,7 @@ import SectionWrapper from "@/components/shared/sectionWrapper";
 import { toaster } from "@/components/ui/toaster";
 import {
   BookingData,
+  getBookingByTokenFn,
   getBookingFn,
   updateBookingReceiptFn,
 } from "@/features/booking/bookingApi";
@@ -33,6 +34,7 @@ import { gramsToKg } from "@/utils/constants";
 
 type Props = {
   prefillCode?: string;
+  token?: string;
 };
 
 const verifyBookingValidationSchema = Yup.object().shape({
@@ -48,7 +50,7 @@ const orderStatusColor: Record<string, string> = {
   CANCELLED: "red",
 };
 
-const VerifyBookingSection = ({ prefillCode = "" }: Props) => {
+const VerifyBookingSection = ({ prefillCode = "", token = "" }: Props) => {
   const router = useRouter();
   const { formatPrice } = useCurrency();
   const [booking, setBooking] = useState<BookingData | null>(null);
@@ -81,6 +83,27 @@ const VerifyBookingSection = ({ prefillCode = "" }: Props) => {
       });
     },
   });
+
+  const tokenLookupMutation = useMutation({
+    mutationFn: (linkToken: string) => getBookingByTokenFn(linkToken),
+    onSuccess: (response) => {
+      setBooking(response.data);
+    },
+    onError: () => {
+      toaster.create({
+        type: "error",
+        title: "This link has expired",
+        description:
+          "Please enter your booking code and email address to open your booking.",
+      });
+    },
+  });
+
+  // Opened from the booking email: load the booking straight away
+  useEffect(() => {
+    if (token) tokenLookupMutation.mutate(token);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   const updateReceiptMutation = useMutation({
     mutationFn: (receiptUrl: string) => {
@@ -130,10 +153,22 @@ const VerifyBookingSection = ({ prefillCode = "" }: Props) => {
 
   const handleContinueToCheckout = () => {
     if (!booking) return;
+    const availableItems = booking.cartItems.filter(
+      (item) => !item.unavailable,
+    );
+    if (availableItems.length === 0) {
+      toaster.create({
+        type: "error",
+        title: "No products available",
+        description:
+          "The products in this booking are no longer available. Please add a product to continue.",
+      });
+      return;
+    }
     saveBookingSession({
       id: booking.id,
       guestInfo: booking.guestInfo,
-      cartItems: booking.cartItems,
+      cartItems: availableItems,
     });
     router.push(`/guest-checkout?bookingId=${booking.id}`);
   };
@@ -204,7 +239,17 @@ const VerifyBookingSection = ({ prefillCode = "" }: Props) => {
             </Box>
           )}
 
-          {!booking && (
+          {!booking && tokenLookupMutation.isPending && (
+            <Text
+              color={"#575757"}
+              fontSize={{ base: "14px", md: "16px" }}
+              textAlign="center"
+            >
+              Opening your booking...
+            </Text>
+          )}
+
+          {!booking && !tokenLookupMutation.isPending && (
             <Stack gap={4}>
               <Text color={"#575757"} fontSize={{ base: "14px", md: "16px" }}>
                 Enter the booking code we emailed you, along with the email
@@ -336,10 +381,14 @@ const VerifyBookingSection = ({ prefillCode = "" }: Props) => {
                           )}
                           <Box>
                             <Text fontWeight={600} fontSize="14px">
-                              {item.name || item.stockId}
+                              {item.unavailable
+                                ? "No longer available"
+                                : item.name || item.stockId}
                             </Text>
                             <Text fontSize="xs" color="#575757">
-                              Qty: {item.quantity}
+                              {item.unavailable
+                                ? "This product was removed from the store and won't be included at checkout"
+                                : `Qty: ${item.quantity}`}
                             </Text>
                           </Box>
                         </HStack>

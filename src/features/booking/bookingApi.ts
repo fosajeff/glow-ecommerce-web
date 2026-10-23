@@ -9,6 +9,7 @@ export interface BookingCartItem {
   currency?: string;
   weight?: number;
   images?: string[];
+  unavailable?: boolean;
 }
 
 export interface BookingSale {
@@ -64,6 +65,18 @@ export const getBookingFn = async (
 ): Promise<BookingResponse> => {
   const response = await apiClient.get(`/bookings/lookup`, {
     params: { accessCode, email },
+  });
+  return response.data;
+};
+
+/**
+ * Look up a booking from the signed link in the booking email
+ */
+export const getBookingByTokenFn = async (
+  token: string
+): Promise<BookingResponse> => {
+  const response = await apiClient.get(`/bookings/manage`, {
+    params: { token },
   });
   return response.data;
 };

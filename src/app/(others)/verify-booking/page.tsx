@@ -10,12 +10,13 @@ import { useSearchParams } from "next/navigation";
 const VerifyBookingContent = () => {
   const searchParams = useSearchParams();
   const prefillCode = searchParams.get("code") || "";
+  const token = searchParams.get("token") || "";
 
   return (
     <>
       <Header />
       <PageHeader title="Manage My Booking" pages={["Orders", "Manage My Booking"]} />
-      <VerifyBookingSection prefillCode={prefillCode} />
+      <VerifyBookingSection prefillCode={prefillCode} token={token} />
       <Footer />
     </>
   );
