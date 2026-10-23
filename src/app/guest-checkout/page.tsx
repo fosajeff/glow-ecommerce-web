@@ -359,7 +359,10 @@ const GuestCheckoutContent = () => {
   ]);
 
   // Step progression handlers
-  const handleGuestInfoSubmit = async (data: GuestCustomer) => {
+  const handleGuestInfoSubmit = async (
+    data: GuestCustomer,
+    turnstileToken: string | null,
+  ) => {
     setGuestInfo(data);
 
     // Clear any existing delivery option selection since we're updating guest info
@@ -379,6 +382,7 @@ const GuestCheckoutContent = () => {
           stockId: item.stock.id,
           quantity: item.quantity,
         })),
+        turnstileToken: turnstileToken || undefined,
       })
         .then((response) => {
           setBookingId(response?.data?.id || null);

@@ -5,14 +5,15 @@ import { Stack, Text, Grid, GridItem, Button, HStack } from "@chakra-ui/react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { CustomInput, CustomTextArea } from "../shared/inputs";
-import { useState, useEffect, useCallback, useMemo, memo } from "react";
+import { useState, useEffect, useCallback, useMemo, memo, useRef } from "react";
 import { CustomSelect } from "../shared/select";
+import TurnstileWidget from "../shared/turnstileWidget";
 import { toaster } from "@/components/ui/toaster";
 import { stateOptions as nigerianStateOptions } from "@/utils/constants";
 import { useCountries } from "@/features/others/useCountries";
 
 interface GuestInformationFormProps {
-  onSubmit: (data: GuestCustomer) => void;
+  onSubmit: (data: GuestCustomer, turnstileToken: string | null) => void;
   isLoading?: boolean;
   disabled?: boolean;
   stockError?: string | null;
@@ -63,6 +64,10 @@ const GuestInformationForm = memo(
   }: GuestInformationFormProps) => {
     const [stateOptions, setStateOptions] = useState(nigerianStateOptions);
     const { countryOptions, isLoading: isCountriesLoading } = useCountries();
+    const turnstileTokenRef = useRef<string | null>(null);
+    const handleTurnstileToken = useCallback((token: string | null) => {
+      turnstileTokenRef.current = token;
+    }, []);
 
     // Memoize initial values to prevent formik recreation
     const initialValues = useMemo(
@@ -94,7 +99,7 @@ const GuestInformationForm = memo(
           await guestCheckoutValidationSchema.validate(values, {
             abortEarly: false,
           });
-          onSubmit(values);
+          onSubmit(values, turnstileTokenRef.current);
         } catch (error: any) {
           // Set formik errors if validation fails
           if (error.inner) {
@@ -412,6 +417,8 @@ const GuestInformationForm = memo(
                 {stockError}
               </Text>
             )}
+
+            <TurnstileWidget onToken={handleTurnstileToken} />
 
             {/* Submit Button */}
             <Button

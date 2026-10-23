@@ -49,6 +49,7 @@ export interface BookingResponse {
 export const createBookingFn = async (payload: {
   guestInfo: GuestCustomer;
   cartItems: Array<{ stockId: string; quantity: number }>;
+  turnstileToken?: string;
 }): Promise<BookingResponse> => {
   const response = await apiClient.post("/bookings", payload);
   return response.data;
