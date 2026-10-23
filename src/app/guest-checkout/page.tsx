@@ -1352,35 +1352,8 @@ const GuestCheckoutContent = () => {
                     </Stack>
                   )}
 
-                  {/* Order Summary Section */}
+                  {/* Submit - customer/delivery recap lives under the order summary */}
                   <VStack align="start" gap={4}>
-                    <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
-                      <Text fontSize="sm" color="#575757" mb={2}>
-                        Customer Information:
-                      </Text>
-                      <Text fontWeight={600}>
-                        {guestInfo.firstName} {guestInfo.lastName}
-                      </Text>
-                      <Text fontSize="sm">{guestInfo.email}</Text>
-                      <Text fontSize="sm">{guestInfo.phoneNumber}</Text>
-                    </Box>
-
-                    <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
-                      <Text fontSize="sm" color="#575757" mb={2}>
-                        Delivery Method:
-                      </Text>
-                      <Text fontWeight={600}>
-                        {selectedDeliveryOption.type?.split("_").join(" ")}
-                        {" - "}
-                        {selectedDeliveryOption.name && (
-                          <>{selectedDeliveryOption.name}</>
-                        )}
-                      </Text>
-                      <Text fontSize="sm">
-                        {formatPrice(selectedDeliveryOption.amount || 0)}
-                      </Text>
-                    </Box>
-
                     <Button
                       bg="primary"
                       color="white"
@@ -1388,6 +1361,11 @@ const GuestCheckoutContent = () => {
                       size="lg"
                       width="full"
                       onClick={handlePlaceOrder}
+                      // Bounce to draw the eye once the order is ready to submit
+                      animation="bounce"
+                      _hover={{ animation: "none" }}
+                      _disabled={{ animation: "none" }}
+                      _motionReduce={{ animation: "none" }}
                       loading={
                         guestCheckoutMutation.isPending || isUploadingReceipt
                       }
@@ -1406,7 +1384,7 @@ const GuestCheckoutContent = () => {
                       {selectedPaymentMethod === "PAYSTACK" ||
                       selectedPaymentMethod === "PAYSTACK_USD"
                         ? "Place Order & Pay"
-                        : "I HAVE MADE PAYMENT"}
+                        : "SUBMIT"}
                     </Button>
                   </VStack>
                 </Stack>
@@ -1433,140 +1411,179 @@ const GuestCheckoutContent = () => {
               </Text>
 
               {currentStep === "payment" ? (
-                <CheckoutSummary
-                  subtotal={subtotal}
-                  vat={vat}
-                  totalWeight={totalWeight}
-                  discountAmount={discountAmount}
-                  deliveryFee={selectedDeliveryOption?.amount}
-                  selectedShippingMethod={selectedDeliveryOption}
-                  deliveryFeeLabel="Delivery Fee"
-                  total={total + (selectedDeliveryOption?.amount || 0)}
-                />
+                <>
+                  <CheckoutSummary
+                    subtotal={subtotal}
+                    vat={vat}
+                    totalWeight={totalWeight}
+                    discountAmount={discountAmount}
+                    deliveryFee={selectedDeliveryOption?.amount}
+                    selectedShippingMethod={selectedDeliveryOption}
+                    deliveryFeeLabel="Delivery Fee"
+                    total={total + (selectedDeliveryOption?.amount || 0)}
+                  />
+
+                  {guestInfo && (
+                    <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
+                      <Text fontSize="sm" color="#575757" mb={2}>
+                        Customer Information:
+                      </Text>
+                      <Text fontWeight={600}>
+                        {guestInfo.firstName} {guestInfo.lastName}
+                      </Text>
+                      <Text fontSize="sm">{guestInfo.email}</Text>
+                      <Text fontSize="sm">{guestInfo.phoneNumber}</Text>
+                    </Box>
+                  )}
+
+                  {selectedDeliveryOption && (
+                    <Box bg="#F8F9FA" p={4} borderRadius="3xl" width="full">
+                      <Text fontSize="sm" color="#575757" mb={2}>
+                        Delivery Method:
+                      </Text>
+                      <Text fontWeight={600}>
+                        {selectedDeliveryOption.type?.split("_").join(" ")}
+                        {" - "}
+                        {selectedDeliveryOption.name && (
+                          <>{selectedDeliveryOption.name}</>
+                        )}
+                      </Text>
+                      <Text fontSize="sm">
+                        {formatPrice(selectedDeliveryOption.amount || 0)}
+                      </Text>
+                    </Box>
+                  )}
+                </>
               ) : (
                 <>
-              {isCartLoading ? (
-                Array.from(Array(2)).map((_, i) => (
-                  <HStack key={i} align="flex-start" gap="5">
-                    <Skeleton height={16} width={16} borderRadius="md" />
-                    <Stack flex="1" gap={2}>
-                      <Skeleton height="4" width="60%" />
-                      <Skeleton height="3" width="40%" />
-                    </Stack>
-                  </HStack>
-                ))
-              ) : (
-                <Stack spaceY={3}>
-                  {cart
-                    ?.slice(0, isCartExpanded ? cart.length : 3)
-                    .map((item: any) => (
-                      <HStack key={item.id} gap={3}>
-                        <Box
-                          width="60px"
-                          height="60px"
-                          borderRadius="md"
-                          overflow="hidden"
-                          bg="#F5F5F5"
-                          position="relative"
+                  {isCartLoading ? (
+                    Array.from(Array(2)).map((_, i) => (
+                      <HStack key={i} align="flex-start" gap="5">
+                        <Skeleton height={16} width={16} borderRadius="md" />
+                        <Stack flex="1" gap={2}>
+                          <Skeleton height="4" width="60%" />
+                          <Skeleton height="3" width="40%" />
+                        </Stack>
+                      </HStack>
+                    ))
+                  ) : (
+                    <Stack spaceY={3}>
+                      {cart
+                        ?.slice(0, isCartExpanded ? cart.length : 3)
+                        .map((item: any) => (
+                          <HStack key={item.id} gap={3}>
+                            <Box
+                              width="60px"
+                              height="60px"
+                              borderRadius="md"
+                              overflow="hidden"
+                              bg="#F5F5F5"
+                              position="relative"
+                              display="flex"
+                              alignItems="center"
+                              justifyContent="center"
+                            >
+                              {item.stock?.images?.[0] ? (
+                                <img
+                                  src={item.stock.images[0]}
+                                  alt={item.stock?.name}
+                                  style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    objectFit: "cover",
+                                  }}
+                                />
+                              ) : (
+                                <Text fontSize="xs" color="#999">
+                                  No Image
+                                </Text>
+                              )}
+                              <Box
+                                position="absolute"
+                                bottom="0"
+                                right="0"
+                                bg="primary"
+                                color="white"
+                                fontSize="xs"
+                                fontWeight="bold"
+                                px={1.5}
+                                py={0.5}
+                                borderRadius="md 0 0 0"
+                                minW="20px"
+                                textAlign="center"
+                              >
+                                {item.quantity}
+                              </Box>
+                            </Box>
+                            <VStack align="start" gap={0} flex="1">
+                              <Text
+                                fontSize="sm"
+                                fontWeight={600}
+                                lineClamp={1}
+                              >
+                                {item.stock?.name}
+                              </Text>
+                              <PriceDisplay
+                                price={item.stock?.price}
+                                activeDiscount={
+                                  activeDiscountContext?.activeDiscount
+                                }
+                                discountPrice={activeDiscountContext?.getDiscountProductPrice(
+                                  item.stock?.price,
+                                )}
+                              />
+                            </VStack>
+                            <VStack align="end" gap={0}>
+                              <Text fontSize="sm" fontWeight={600}>
+                                {formatPrice(
+                                  (activeDiscountContext?.activeDiscount
+                                    ? activeDiscountContext.getDiscountProductPrice(
+                                        item.stock?.price,
+                                      )
+                                    : item.stock?.price) * item.quantity,
+                                )}
+                              </Text>
+                              {activeDiscountContext?.activeDiscount && (
+                                <Text
+                                  fontSize="xs"
+                                  color="#575757"
+                                  textDecor="line-through"
+                                >
+                                  {formatPrice(
+                                    item.stock?.price * item.quantity,
+                                  )}
+                                </Text>
+                              )}
+                            </VStack>
+                          </HStack>
+                        ))}
+                      {cart.length > 3 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setIsCartExpanded(!isCartExpanded)}
+                          color="primary"
+                          fontWeight={600}
+                          _hover={{ bg: "primary.50" }}
                           display="flex"
                           alignItems="center"
-                          justifyContent="center"
+                          gap={2}
                         >
-                          {item.stock?.images?.[0] ? (
-                            <img
-                              src={item.stock.images[0]}
-                              alt={item.stock?.name}
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover",
-                              }}
-                            />
+                          {isCartExpanded ? (
+                            <>
+                              Show Less
+                              <Box transform="rotate(180deg)">▼</Box>
+                            </>
                           ) : (
-                            <Text fontSize="xs" color="#999">
-                              No Image
-                            </Text>
+                            <>
+                              +{cart.length - 3} more items
+                              <Box transform="rotate(0deg)">▼</Box>
+                            </>
                           )}
-                          <Box
-                            position="absolute"
-                            bottom="0"
-                            right="0"
-                            bg="primary"
-                            color="white"
-                            fontSize="xs"
-                            fontWeight="bold"
-                            px={1.5}
-                            py={0.5}
-                            borderRadius="md 0 0 0"
-                            minW="20px"
-                            textAlign="center"
-                          >
-                            {item.quantity}
-                          </Box>
-                        </Box>
-                        <VStack align="start" gap={0} flex="1">
-                          <Text fontSize="sm" fontWeight={600} lineClamp={1}>
-                            {item.stock?.name}
-                          </Text>
-                          <PriceDisplay
-                            price={item.stock?.price}
-                            activeDiscount={
-                              activeDiscountContext?.activeDiscount
-                            }
-                            discountPrice={activeDiscountContext?.getDiscountProductPrice(
-                              item.stock?.price,
-                            )}
-                          />
-                        </VStack>
-                        <VStack align="end" gap={0}>
-                          <Text fontSize="sm" fontWeight={600}>
-                            {formatPrice(
-                              (activeDiscountContext?.activeDiscount
-                                ? activeDiscountContext.getDiscountProductPrice(
-                                    item.stock?.price,
-                                  )
-                                : item.stock?.price) * item.quantity,
-                            )}
-                          </Text>
-                          {activeDiscountContext?.activeDiscount && (
-                            <Text
-                              fontSize="xs"
-                              color="#575757"
-                              textDecor="line-through"
-                            >
-                              {formatPrice(item.stock?.price * item.quantity)}
-                            </Text>
-                          )}
-                        </VStack>
-                      </HStack>
-                    ))}
-                  {cart.length > 3 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setIsCartExpanded(!isCartExpanded)}
-                      color="primary"
-                      fontWeight={600}
-                      _hover={{ bg: "primary.50" }}
-                      display="flex"
-                      alignItems="center"
-                      gap={2}
-                    >
-                      {isCartExpanded ? (
-                        <>
-                          Show Less
-                          <Box transform="rotate(180deg)">▼</Box>
-                        </>
-                      ) : (
-                        <>
-                          +{cart.length - 3} more items
-                          <Box transform="rotate(0deg)">▼</Box>
-                        </>
+                        </Button>
                       )}
-                    </Button>
+                    </Stack>
                   )}
-                </Stack>
-              )}
 
                   <HStack justifyContent="space-between">
                     <Text
