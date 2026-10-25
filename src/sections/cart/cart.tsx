@@ -6,6 +6,7 @@ import EmptyItem from "@/components/shared/emptyItem";
 import LoadingItem from "@/components/shared/loadingItem";
 import SectionWrapper from "@/components/shared/sectionWrapper";
 import { useCart } from "@/features/cart/useCart";
+import { useGuestPaymentCheck } from "@/features/cart/useGuestPaymentCheck";
 import { Flex, Tabs, useBreakpointValue, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
@@ -21,6 +22,7 @@ const CartSection = ({ tab }: Props) => {
   );
   const isMobile = useBreakpointValue({ base: true, md: false });
   const { totalItems, isLoading } = useCart();
+  useGuestPaymentCheck();
 
   // Memoized tab change handler
   const handleTabChange = useCallback(

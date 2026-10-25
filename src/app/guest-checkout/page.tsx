@@ -21,6 +21,7 @@ import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { uploadFileToBackend } from "@/features/others/uploadFile";
 import { createBookingFn } from "@/features/booking/bookingApi";
+import { savePendingGuestPayment } from "@/features/cart/pendingGuestPayment";
 import {
   loadBookingSession,
   clearBookingSession,
@@ -239,9 +240,12 @@ const GuestCheckoutContent = () => {
         ) {
           const paymentLink = response?.data?.paymentLink;
           if (paymentLink) {
-            // Clear cart before redirecting to payment
-            clearCart(); // Clear local cart state
-            queryClient.invalidateQueries({ queryKey: ["cart"] }); // Invalidate cart queries
+            // Keep the cart: Paystack returns the guest to /cart, which empties it only once
+            // this order is confirmed paid (a cancelled payment leaves the cart as it was)
+            savePendingGuestPayment(
+              response?.data?.sale?.orderNumber,
+              guestInfo?.email || "",
+            );
             window.location.href = paymentLink;
           }
         } else {

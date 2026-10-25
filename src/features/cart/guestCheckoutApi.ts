@@ -28,10 +28,14 @@ export interface GuestCheckoutResponse {
   success: boolean;
   message: string;
   data: {
-    reference: string;
-    orderNumber: string;
+    sale: {
+      id: string;
+      orderNumber: string; // also the Paystack payment reference
+      status: string;
+      [key: string]: unknown;
+    };
     paymentLink: string;
-    amount: number;
+    accessCode: string;
   };
 }
 

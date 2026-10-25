@@ -11,7 +11,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import LoadingItem from "@/components/shared/loadingItem";
 import { verifyPayment } from "@/features/orders/orderApi";
@@ -23,6 +23,7 @@ import ProgressLink from "@/components/shared/progressLink";
 // Wrap the main component in Suspense
 const DashboardOrdersContent = () => {
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   const searchParams = useSearchParams();
   const urlreference = searchParams.get("reference");
@@ -39,6 +40,8 @@ const DashboardOrdersContent = () => {
     onSuccess: (response) => {
       console.log("success", response);
       setIsLoading(false);
+      // The paid items were removed from the cart server-side; refresh the header count
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error) => {
       setIsLoading(false);
