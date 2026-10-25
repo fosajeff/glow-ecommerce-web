@@ -169,6 +169,7 @@ const VerifyBookingSection = ({ prefillCode = "", token = "" }: Props) => {
       id: booking.id,
       guestInfo: booking.guestInfo,
       cartItems: availableItems,
+      manageToken: booking.manageToken,
     });
     router.push(`/guest-checkout?bookingId=${booking.id}`);
   };

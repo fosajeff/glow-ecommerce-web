@@ -20,11 +20,14 @@ import { useCart } from "@/features/cart/useCart";
 import { useGuestCartRecalculate } from "@/features/cart/useGuestCartRecalculate";
 import useActiveDiscount from "@/features/discount/useActiveDiscount";
 import { uploadFileToBackend } from "@/features/others/uploadFile";
-import { createBookingFn } from "@/features/booking/bookingApi";
+import { createBookingFn, updateBookingFn } from "@/features/booking/bookingApi";
 import { savePendingGuestPayment } from "@/features/cart/pendingGuestPayment";
 import {
   loadBookingSession,
   clearBookingSession,
+  loadActiveBooking,
+  saveActiveBooking,
+  clearActiveBooking,
 } from "@/features/booking/bookingSession";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { gramsToKg } from "@/utils/constants";
@@ -168,6 +171,7 @@ const GuestCheckoutContent = () => {
   const [showBankTransferModal, setShowBankTransferModal] = useState(false);
   const [isAddProductsOpen, setIsAddProductsOpen] = useState(false);
   const [bookingId, setBookingId] = useState<string | null>(null);
+  const [manageToken, setManageToken] = useState<string | null>(null);
   const bookingHydratedRef = useRef(false);
 
   // Payment method state
@@ -234,6 +238,9 @@ const GuestCheckoutContent = () => {
     },
     onSuccess: async (response) => {
       try {
+        // The booking is now an order and can't be updated; a new checkout starts a new one
+        clearActiveBooking();
+
         if (
           selectedPaymentMethod === "PAYSTACK" ||
           selectedPaymentMethod === "PAYSTACK_USD"
@@ -286,6 +293,17 @@ const GuestCheckoutContent = () => {
     }
   }, [totalItems, router, searchParams]);
 
+  // A reload in the same tab reuses the booking already created for this checkout
+  useEffect(() => {
+    if (searchParams.get("bookingId")) return;
+    const active = loadActiveBooking();
+    if (active) {
+      setBookingId(active.id);
+      setManageToken(active.manageToken);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Resume a booking created earlier (from the "manage my booking" page)
   useEffect(() => {
     const resumeBookingId = searchParams.get("bookingId");
@@ -297,6 +315,10 @@ const GuestCheckoutContent = () => {
 
       bookingHydratedRef.current = true;
       setBookingId(session.id);
+      if (session.manageToken) {
+        setManageToken(session.manageToken);
+        saveActiveBooking({ id: session.id, manageToken: session.manageToken });
+      }
       setGuestInfo(session.guestInfo);
 
       clearCart();
@@ -379,18 +401,37 @@ const GuestCheckoutContent = () => {
 
     // Save a booking (draft cart + info) so the guest can resume later by email.
     // This is a value-add, not a hard requirement - never block the step transition on it.
-    if (!bookingId) {
+    const bookingCartItems = cart.map((item: any) => ({
+      stockId: item.stock.id,
+      quantity: item.quantity,
+    }));
+    const rememberBooking = (response: { data?: { id?: string; manageToken?: string } }) => {
+      const id = response?.data?.id;
+      const token = response?.data?.manageToken;
+      if (!id || !token) return;
+      setBookingId(id);
+      setManageToken(token);
+      saveActiveBooking({ id, manageToken: token });
+    };
+
+    if (bookingId && manageToken) {
+      // Editing step 1 again: update the same booking instead of creating another
+      updateBookingFn({
+        token: manageToken,
+        guestInfo: data,
+        cartItems: bookingCartItems,
+      })
+        .then(rememberBooking)
+        .catch((error) => {
+          console.error("Failed to update booking (non-blocking):", error);
+        });
+    } else if (!bookingId) {
       createBookingFn({
         guestInfo: data,
-        cartItems: cart.map((item: any) => ({
-          stockId: item.stock.id,
-          quantity: item.quantity,
-        })),
+        cartItems: bookingCartItems,
         turnstileToken: turnstileToken || undefined,
       })
-        .then((response) => {
-          setBookingId(response?.data?.id || null);
-        })
+        .then(rememberBooking)
         .catch((error) => {
           console.error("Failed to save booking (non-blocking):", error);
         });

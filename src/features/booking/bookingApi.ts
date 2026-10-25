@@ -36,6 +36,8 @@ export interface BookingData {
   updatedAt?: string;
   // Present once the booking has been submitted as an order (status === "CONVERTED")
   sale?: BookingSale | null;
+  // Returned to the guest on create and lookup; authorises updateBookingFn
+  manageToken?: string;
 }
 
 export interface BookingResponse {
@@ -53,6 +55,18 @@ export const createBookingFn = async (payload: {
   turnstileToken?: string;
 }): Promise<BookingResponse> => {
   const response = await apiClient.post("/bookings", payload);
+  return response.data;
+};
+
+/**
+ * Update a pending booking's guest details and cart (when the guest edits step 1 again)
+ */
+export const updateBookingFn = async (payload: {
+  token: string;
+  guestInfo: GuestCustomer;
+  cartItems: Array<{ stockId: string; quantity: number }>;
+}): Promise<BookingResponse> => {
+  const response = await apiClient.patch("/bookings/manage", payload);
   return response.data;
 };
 
