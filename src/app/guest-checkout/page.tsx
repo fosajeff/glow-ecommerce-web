@@ -414,6 +414,17 @@ const GuestCheckoutContent = () => {
       saveActiveBooking({ id, manageToken: token });
     };
 
+    const createBooking = () =>
+      createBookingFn({
+        guestInfo: data,
+        cartItems: bookingCartItems,
+        turnstileToken: turnstileToken || undefined,
+      })
+        .then(rememberBooking)
+        .catch((error) => {
+          console.error("Failed to save booking (non-blocking):", error);
+        });
+
     if (bookingId && manageToken) {
       // Editing step 1 again: update the same booking instead of creating another
       updateBookingFn({
@@ -424,17 +435,17 @@ const GuestCheckoutContent = () => {
         .then(rememberBooking)
         .catch((error) => {
           console.error("Failed to update booking (non-blocking):", error);
+          // 410 expired / 409 already an order: the booking can't be used any more, so start a
+          // fresh one now. Other errors (validation, a removed product) leave the booking as is.
+          if ([409, 410].includes(error?.response?.status)) {
+            clearActiveBooking();
+            setBookingId(null);
+            setManageToken(null);
+            createBooking();
+          }
         });
     } else if (!bookingId) {
-      createBookingFn({
-        guestInfo: data,
-        cartItems: bookingCartItems,
-        turnstileToken: turnstileToken || undefined,
-      })
-        .then(rememberBooking)
-        .catch((error) => {
-          console.error("Failed to save booking (non-blocking):", error);
-        });
+      createBooking();
     }
 
     // Force refetch delivery options after a brief delay to ensure step transition is complete
