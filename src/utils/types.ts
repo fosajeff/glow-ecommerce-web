@@ -119,6 +119,8 @@ export interface StockItem {
   images: string[];
   currency: string;
   price: number;
+  status?: "AVAILABLE" | "OUT_OF_STOCK" | "LOW_STOCK" | string;
+  available_quantity?: number;
 }
 
 export interface ProductStats {

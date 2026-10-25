@@ -9,7 +9,7 @@ import ProductCategories from "@/sections/home/productCategories";
 import React from "react";
 import { Metadata } from "next";
 import Discount from "@/sections/home/discount";
-import SlideAdvert from "@/components/home/slideAdvert";
+// import SlideAdvert from "@/components/home/slideAdvert";
 import HomePageWithModal from "@/components/home/HomePageWithModal";
 
 export const metadata: Metadata = {
@@ -60,7 +60,7 @@ export default function Home() {
       <ProductCategories />
       <BestSellingProducts />
       <Discount />
-      <SlideAdvert />
+      {/* <SlideAdvert /> */}
       <CustomerReviews />
       <Partners />
       <Footer />
