@@ -367,7 +367,7 @@ const ProductCard = ({ product }: Props) => {
             </Button>
           </HStack>
 
-          {/*{outOfStock && (
+          {outOfStock && (
             <Text
               color={"#EE3B3B"}
               fontWeight="500"
@@ -379,7 +379,7 @@ const ProductCard = ({ product }: Props) => {
             >
               Out of stock
             </Text>
-          )} */}
+          )}
         </Flex>
       </Stack>
     </Flex>
