@@ -10,8 +10,8 @@ import {
   loadPendingGuestPayment,
 } from "./pendingGuestPayment";
 
-// On the cart page: settle a guest's pending Paystack order. Paid empties the guest cart,
-// not paid keeps it, pending keeps it and checks again on the next visit.
+// On the cart page: settle a guest's pending Paystack order. Paid empties the guest cart (with a
+// message explaining why), not paid keeps it silently, pending keeps it and checks again next visit.
 export const useGuestPaymentCheck = () => {
   const dispatch = useDispatch();
   const searchParams = useSearchParams();
@@ -38,19 +38,10 @@ export const useGuestPaymentCheck = () => {
             title: "Payment received. Your order is confirmed.",
           });
         } else if (status === "CANCELLED" || status === "FAILED") {
+          // Not paid: the cart is simply kept, no message
           clearPendingGuestPayment();
-          toaster.create({
-            type: "error",
-            title:
-              "Payment was not completed. Your items are still in your cart.",
-          });
-        } else if (returnedReference) {
-          toaster.create({
-            type: "info",
-            title:
-              "We're confirming your payment. Your items stay in your cart until it's confirmed.",
-          });
         }
+        // Still pending: keep the cart quietly and check again on the next visit
       })
       .catch((error) => {
         // Order not found: nothing to settle. Network errors keep it for the next visit.
