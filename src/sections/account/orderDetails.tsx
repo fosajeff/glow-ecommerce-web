@@ -27,6 +27,7 @@ import { toaster } from "@/components/ui/toaster";
 import { StockSelect } from "@/components/products/selectProduct";
 import { Stock } from "@/utils/types";
 import ImageUploader from "@/components/shared/imageUploader";
+import CustomerReceiptUpload from "@/components/account/customerReceiptUpload";
 import { uploadFile } from "@/features/others/uploadFile";
 
 const OrderDetailsSection = () => {
@@ -289,6 +290,14 @@ const OrderDetailsSection = () => {
                 {order?.paymentMethod}
               </Text>
             </Stack>
+
+            {order?.paymentMethod === "DIRECT_TRANSFER" &&
+              order?.status === "BOOKED" && (
+                <>
+                  <Separator />
+                  <CustomerReceiptUpload order={order} />
+                </>
+              )}
 
             <Separator />
             <Stack gap={4} maxWidth={"207px"}>

@@ -305,6 +305,7 @@ export interface Order {
   discount: number;
   dispatchedById: string | null;
   paymentMethod: string;
+  receiptUrl?: string | null; // latest bank transfer receipt
   shippingStatus: string;
   dispatchedBy: any | null; // Replace 'any' with specific type if known
   soldBy: any | null; // Replace 'any' with specific type if known

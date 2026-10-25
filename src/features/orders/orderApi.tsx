@@ -54,6 +54,17 @@ export const trackOrderFn = async (params: IProductQueryParams) => {
   return response.data;
 };
 
+// Add a (replacement) receipt to your own bank transfer order while it awaits confirmation
+export const addCustomerReceiptFn = async (
+  orderId: string,
+  receiptUrl: string,
+) => {
+  const response = await API.post<any>(`/sales/my-orders/${orderId}/receipt`, {
+    receiptUrl,
+  });
+  return response.data;
+};
+
 export const verifyPayment = async (payload: { reference: string }) => {
   const response = await API.post<any>(`/sales/verify-payment`, payload);
   return response.data;
