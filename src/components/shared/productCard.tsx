@@ -296,7 +296,7 @@ const ProductCard = ({ product }: Props) => {
             <IconButton
               aria-label="Decrease quantity"
               onClick={inCart ? handleCartDecrement : handleSelectDecrement}
-              disabled={isRemoving}
+              disabled={isRemoving || outOfStock}
               border={"0.5px solid #575757"}
               variant={"outline"}
               borderRadius={"full"}
@@ -335,51 +335,51 @@ const ProductCard = ({ product }: Props) => {
               <FiPlus size={14} />
             </IconButton>
 
-            <Button
-              className={"add-to-cart-btn"}
-              disabled={outOfStock}
-              onClick={inCart ? undefined : handleAddToCart}
-              loading={isAdding}
-              loadingText="Adding..."
-              size={{ base: "sm", sm: "md" }}
-              fontSize={{ base: "12px", sm: "14px" }}
-              flex={"1"}
-              style={{
-                backgroundColor: inCart ? "#bc4749" : "#97a97c",
-                cursor: inCart ? "default" : "pointer",
-              }}
-              _disabled={{
-                cursor: "not-allowed",
-                bgColor: "#b5b7b6",
-                pointerEvents: "none",
-              }}
-            >
-              {inCart ? (
-                `In Cart (${getItemQuantity(id)})`
-              ) : (
-                <>
-                  <span className="btn-text">Add to Cart</span>
-                  <span className="plus-icon">
-                    <FiPlus size={16} />
-                  </span>
-                </>
-              )}
-            </Button>
+            {outOfStock ? (
+              <Text
+                color={"#EE3B3B"}
+                fontWeight="500"
+                fontSize={{ base: "12px", sm: "14px" }}
+                lineHeight={"16px"}
+                letterSpacing={"4%"}
+                textAlign="center"
+                width="full"
+              >
+                Out of stock
+              </Text>
+            ) : (
+              <Button
+                className={"add-to-cart-btn"}
+                disabled={outOfStock}
+                onClick={inCart ? undefined : handleAddToCart}
+                loading={isAdding}
+                loadingText="Adding..."
+                size={{ base: "sm", sm: "md" }}
+                fontSize={{ base: "12px", sm: "14px" }}
+                flex={"1"}
+                style={{
+                  backgroundColor: inCart ? "#bc4749" : "#97a97c",
+                  cursor: inCart ? "default" : "pointer",
+                }}
+                _disabled={{
+                  cursor: "not-allowed",
+                  bgColor: "#b5b7b6",
+                  pointerEvents: "none",
+                }}
+              >
+                {inCart ? (
+                  `In Cart (${getItemQuantity(id)})`
+                ) : (
+                  <>
+                    <span className="btn-text">Add to Cart</span>
+                    <span className="plus-icon">
+                      <FiPlus size={16} />
+                    </span>
+                  </>
+                )}
+              </Button>
+            )}
           </HStack>
-
-          {outOfStock && (
-            <Text
-              color={"#EE3B3B"}
-              fontWeight="500"
-              fontSize={{ base: "12px", sm: "14px" }}
-              lineHeight={"16px"}
-              letterSpacing={"4%"}
-              textAlign="center"
-              width="full"
-            >
-              Out of stock
-            </Text>
-          )}
         </Flex>
       </Stack>
     </Flex>
