@@ -66,15 +66,21 @@ html {
 @media (max-width: 768px) {
   .add-to-cart-btn {
     width: 100%;
-    padding: 6px 20px;
+    padding: 6px 8px;
   }
 
   .btn-text {
-    font-size: 14px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
+  /* No hover slide on small screens: it squeezes the text after a tap */
   .add-to-cart-btn:hover {
-    padding-right: none;
+    padding-right: 8px;
+  }
+
+  .plus-icon {
+    display: none;
   }
 }
 
