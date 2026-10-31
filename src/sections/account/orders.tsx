@@ -40,6 +40,7 @@ const OrdersSection = (props: Props) => {
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
+    setPage(1);
   };
 
   const {
@@ -50,12 +51,15 @@ const OrdersSection = (props: Props) => {
   } = useQuery({
     queryKey: ["orders", page, limit, activeTab, searchQuery],
     queryFn: () => {
-      const query: IProductQueryParams = {
-        page,
-        limit,
-        shippingStatus: activeTab as string,
-        paymentStatus: "SUCCESSFUL",
-      };
+      const query: IProductQueryParams =
+        activeTab === "CANCELLED"
+          ? { page, limit, paymentStatus: "CANCELLED" }
+          : {
+              page,
+              limit,
+              shippingStatus: activeTab as string,
+              paymentStatus: "SUCCESSFUL",
+            };
 
       if (searchQuery?.length >= 3) {
         query.stockName = searchQuery;
@@ -65,11 +69,37 @@ const OrdersSection = (props: Props) => {
     },
   });
 
+  // Ongoing also lists bank transfers awaiting confirmation (status BOOKED), above the paginated
+  // orders on the first page. Once staff confirm one it becomes SUCCESSFUL and is listed as usual;
+  // if it's rejected it becomes CANCELLED and moves to the Cancelled tab.
+  const showBookedOrders = activeTab === "ONGOING" && page === 1;
+  const { data: bookedOrders, isLoading: isLoadingBooked } = useQuery({
+    queryKey: ["orders", "booked", searchQuery],
+    queryFn: () => {
+      const query: IProductQueryParams = {
+        page: 1,
+        limit: 50,
+        paymentStatus: "BOOKED",
+      };
+
+      if (searchQuery?.length >= 3) {
+        query.stockName = searchQuery;
+      }
+
+      return getMyOrdersFn(query);
+    },
+    enabled: showBookedOrders,
+  });
+
+  const visibleBookedOrders = showBookedOrders
+    ? bookedOrders?.data?.data || []
+    : [];
   const totalOrders = myOrders?.data?.pagination?.total || 0;
+  const isLoadingOrders = isLoading || (showBookedOrders && isLoadingBooked);
 
   const tabTriggerStyles = {
     width: "full",
-    fontSize: "14px",
+    fontSize: { base: "12px", sm: "14px" },
     fontWeight: 500,
     justifyContent: "center",
     border: {
@@ -121,7 +151,7 @@ const OrdersSection = (props: Props) => {
               gap={{ base: 4, sm: 4, md: 2 }}
             >
               <Tabs.List
-                gap={4}
+                gap={{ base: 2, sm: 4 }}
                 justifyContent={"space-between"}
                 border={"none"}
               >
@@ -133,6 +163,9 @@ const OrdersSection = (props: Props) => {
                 </Tabs.Trigger>
                 <Tabs.Trigger value="DELIVERED" {...tabTriggerStyles}>
                   Completed
+                </Tabs.Trigger>
+                <Tabs.Trigger value="CANCELLED" {...tabTriggerStyles}>
+                  Cancelled
                 </Tabs.Trigger>
               </Tabs.List>
               {/* SEARCH */}
@@ -169,7 +202,7 @@ const OrdersSection = (props: Props) => {
             </Flex>
             {/* Orders */}
             <Stack spaceY={4} width={"full"} mt={4}>
-              {isLoading
+              {isLoadingOrders
                 ? Array.from({ length: 6 }).map((_, index) => (
                     <Box
                       key={index}
@@ -179,9 +212,9 @@ const OrdersSection = (props: Props) => {
                       aria-hidden="true"
                     />
                   ))
-                : myOrders?.data?.data?.map((order) => (
-                    <OrderCard key={order.id} order={order} />
-                  ))}
+                : [...visibleBookedOrders, ...(myOrders?.data?.data || [])].map(
+                    (order) => <OrderCard key={order.id} order={order} />
+                  )}
               {isError && (
                 <Stack align={"center"} py={5}>
                   <Text textAlign="center">
@@ -285,9 +318,12 @@ const OrdersSection = (props: Props) => {
               </Pagination.Root>
             </VStack>
           )}
-          {!isLoading && totalOrders < 1 && !isError && (
-            <EmptyItem>No order found!</EmptyItem>
-          )}
+          {!isLoadingOrders &&
+            totalOrders < 1 &&
+            visibleBookedOrders.length < 1 &&
+            !isError && (
+              <EmptyItem>No order found!</EmptyItem>
+            )}
         </Stack>
       </Flex>
 

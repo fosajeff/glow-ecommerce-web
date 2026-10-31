@@ -5,7 +5,7 @@ import { CustomDialog, MessageDialog } from "@/components/shared/dialog";
 import { CustomTextArea } from "@/components/shared/inputs";
 import Rating from "@/components/shared/rating";
 import SectionWrapper from "@/components/shared/sectionWrapper";
-import CustomTag from "@/components/shared/tag";
+import CustomTag, { getOrderTagValue } from "@/components/shared/tag";
 import { useOrder } from "@/features/orders/useOrder";
 import {
   Button,
@@ -133,7 +133,7 @@ const OrderDetailsSection = () => {
                     Placed on: {moment(order?.createdAt).format("MMM D, YYYY")}
                   </Text>
 
-                  <CustomTag value={order?.shippingStatus as string} />
+                  <CustomTag value={getOrderTagValue(order)} />
                 </HStack>
               </Stack>
               {order?.shippingStatus === "DELIVERED" && (

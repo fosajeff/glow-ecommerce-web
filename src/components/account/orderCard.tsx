@@ -1,5 +1,6 @@
 import { Order } from "@/utils/types";
-import { Button, Flex, Image, Separator, Stack, Text } from "@chakra-ui/react";
+import CustomTag, { getOrderTagValue } from "@/components/shared/tag";
+import { Box, Button, Flex, Image, Separator, Stack, Text } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import moment from "moment";
 import { useDispatch } from "react-redux";
@@ -41,6 +42,11 @@ const OrderCard = ({ order }: Props) => {
           >
             {moment(order?.createdAt).format("MMM D, YYYY")}
           </Text>
+          {(order?.status === "BOOKED" || order?.status === "CANCELLED") && (
+            <Box mt={2}>
+              <CustomTag value={getOrderTagValue(order)} />
+            </Box>
+          )}
         </Stack>
         <Button
           borderRadius={"20px"}
