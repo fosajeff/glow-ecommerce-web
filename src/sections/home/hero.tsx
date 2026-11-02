@@ -44,6 +44,12 @@ const desktopHeroImages = [
     title: "New Arrivals",
     description: "Curated bundles for every skin type",
   },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide-9.webp",
+    alt: "New Arrivals",
+    title: "New Arrivals",
+    description: "Curated bundles for every skin type",
+  },
 ];
 
 const mobileHeroImages = [
@@ -78,13 +84,19 @@ const mobileHeroImages = [
     description: "Curated bundles for every skin type",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-3.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide-9.webp",
+    alt: "New Arrivals",
+    title: "New Arrivals",
+    description: "Curated bundles for every skin type",
+  },
+  {
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide-7-mobile.webp",
     alt: "Now available on android and ios",
     title: "Now available on android and ios",
     description: "Curated bundles for every skin type",
   },
   {
-    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/slide-4.webp",
+    src: "https://jennys-glow-bucket.s3.eu-west-1.amazonaws.com/prod/website/hero-section/slide-8-mobile.webp",
     alt: "Now available on android and ios",
     title: "Now available on android and ios",
     description: "Curated bundles for every skin type",
